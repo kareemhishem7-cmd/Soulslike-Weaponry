@@ -1,6 +1,6 @@
 package net.soulsweaponry.items.misc;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.abilitykeybind.LunarHerald;
 import net.soulsweaponry.items.abilities.attackclick.ShootSmallMoonlight;
@@ -24,7 +24,7 @@ public class MoonstoneRing extends ModdedItem {
             ConfigConstructor.moonstone_ring_lunar_herald_bonus_amp_per_level
     );
 
-    public MoonstoneRing(Settings settings) {
+    public MoonstoneRing(Properties settings) {
         super(settings);
         this.addAbility(LUNAR_HERALD, MOONSTONE_RING_SHOOT_MOONLIGHT);
     }

@@ -1,13 +1,13 @@
 package net.soulsweaponry.items.abilities.customarrows;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.entity.projectile.arrow.ChargedArrow;
 import net.soulsweaponry.util.WeaponUtil;
 
@@ -16,17 +16,17 @@ import java.util.List;
 public record GaleArrows(int speedDuration, float speedDurationPerLvl, int speedAmp, float speedAmpPerLvl) implements ICustomArrow {
 
     @Override
-    public PersistentProjectileEntity getModifiedProjectile(World world, ItemStack bowStack, ItemStack arrowStack, LivingEntity shooter, PersistentProjectileEntity originalArrow) {
+    public AbstractArrow getModifiedProjectile(Level world, ItemStack bowStack, ItemStack arrowStack, LivingEntity shooter, AbstractArrow originalArrow) {
         int lvl = WeaponUtil.getUpgradeLevel(bowStack);
-        shooter.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, (int) (this.speedDuration + this.speedDurationPerLvl * lvl), (int) (this.speedAmp + this.speedAmpPerLvl * lvl)));
+        shooter.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, (int) (this.speedDuration + this.speedDurationPerLvl * lvl), (int) (this.speedAmp + this.speedAmpPerLvl * lvl)));
         return new ChargedArrow(world, shooter, arrowStack, bowStack, false);
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.gale_arrows").formatted(Formatting.WHITE, Formatting.ITALIC),
-                Text.translatable("tooltip.soulsweapons.gale_arrows.1").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.gale_arrows").withStyle(ChatFormatting.WHITE, ChatFormatting.ITALIC),
+                Component.translatable("tooltip.soulsweapons.gale_arrows.1").withStyle(ChatFormatting.GRAY)
         );
     }
 }

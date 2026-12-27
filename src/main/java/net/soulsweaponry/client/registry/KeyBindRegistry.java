@@ -1,15 +1,15 @@
 package net.soulsweaponry.client.registry;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mrcrayfish.controllable.client.binding.ButtonBindings;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.Hand;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.abilities.HasAbilitiesClientHooks;
 import net.soulsweaponry.items.abilities.IHasAbilities;
@@ -21,19 +21,19 @@ import org.lwjgl.glfw.GLFW;
 
 public class KeyBindRegistry {
 
-    public static KeyBinding returnFreyrSword;
-    public static KeyBinding stationaryFreyrSword;
-    public static KeyBinding collectSummons;
-    public static KeyBinding switchWeapon;
-    public static KeyBinding keybindAbility;
-    public static KeyBinding parry;
-    public static KeyBinding effectShootMoonlight;
-    public static KeyBinding returnThrownWeapon;
-    public static KeyBinding showItemTooltip;
-    public static KeyBinding showItemLore;
+    public static KeyMapping returnFreyrSword;
+    public static KeyMapping stationaryFreyrSword;
+    public static KeyMapping collectSummons;
+    public static KeyMapping switchWeapon;
+    public static KeyMapping keybindAbility;
+    public static KeyMapping parry;
+    public static KeyMapping effectShootMoonlight;
+    public static KeyMapping returnThrownWeapon;
+    public static KeyMapping showItemTooltip;
+    public static KeyMapping showItemLore;
 
-    public static KeyBinding killNearbyEntities;
-    public static KeyBinding giveResistance;
+    public static KeyMapping killNearbyEntities;
+    public static KeyMapping giveResistance;
 
     public static void initClient() {
         returnFreyrSword = registerKeyboard("return_freyr_sword", GLFW.GLFW_KEY_Z);
@@ -51,68 +51,68 @@ public class KeyBindRegistry {
             killNearbyEntities = registerKeyboard("kill_nearby_entities", GLFW.GLFW_KEY_K);
             giveResistance = registerKeyboard("give_or_clear_resistance", GLFW.GLFW_KEY_J);
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
-                while (killNearbyEntities.wasPressed()) {
+                while (killNearbyEntities.consumeClick()) {
                     ClientPlayNetworking.send(new KillNearbyEntitiesC2S());
                 }
             });
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
-                while (giveResistance.wasPressed()) {
+                while (giveResistance.consumeClick()) {
                     ClientPlayNetworking.send(new GiveResistanceC2S());
                 }
             });
         }
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (returnFreyrSword.wasPressed()) {
+            while (returnFreyrSword.consumeClick()) {
                 ClientPlayNetworking.send(new ReturnFreyrSwordC2S());
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (stationaryFreyrSword.wasPressed()) {
+            while (stationaryFreyrSword.consumeClick()) {
                 ClientPlayNetworking.send(new StationaryFreyrSwordC2S());
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (collectSummons.wasPressed()) {
+            while (collectSummons.consumeClick()) {
                 ClientPlayNetworking.send(new CollectSummonsC2S());
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (switchWeapon.wasPressed()) {
+            while (switchWeapon.consumeClick()) {
                 ClientPlayNetworking.send(new SwitchTrickWeaponC2S());
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (keybindAbility.wasPressed()) {
+            while (keybindAbility.consumeClick()) {
                 ClientPlayNetworking.send(new KeybindAbilityC2S());
                 if (client.player != null) {
-                    ClientPlayerEntity player = client.player;
-                    for (ItemStack armorStack : player.getArmorItems()) {
+                    LocalPlayer player = client.player;
+                    for (ItemStack armorStack : player.getArmorSlots()) {
                         if (armorStack.getItem() instanceof IHasAbilities abilityItem) {
-                            HasAbilitiesClientHooks.useKeybindAbilityClient(abilityItem, client.world, armorStack, player, null);
+                            HasAbilitiesClientHooks.useKeybindAbilityClient(abilityItem, client.level, armorStack, player, null);
                         }
                     }
-                    for (Hand hand : Hand.values()) {
-                        ItemStack stack = player.getStackInHand(hand);
+                    for (InteractionHand hand : InteractionHand.values()) {
+                        ItemStack stack = player.getItemInHand(hand);
                         if (stack.getItem() instanceof IHasAbilities abilityItem) {
-                            HasAbilitiesClientHooks.useKeybindAbilityClient(abilityItem, client.world, stack, player, hand);
+                            HasAbilitiesClientHooks.useKeybindAbilityClient(abilityItem, client.level, stack, player, hand);
                         }
                     }
                 }
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (parry.wasPressed()) {
+            while (parry.consumeClick()) {
                 try {
                     ClientPlayNetworking.send(new ParryC2S());
                 } catch (Exception ignored) {}
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (effectShootMoonlight.isPressed()) {
+            if (effectShootMoonlight.isDown()) {
                 if (client.player != null) {
-                    boolean accept = client.player.hasStatusEffect(EffectRegistry.MOON_HERALD)
-                            && !client.player.getItemCooldownManager().isCoolingDown(ItemRegistry.MOONSTONE_RING);
+                    boolean accept = client.player.hasEffect(EffectRegistry.MOON_HERALD)
+                            && !client.player.getCooldowns().isOnCooldown(ItemRegistry.MOONSTONE_RING);
                     if (accept) {
                         ClientPlayNetworking.send(new MoonlightC2S());
                     }
@@ -120,7 +120,7 @@ public class KeyBindRegistry {
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            boolean melee = client.options.attackKey.isPressed() && client.mouse.isCursorLocked();
+            boolean melee = client.options.keyAttack.isDown() && client.mouseHandler.isMouseGrabbed();
             boolean controller = false;
             if (WeaponUtil.isModLoaded("controllable")) {
                 controller = ButtonBindings.ATTACK.isButtonDown();
@@ -130,21 +130,21 @@ public class KeyBindRegistry {
             }
             if (melee || controller) {
                 // Can only attack with main hand
-                ItemStack stack = client.player.getStackInHand(Hand.MAIN_HAND);
+                ItemStack stack = client.player.getItemInHand(InteractionHand.MAIN_HAND);
                 if (stack.getItem() instanceof IHasAbilities hasAbilities) {
-                    HasAbilitiesClientHooks.onAttackClickClient(hasAbilities, client.world, stack, client.player);
+                    HasAbilitiesClientHooks.onAttackClickClient(hasAbilities, client.level, stack, client.player);
                 }
                 ClientPlayNetworking.send(new AttackClickC2S());
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (returnThrownWeapon.wasPressed()) {
+            while (returnThrownWeapon.consumeClick()) {
                 ClientPlayNetworking.send(new ReturnThrownWeaponC2S());
             }
         });
     }
 
-    private static KeyBinding registerKeyboard(String name, int keycode) {
-        return KeyBindingHelper.registerKeyBinding(new KeyBinding("key." + SoulsWeaponry.ModId + "." + name, InputUtil.Type.KEYSYM, keycode, "category." + SoulsWeaponry.ModId + ".main"));
+    private static KeyMapping registerKeyboard(String name, int keycode) {
+        return KeyBindingHelper.registerKeyBinding(new KeyMapping("key." + SoulsWeaponry.ModId + "." + name, InputConstants.Type.KEYSYM, keycode, "category." + SoulsWeaponry.ModId + ".main"));
     }
 }

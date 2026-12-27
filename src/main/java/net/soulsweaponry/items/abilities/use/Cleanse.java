@@ -1,18 +1,18 @@
 package net.soulsweaponry.items.abilities.use;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectCategory;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.registry.SoundRegistry;
 
@@ -25,30 +25,30 @@ import java.util.List;
 public class Cleanse implements IAbility {
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand, ItemStack stack) {
-        List<RegistryEntry<StatusEffect>> effects = new ArrayList<>();
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+        List<Holder<MobEffect>> effects = new ArrayList<>();
         boolean shouldDamage = false;
-        for (StatusEffectInstance effectInstance : user.getStatusEffects()) {
-            if (effectInstance.getEffectType().value().getCategory().equals(StatusEffectCategory.HARMFUL)) {
-                effects.add(effectInstance.getEffectType());
+        for (MobEffectInstance effectInstance : user.getActiveEffects()) {
+            if (effectInstance.getEffect().value().getCategory().equals(MobEffectCategory.HARMFUL)) {
+                effects.add(effectInstance.getEffect());
                 shouldDamage = true;
             }
         }
-        effects.forEach(user::removeStatusEffect);
+        effects.forEach(user::removeEffect);
         if (shouldDamage) {
-            world.playSound(user, user.getBlockPos(), SoundRegistry.RESTORE_EVENT, SoundCategory.PLAYERS, 1f, 1f);
-            stack.damage(1, user, LivingEntity.getSlotForHand(hand));
-            return TypedActionResult.success(user.getStackInHand(hand));
+            world.playSound(user, user.blockPosition(), SoundRegistry.RESTORE_EVENT, SoundSource.PLAYERS, 1f, 1f);
+            stack.hurtAndBreak(1, user, LivingEntity.getSlotForHand(hand));
+            return InteractionResultHolder.success(user.getItemInHand(hand));
         } else {
-            return TypedActionResult.fail(user.getStackInHand(hand));
+            return InteractionResultHolder.fail(user.getItemInHand(hand));
         }
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.cleanse").formatted(Formatting.LIGHT_PURPLE),
-                Text.translatable("tooltip.soulsweapons.cleanse.1").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.cleanse").withStyle(ChatFormatting.LIGHT_PURPLE),
+                Component.translatable("tooltip.soulsweapons.cleanse.1").withStyle(ChatFormatting.GRAY)
         );
     }
 }

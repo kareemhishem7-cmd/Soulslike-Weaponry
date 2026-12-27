@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.bow;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.Ingredient;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.abilitykeybind.ArrowStorm;
 import net.soulsweaponry.items.abilities.customarrows.MoonlightArrowAbility;
@@ -19,7 +19,7 @@ public class DarkmoonLongbow extends ModdedBow {
     );
     private static final MoonlightArrowAbility MOONLIGHT_ARROW = new MoonlightArrowAbility();
 
-    public DarkmoonLongbow(Settings settings, Supplier<Ingredient> repairIngredientSupplier) {
+    public DarkmoonLongbow(Properties settings, Supplier<Ingredient> repairIngredientSupplier) {
         super(settings, createConfig((int) ConfigConstructor.darkmoon_longbow_pull_time_ticks,
                 ConfigConstructor.darkmoon_longbow_damage, ConfigConstructor.darkmoon_longbow_bonus_velocity),
                 repairIngredientSupplier);

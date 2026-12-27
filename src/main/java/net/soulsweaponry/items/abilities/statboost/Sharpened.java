@@ -1,13 +1,13 @@
 package net.soulsweaponry.items.abilities.statboost;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.entitydata.BleedData;
 import net.soulsweaponry.items.abilities.ISharpened;
 import net.soulsweaponry.registry.EffectRegistry;
@@ -35,20 +35,20 @@ public record Sharpened(
             int duration = this.bleedDuration + this.bleedDurationPerLvl * lvl;
             int amp = (int) (this.bleedAmp + this.bleedAmpPerLvl * lvl);
             BleedData.addBleed(target, (int) (this.bleedPostHit + this.bonusBleedPerLvl * lvl));
-            target.addStatusEffect(new StatusEffectInstance(EffectRegistry.BLEED, duration, amp));
-            if (attacker instanceof PlayerEntity player) {
+            target.addEffect(new MobEffectInstance(EffectRegistry.BLEED, duration, amp));
+            if (attacker instanceof Player player) {
                 if (!this.isCoolingDown(player, stack)) {
-                    this.reduceEmpowered(stack, player.getWorld(), attacker);
+                    this.reduceEmpowered(stack, player.level(), attacker);
                     this.applyItemCooldown(stack, player, 5);
                 }
             } else {
-                this.reduceEmpowered(stack, attacker.getWorld(), attacker);
+                this.reduceEmpowered(stack, attacker.level(), attacker);
             }
         }
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
+    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
         int lvl = WeaponUtil.getUpgradeLevel(stack);
         float damage = WeaponUtil.getBaseAttackDamage(stack);
         float attackSpeed = WeaponUtil.getBaseAttackSpeed(stack);
@@ -60,12 +60,12 @@ public record Sharpened(
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.sharpen").formatted(Formatting.GOLD),
-                Text.translatable("tooltip.soulsweapons.sharpen.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.sharpen.2").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.sharpen.3", ISharpened.getEmpoweredAttacks(stack)).formatted(Formatting.DARK_GRAY)
+                Component.translatable("tooltip.soulsweapons.sharpen").withStyle(ChatFormatting.GOLD),
+                Component.translatable("tooltip.soulsweapons.sharpen.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.sharpen.2").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.sharpen.3", ISharpened.getEmpoweredAttacks(stack)).withStyle(ChatFormatting.DARK_GRAY)
         );
     }
 

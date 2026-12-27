@@ -1,11 +1,11 @@
 package net.soulsweaponry.items.armor;
 
-import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ArmorMaterial;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.core.Holder;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.client.renderer.armor.ChaosArmorRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.inventorytick.HalfHealthResistances;
@@ -48,7 +48,7 @@ public class Arkenplate extends ModdedArmor implements GeoItem {
             List.of()
     );
 
-    public Arkenplate(RegistryEntry<ArmorMaterial> material, Type type, Settings settings) {
+    public Arkenplate(Holder<ArmorMaterial> material, Type type, Properties settings) {
         super(material, type, settings);
         this.addAbility(Equipped.CHEST_SLOT, UNBREAKABLE, AFTERSHOCK);
     }
@@ -64,7 +64,7 @@ public class Arkenplate extends ModdedArmor implements GeoItem {
             private GeoArmorRenderer<?> renderer;
 
             @Override
-            public <T extends LivingEntity> BipedEntityModel<?> getGeoArmorRenderer(@Nullable T livingEntity, ItemStack itemStack, @Nullable EquipmentSlot equipmentSlot, @Nullable BipedEntityModel<T> original) {
+            public <T extends LivingEntity> HumanoidModel<?> getGeoArmorRenderer(@Nullable T livingEntity, ItemStack itemStack, @Nullable EquipmentSlot equipmentSlot, @Nullable HumanoidModel<T> original) {
                 if (this.renderer == null) {
                     this.renderer = new ChaosArmorRenderer<Arkenplate>();
                 }

@@ -3,11 +3,11 @@ package net.soulsweaponry.networking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.soulsweaponry.networking.C2S.packets.DamagingBoxC2S;
 
 import java.util.UUID;
@@ -92,14 +92,14 @@ public class PacketHelper {
                 boxPos, expansion,
                 damage, knockbackStrength,
                 knockbackX, knockbackZ,
-                sound.getId(), soundPos,
+                sound.getLocation(), soundPos,
                 attackerUUID
         );
         ClientPlayNetworking.send(pkt);
     }
 
-    public static <T extends CustomPayload> void sendToAllPlayersS2C(ServerWorld world, BlockPos pos, T packet) {
-        for (ServerPlayerEntity player : PlayerLookup.tracking(world, pos)) {
+    public static <T extends CustomPacketPayload> void sendToAllPlayersS2C(ServerLevel world, BlockPos pos, T packet) {
+        for (ServerPlayer player : PlayerLookup.tracking(world, pos)) {
             ServerPlayNetworking.send(player, packet);
         }
     }

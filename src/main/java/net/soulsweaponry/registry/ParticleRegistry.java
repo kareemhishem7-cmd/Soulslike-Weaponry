@@ -1,10 +1,10 @@
 package net.soulsweaponry.registry;
 
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
-import net.minecraft.particle.SimpleParticleType;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Registry;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 
 public class ParticleRegistry {
@@ -36,6 +36,6 @@ public class ParticleRegistry {
     }
 
     public static void registerParticle(SimpleParticleType particle, String name) {
-		Registry.register(Registries.PARTICLE_TYPE, Identifier.of(SoulsWeaponry.ModId, name), particle);
+		Registry.register(BuiltInRegistries.PARTICLE_TYPE, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, name), particle);
 	}
 }

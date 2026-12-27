@@ -1,15 +1,15 @@
 package net.soulsweaponry.items.abilities.abilitykeybind;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.Vec2f;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.entity.projectile.noclip.NightsEdge;
 import net.soulsweaponry.registry.EntityRegistry;
 import net.soulsweaponry.util.WeaponUtil;
@@ -26,43 +26,43 @@ public record NightsEdgeAbility(
 ) implements IKeybindAbility {
 
     @Override
-    public void useKeybindAbilityServer(ServerWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {
+    public void useKeybindAbilityServer(ServerLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {
         if (!this.isCoolingDown(player, stack)) {
             int lvl = WeaponUtil.getUpgradeLevel(stack);
             double verticalSearch = 3.0;
             int ripples = (int) (this.rippleAmount + this.bonusRipplesPerLvl * lvl);
-            Vec2f radii = new Vec2f(1.5f, 1.75f);
-            float ringYaw = player.getYaw() + 90f;
+            Vec2 radii = new Vec2(1.5f, 1.75f);
+            float ringYaw = player.getYRot() + 90f;
             float damage = this.rippleDamage + this.rippleBonusDmgPerLvl * lvl;
-            WeaponUtil.doConsumerOnCircle(world, ringYaw, player.getPos(), verticalSearch, ripples, radii, (position, warmup, yawDeg) -> this.spawnNightsEdge(world, player, position, warmup, yawDeg, damage));
+            WeaponUtil.doConsumerOnCircle(world, ringYaw, player.position(), verticalSearch, ripples, radii, (position, warmup, yawDeg) -> this.spawnNightsEdge(world, player, position, warmup, yawDeg, damage));
             this.applyItemCooldown(stack, player, this.getScaledCooldown(stack));
-            stack.damage(1, player, WeaponUtil.getActiveHandSlot(player));
+            stack.hurtAndBreak(1, player, WeaponUtil.getActiveHandSlot(player));
         }
     }
 
     @Override
-    public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int ticksUsed) {
-        if (user instanceof PlayerEntity player && !this.isCoolingDown(player, stack)) {
+    public void onStoppedUsing(ItemStack stack, Level world, LivingEntity user, int ticksUsed) {
+        if (user instanceof Player player && !this.isCoolingDown(player, stack)) {
             if (ticksUsed >= 10) {
                 int lvl = WeaponUtil.getUpgradeLevel(stack);
                 int lineAmount = (int) (this.lineAmount + this.bonusLineAmountPerLvl * lvl);
                 float damage = this.lineDamage + this.lineBonusDmgPerLvl * lvl;
-                stack.damage(1, player, WeaponUtil.getActiveHandSlot(player));
-                WeaponUtil.doConsumerOnLine(world, player.getYaw() + 90, player.getPos(), 4, lineAmount, 1.25f,
-                        (Vec3d position, Integer warmup, Float yaw) -> this.spawnNightsEdge(world, player, position, warmup, yaw, damage));
+                stack.hurtAndBreak(1, player, WeaponUtil.getActiveHandSlot(player));
+                WeaponUtil.doConsumerOnLine(world, player.getYRot() + 90, player.position(), 4, lineAmount, 1.25f,
+                        (Vec3 position, Integer warmup, Float yaw) -> this.spawnNightsEdge(world, player, position, warmup, yaw, damage));
                 this.applyItemCooldown(stack, player, this.getScaledCooldown(stack));
             }
         }
     }
 
-    public void spawnNightsEdge(World world, LivingEntity user, Vec3d position, int warmup, float yaw, float damage) {
+    public void spawnNightsEdge(Level world, LivingEntity user, Vec3 position, int warmup, float yaw, float damage) {
         NightsEdge edge = new NightsEdge(EntityRegistry.NIGHTS_EDGE, world);
         edge.setOwner(user);
         edge.setDamage(damage);
         edge.setWarmup(warmup);
-        edge.setYaw(yaw);
-        edge.setPos(position.x, position.y, position.z);
-        world.spawnEntity(edge);
+        edge.setYRot(yaw);
+        edge.setPosRaw(position.x, position.y, position.z);
+        world.addFreshEntity(edge);
     }
 
     private int getScaledCooldown(ItemStack stack) {
@@ -75,11 +75,11 @@ public record NightsEdgeAbility(
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.nights_edge").formatted(Formatting.DARK_PURPLE),
-                Text.translatable("tooltip.soulsweapons.nights_edge.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.nights_edge.2").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.nights_edge").withStyle(ChatFormatting.DARK_PURPLE),
+                Component.translatable("tooltip.soulsweapons.nights_edge.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.nights_edge.2").withStyle(ChatFormatting.GRAY)
         );
     }
 }

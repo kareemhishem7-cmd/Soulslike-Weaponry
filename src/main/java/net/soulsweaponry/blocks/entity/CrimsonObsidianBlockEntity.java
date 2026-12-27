@@ -1,10 +1,10 @@
 package net.soulsweaponry.blocks.entity;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.soulsweaponry.registry.BlockRegistry;
 
 public class CrimsonObsidianBlockEntity extends BlockEntity {
@@ -17,7 +17,7 @@ public class CrimsonObsidianBlockEntity extends BlockEntity {
 
     public void increaseBloodCount() {
         this.bloodCount++;
-        this.markDirty();
+        this.setChanged();
     }
 
     public int getBloodCount() {
@@ -33,14 +33,14 @@ public class CrimsonObsidianBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
-        super.writeNbt(nbt, registryLookup);
+    protected void saveAdditional(CompoundTag nbt, HolderLookup.Provider registryLookup) {
+        super.saveAdditional(nbt, registryLookup);
         nbt.putInt("BloodCount", this.bloodCount);
     }
 
     @Override
-    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
-        super.readNbt(nbt, registryLookup);
+    protected void loadAdditional(CompoundTag nbt, HolderLookup.Provider registryLookup) {
+        super.loadAdditional(nbt, registryLookup);
         if (nbt.contains("BloodCount")) {
             this.bloodCount = nbt.getInt("BloodCount");
         }

@@ -3,10 +3,10 @@ package net.soulsweaponry.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
+import net.minecraft.ChatFormatting;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.SoulsWeaponry;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,8 +29,8 @@ public class ItemStackTooltipMixin {
             ),
             index = 0
     )
-    private Formatting sw$colorUpgradeAttributeTooltip(Formatting original, @Local(argsOnly = true) EntityAttributeModifier mod) {
-        Identifier id = mod.id();
-        return id != null && SoulsWeaponry.ModId.equals(id.getNamespace()) && id.getPath().contains("upgrade") ? Formatting.AQUA : original;
+    private ChatFormatting sw$colorUpgradeAttributeTooltip(ChatFormatting original, @Local(argsOnly = true) AttributeModifier mod) {
+        ResourceLocation id = mod.id();
+        return id != null && SoulsWeaponry.ModId.equals(id.getNamespace()) && id.getPath().contains("upgrade") ? ChatFormatting.AQUA : original;
     }
 }

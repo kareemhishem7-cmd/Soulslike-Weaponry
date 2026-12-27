@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.entity.mobs;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.entity.mobs.ReturningKnight;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
@@ -8,6 +8,6 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 public class ReturningKnightModel extends DefaultedEntityGeoModel<ReturningKnight> {
 
     public ReturningKnightModel() {
-        super(Identifier.of(SoulsWeaponry.ModId, "returning_knight"), true);
+        super(ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "returning_knight"), true);
     }
 }

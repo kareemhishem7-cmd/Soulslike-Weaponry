@@ -1,14 +1,14 @@
 package net.soulsweaponry.networking.C2S.receivers;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.api.trickweapon.TrickWeaponUtil;
 import net.soulsweaponry.items.abilities.IConfigDisable;
 import net.soulsweaponry.networking.C2S.packets.SwitchTrickWeaponC2S;
@@ -23,23 +23,23 @@ public class SwitchTrickWeaponC2SReceiver {
         if (server == null) {
             return;
         }
-        ServerPlayerEntity player = ctx.player();
-        ServerWorld serverWorld = player.getServerWorld();
+        ServerPlayer player = ctx.player();
+        ServerLevel serverWorld = player.serverLevel();
         server.execute(() -> {
-            ItemStack stack = player.getStackInHand(Hand.MAIN_HAND);
+            ItemStack stack = player.getItemInHand(InteractionHand.MAIN_HAND);
             Item handItem = stack.getItem();
             ItemStack newWeapon = TrickWeaponUtil.getMappedStack(serverWorld, stack);
-            if (newWeapon != null && !player.getItemCooldownManager().isCoolingDown(handItem)) {
+            if (newWeapon != null && !player.getCooldowns().isOnCooldown(handItem)) {
                 if (newWeapon.getItem() instanceof IConfigDisable disable && disable.isDisabled(stack)) {
                     disable.notifyDisabled(player);
                     return;
                 }
-                player.getItemCooldownManager().set(newWeapon.getItem(), 20);
-                serverWorld.playSound(null, player.getBlockPos(), SoundRegistry.TRICK_WEAPON_EVENT, SoundCategory.PLAYERS, 0.8f, MathHelper.nextFloat(player.getRandom(), 0.75f, 1.5f));
+                player.getCooldowns().addCooldown(newWeapon.getItem(), 20);
+                serverWorld.playSound(null, player.blockPosition(), SoundRegistry.TRICK_WEAPON_EVENT, SoundSource.PLAYERS, 0.8f, Mth.nextFloat(player.getRandom(), 0.75f, 1.5f));
                 ParticleHandler.particleSphereList(serverWorld, 20, player.getX(), player.getY(), player.getZ(), ParticleEvents.DARK_EXPLOSION_LIST, 0.3f);
-                int slot = player.getInventory().selectedSlot;
-                player.getInventory().removeStack(slot);
-                player.getInventory().insertStack(slot, newWeapon);
+                int slot = player.getInventory().selected;
+                player.getInventory().removeItemNoUpdate(slot);
+                player.getInventory().add(slot, newWeapon);
             }
         });
     }

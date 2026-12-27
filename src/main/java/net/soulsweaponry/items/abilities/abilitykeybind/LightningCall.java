@@ -1,21 +1,21 @@
 package net.soulsweaponry.items.abilities.abilitykeybind;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LightningEntity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.passive.TameableEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.Box;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.soulsweaponry.particles.ParticleEvents;
 import net.soulsweaponry.particles.ParticleHandler;
 import net.soulsweaponry.registry.EffectRegistry;
@@ -36,55 +36,55 @@ public record LightningCall(
 ) implements IKeybindAbility {
 
     @Override
-    public void useKeybindAbilityServer(ServerWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {
+    public void useKeybindAbilityServer(ServerLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {
         if (this.isCoolingDown(player, stack)) {
             return;
         }
-        Box chunkBox = new Box(player.getX() - this.blockRadius, player.getY() - this.blockRadius * 0.5f, player.getZ() - this.blockRadius,
+        AABB chunkBox = new AABB(player.getX() - this.blockRadius, player.getY() - this.blockRadius * 0.5f, player.getZ() - this.blockRadius,
                 player.getX() + this.blockRadius, player.getY() + this.blockRadius * 0.5f, player.getZ() + this.blockRadius);
-        List<Entity> nearbyEntities = world.getOtherEntities(player, chunkBox);
+        List<Entity> nearbyEntities = world.getEntities(player, chunkBox);
         if (nearbyEntities.isEmpty()) {
             return;
         }
-        stack.damage(3, player, WeaponUtil.getActiveHandSlot(player));
-        player.addStatusEffect(new StatusEffectInstance(EffectRegistry.STORMVEIL, 20, 0));
+        stack.hurtAndBreak(3, player, WeaponUtil.getActiveHandSlot(player));
+        player.addEffect(new MobEffectInstance(EffectRegistry.STORMVEIL, 20, 0));
         int lvl = WeaponUtil.getUpgradeLevel(stack);
         int lightning = (int) (this.lightningAmount + this.bonusLightningPerLvl * lvl);
         for (Entity nearbyEntity : nearbyEntities) {
             if (nearbyEntity instanceof LivingEntity target) {
-                if (nearbyEntity instanceof TameableEntity tamed && tamed.isTamed()) {
+                if (nearbyEntity instanceof TamableAnimal tamed && tamed.isTame()) {
                     continue;
                 }
-                if (world.isSkyVisible(target.getBlockPos())) {
+                if (world.canSeeSky(target.blockPosition())) {
                     for (int i = 0; i < lightning; i++) {
-                        LightningEntity entity = new LightningEntity(EntityType.LIGHTNING_BOLT, world);
-                        entity.setPos(target.getX(), target.getY(), target.getZ());
-                        world.spawnEntity(entity);
+                        LightningBolt entity = new LightningBolt(EntityType.LIGHTNING_BOLT, world);
+                        entity.setPosRaw(target.getX(), target.getY(), target.getZ());
+                        world.addFreshEntity(entity);
                     }
                 } else {
                     double x = target.getX() - player.getX();
                     double z = target.getX() - player.getX();
-                    target.takeKnockback(this.stormStompKnockback, -x, -z);
-                    target.damage(world.getDamageSources().mobAttack(player), this.stormStompDamage + this.bonusStormStompDamagePerLvl * lvl);
+                    target.knockback(this.stormStompKnockback, -x, -z);
+                    target.hurt(world.damageSources().mobAttack(player), this.stormStompDamage + this.bonusStormStompDamagePerLvl * lvl);
                     ParticleHandler.particleSphereList(world, 20, target.getX(), target.getY(), target.getZ(), ParticleEvents.DARK_EXPLOSION_LIST, 0.3f);
                 }
-                world.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 1f, 1f);
+                world.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1f, 1f);
             }
         }
         this.applyItemCooldown(stack.getItem(), player, this.getScaledCooldownAbility(world, stack));
     }
 
-    private int getScaledCooldownAbility(World world, ItemStack stack) {
+    private int getScaledCooldownAbility(Level world, ItemStack stack) {
         return (int) Math.max(this.minCooldown, (this.cooldown - WeaponUtil.getUpgradeLevel(stack) * this.reducedCooldownPerLvl) * (world.isRaining() ? this.rainingCooldownMod : 1f));
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.lightning_call").formatted(Formatting.YELLOW),
-                Text.translatable("tooltip.soulsweapons.lightning_call.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.storm_stomp").formatted(Formatting.WHITE),
-                Text.translatable("tooltip.soulsweapons.storm_stomp.1").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.lightning_call").withStyle(ChatFormatting.YELLOW),
+                Component.translatable("tooltip.soulsweapons.lightning_call.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.storm_stomp").withStyle(ChatFormatting.WHITE),
+                Component.translatable("tooltip.soulsweapons.storm_stomp.1").withStyle(ChatFormatting.GRAY)
         );
     }
 }

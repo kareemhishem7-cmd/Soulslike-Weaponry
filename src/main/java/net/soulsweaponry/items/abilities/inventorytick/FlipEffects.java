@@ -1,16 +1,16 @@
 package net.soulsweaponry.items.abilities.inventorytick;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectCategory;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.util.WeaponUtil;
 
@@ -21,7 +21,7 @@ public class FlipEffects implements IAbility {
     /**
      * Will contain harmful effects as the key, and the opposite beneficial effect as value
      */
-    private static final HashMap<RegistryEntry<StatusEffect>, RegistryEntry<StatusEffect>> FLIPPABLE_EFFECTS = new HashMap<>();
+    private static final HashMap<Holder<MobEffect>, Holder<MobEffect>> FLIPPABLE_EFFECTS = new HashMap<>();
     private final float newEffectDurationMod;
     private final float newEffectAmpMod;
     private final int minCooldown;
@@ -39,32 +39,32 @@ public class FlipEffects implements IAbility {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
-        if (entity instanceof PlayerEntity player && !this.isCoolingDown(player, stack)) {
+    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
+        if (entity instanceof Player player && !this.isCoolingDown(player, stack)) {
             this.flipEffects(player, stack);
         }
     }
 
-    private void flipEffects(PlayerEntity player, ItemStack stack) {
-        List<StatusEffectInstance> statusEffectsCopy = new ArrayList<>(player.getStatusEffects());
-        List<RegistryEntry<StatusEffect>> effectsToRemove = new ArrayList<>();
+    private void flipEffects(Player player, ItemStack stack) {
+        List<MobEffectInstance> statusEffectsCopy = new ArrayList<>(player.getActiveEffects());
+        List<Holder<MobEffect>> effectsToRemove = new ArrayList<>();
         boolean triggered = false;
-        for (StatusEffectInstance instance : statusEffectsCopy) {
-            RegistryEntry<StatusEffect> effect = instance.getEffectType();
-            if (effect.value().getCategory() == StatusEffectCategory.HARMFUL) {
+        for (MobEffectInstance instance : statusEffectsCopy) {
+            Holder<MobEffect> effect = instance.getEffect();
+            if (effect.value().getCategory() == MobEffectCategory.HARMFUL) {
                 int duration = (int) (instance.getDuration() * this.newEffectDurationMod);
                 int amplifier = (int) (instance.getAmplifier() * this.newEffectAmpMod);
-                RegistryEntry<StatusEffect> newEffect = FLIPPABLE_EFFECTS.get(instance.getEffectType());
+                Holder<MobEffect> newEffect = FLIPPABLE_EFFECTS.get(instance.getEffect());
                 if (newEffect == null) {
-                    newEffect = StatusEffects.REGENERATION;
+                    newEffect = MobEffects.REGENERATION;
                 }
                 effectsToRemove.add(effect);
                 triggered = true;
-                player.addStatusEffect(new StatusEffectInstance(newEffect, duration, amplifier));
+                player.addEffect(new MobEffectInstance(newEffect, duration, amplifier));
             }
         }
-        for (RegistryEntry<StatusEffect> effectToRemove : effectsToRemove) {
-            player.removeStatusEffect(effectToRemove);
+        for (Holder<MobEffect> effectToRemove : effectsToRemove) {
+            player.removeEffect(effectToRemove);
         }
         if (triggered && !player.isCreative()) {
             this.applyItemCooldown(stack, player, Math.max(this.minCooldown, this.cooldown - this.reducedCooldownPerLvl * WeaponUtil.getUpgradeLevel(stack)));
@@ -72,21 +72,21 @@ public class FlipEffects implements IAbility {
     }
 
     static {
-        FLIPPABLE_EFFECTS.put(StatusEffects.SLOWNESS, StatusEffects.SPEED);
-        FLIPPABLE_EFFECTS.put(StatusEffects.MINING_FATIGUE, StatusEffects.HASTE);
-        FLIPPABLE_EFFECTS.put(StatusEffects.WEAKNESS, StatusEffects.STRENGTH);
-        FLIPPABLE_EFFECTS.put(StatusEffects.BLINDNESS, StatusEffects.NIGHT_VISION);
-        FLIPPABLE_EFFECTS.put(StatusEffects.HUNGER, StatusEffects.SATURATION);
-        FLIPPABLE_EFFECTS.put(StatusEffects.LEVITATION, StatusEffects.SLOW_FALLING);
+        FLIPPABLE_EFFECTS.put(MobEffects.MOVEMENT_SLOWDOWN, MobEffects.MOVEMENT_SPEED);
+        FLIPPABLE_EFFECTS.put(MobEffects.DIG_SLOWDOWN, MobEffects.DIG_SPEED);
+        FLIPPABLE_EFFECTS.put(MobEffects.WEAKNESS, MobEffects.DAMAGE_BOOST);
+        FLIPPABLE_EFFECTS.put(MobEffects.BLINDNESS, MobEffects.NIGHT_VISION);
+        FLIPPABLE_EFFECTS.put(MobEffects.HUNGER, MobEffects.SATURATION);
+        FLIPPABLE_EFFECTS.put(MobEffects.LEVITATION, MobEffects.SLOW_FALLING);
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.effect_reversal").formatted(Formatting.DARK_AQUA),
-                Text.translatable("tooltip.soulsweapons.effect_reversal.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.effect_reversal.2").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.effect_reversal.3").formatted(Formatting.DARK_GRAY)
+                Component.translatable("tooltip.soulsweapons.effect_reversal").withStyle(ChatFormatting.DARK_AQUA),
+                Component.translatable("tooltip.soulsweapons.effect_reversal.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.effect_reversal.2").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.effect_reversal.3").withStyle(ChatFormatting.DARK_GRAY)
         );
     }
 }

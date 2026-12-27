@@ -1,30 +1,30 @@
 package net.soulsweaponry.entity.projectile;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.passive.TameableEntity;
-import net.minecraft.entity.projectile.ProjectileUtil;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.Vec3i;
-import net.minecraft.world.RaycastContext;
-import net.minecraft.world.World;
+import net.minecraft.core.Vec3i;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.api.entitystats.EntityPosture;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entitydata.FrostData;
@@ -57,19 +57,19 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
     private int tether;
     private int maxEchoDelay;
     private int maxAge = 60;
-    private static final TrackedData<Boolean> ECHO_COPY = DataTracker.registerData(SilverBulletEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Integer> ECHO_TIMER = DataTracker.registerData(SilverBulletEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<Integer> RICOCHET_BOUNCES = DataTracker.registerData(SilverBulletEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Boolean> ECHO_COPY = SynchedEntityData.defineId(SilverBulletEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> ECHO_TIMER = SynchedEntityData.defineId(SilverBulletEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> RICOCHET_BOUNCES = SynchedEntityData.defineId(SilverBulletEntity.class, EntityDataSerializers.INT);
 
-    public SilverBulletEntity(EntityType<? extends SilverBulletEntity> entityType, World world) {
+    public SilverBulletEntity(EntityType<? extends SilverBulletEntity> entityType, Level world) {
         super(entityType, world);
     }
 
-    public SilverBulletEntity(World world, LivingEntity owner, ItemStack bullet) {
+    public SilverBulletEntity(Level world, LivingEntity owner, ItemStack bullet) {
         super(EntityRegistry.SILVER_BULLET_ENTITY_TYPE, owner, world, bullet, null);
     }
 
-    public SilverBulletEntity(EntityType<? extends SilverBulletEntity> entityType, World world, LivingEntity owner, ItemStack bullet) {
+    public SilverBulletEntity(EntityType<? extends SilverBulletEntity> entityType, Level world, LivingEntity owner, ItemStack bullet) {
         super(entityType, owner, world, bullet, null);
     }
 
@@ -78,63 +78,63 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
         if (this.isEchoCopy()) {
             this.reduceEchoCopyTimer();
             if (this.getEchoCopyTimer() > 0) {
-                float spread = this.getWidth() * 0.1f;
-                if (this.getWorld().isClient) {
-                    this.getWorld().addParticle(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getBodyY(0.5f), this.getZ(),
+                float spread = this.getBbWidth() * 0.1f;
+                if (this.level().isClientSide) {
+                    this.level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getY(0.5f), this.getZ(),
                             this.random.nextFloat() * spread - spread / 2f, this.random.nextFloat() * spread - spread / 2f, this.random.nextFloat() * spread - spread / 2f);
                 }
                 return;
             }
         }
-        if (this.isNoClip()) {
-            this.setPitch(0f);
-            this.setYaw(0f);
-            Vec3d currentPos = this.getPos();
-            Vec3d velocity = this.getVelocity();
-            Vec3d nextPos = currentPos.add(velocity);
-            EntityHitResult entityHit = ProjectileUtil.raycast(
+        if (this.isNoPhysics()) {
+            this.setXRot(0f);
+            this.setYRot(0f);
+            Vec3 currentPos = this.position();
+            Vec3 velocity = this.getDeltaMovement();
+            Vec3 nextPos = currentPos.add(velocity);
+            EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(
                     this,
                     currentPos,
                     nextPos,
-                    this.getBoundingBox().stretch(velocity).expand(1.0D),
+                    this.getBoundingBox().expandTowards(velocity).inflate(1.0D),
                     e -> e instanceof LivingEntity && e != this.getOwner(), 5D
             );
             if (entityHit != null) {
-                this.onEntityHit(entityHit);
+                this.onHitEntity(entityHit);
                 return;
             }
         }
         super.tick();
-        if (this.isNoClip()) {
-            this.setPitch(0f);
-            this.setYaw(0f);
+        if (this.isNoPhysics()) {
+            this.setXRot(0f);
+            this.setYRot(0f);
         }
         if (!this.inGround) {
-            Vec3d vec3d = this.getVelocity();
+            Vec3 vec3d = this.getDeltaMovement();
             double e = vec3d.x;
             double f = vec3d.y;
             double g = vec3d.z;
             for (int i = 0; i < 2; ++i) {
-                this.getWorld().addParticle(this.isEchoCopy() ? ParticleRegistry.ECHO_SMOKE : ParticleTypes.SMOKE, this.getX() + e * (double)i / 4.0D, this.getY() + f * (double)i / 4.0D + 0.25f, this.getZ() + g * (double)i / 4.0D, -e*0.2, (-f + 0.2D)*0.2, -g*0.2);
+                this.level().addParticle(this.isEchoCopy() ? ParticleRegistry.ECHO_SMOKE : ParticleTypes.SMOKE, this.getX() + e * (double)i / 4.0D, this.getY() + f * (double)i / 4.0D + 0.25f, this.getZ() + g * (double)i / 4.0D, -e*0.2, (-f + 0.2D)*0.2, -g*0.2);
             }
         }
-        if (this.age > this.getMaxAge() || this.inGroundTime >= 10) {
+        if (this.tickCount > this.getMaxAge() || this.inGroundTime >= 10) {
             this.discard();
         }
     }
 
     @Override
-    public void onRemoved() {
-        super.onRemoved();
+    public void onClientRemoval() {
+        super.onClientRemoval();
         for (int i = 0; i < 4; i++) {
-            float spread = this.getWidth() * 0.3f;
-            this.getWorld().addParticle(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getBodyY(0.5f), this.getZ(),
+            float spread = this.getBbWidth() * 0.3f;
+            this.level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getY(0.5f), this.getZ(),
                     this.random.nextFloat() * spread - spread / 2f, this.random.nextFloat() * spread - spread / 2f, this.random.nextFloat() * spread - spread / 2f);
         }
     }
 
     @Override
-    protected void onCollision(HitResult hitResult) {
+    protected void onHit(HitResult hitResult) {
         HitResult.Type type = hitResult.getType();
         if (this.isEchoCopy() && type == HitResult.Type.ENTITY) {
             EntityHitResult entityHitResult = (EntityHitResult) hitResult;
@@ -142,37 +142,37 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
                 return;
             }
         }
-        super.onCollision(hitResult);
+        super.onHit(hitResult);
     }
 
     @Override
-    public boolean hasNoGravity() {
+    public boolean isNoGravity() {
         return true;
     }
 
     @Override
-    protected SoundEvent getHitSound() {
-        return SoundEvents.BLOCK_STONE_BREAK;
+    protected SoundEvent getDefaultHitGroundSoundEvent() {
+        return SoundEvents.STONE_BREAK;
     }
 
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return true;
     }
 
     @Override
-    protected void onBlockHit(BlockHitResult blockHitResult) {
+    protected void onHitBlock(BlockHitResult blockHitResult) {
         if (this.getRicochetBounces() > 0) {
             this.setRicochetBounces(this.getRicochetBounces() - 1);
             Predicate<LivingEntity> isPet = e ->
                     this.getOwner() instanceof LivingEntity owner
-                            && e instanceof TameableEntity tame
+                            && e instanceof TamableAnimal tame
                             && tame.getOwner() != null
                             && tame.getOwner().equals(owner);
 
             LivingEntity newTarget = null;
             if (this.getOwner() instanceof LivingEntity owner) {
-                LivingEntity target = owner.getAttacking();
+                LivingEntity target = owner.getLastHurtMob();
                 if (target != null && target.isAlive() && !isPet.test(target)
                         && canSee(target) && target != owner) {
                     newTarget = target;
@@ -180,46 +180,46 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
             }
             if (newTarget == null) {
                 double searchRadius = 8.0;
-                Box box = this.getBoundingBox().expand(searchRadius);
-                List<LivingEntity> candidates = this.getWorld().getEntitiesByClass(
+                AABB box = this.getBoundingBox().inflate(searchRadius);
+                List<LivingEntity> candidates = this.level().getEntitiesOfClass(
                         LivingEntity.class,
                         box,
                         e -> e.isAlive() && e != this.getOwner() && !isPet.test(e)
                 );
                 newTarget = candidates.stream()
                         .filter(this::canSee)
-                        .min(Comparator.comparingDouble(e -> e.squaredDistanceTo(this)))
+                        .min(Comparator.comparingDouble(e -> e.distanceToSqr(this)))
                         .orElse(null);
             }
 
-            Vec3d newDir;
+            Vec3 newDir;
             if (newTarget != null) {
-                Vec3d from = this.getPos();
-                Vec3d to = newTarget.getPos().add(0, newTarget.getHeight() * 0.5, 0);
+                Vec3 from = this.position();
+                Vec3 to = newTarget.position().add(0, newTarget.getBbHeight() * 0.5, 0);
                 newDir = to.subtract(from).normalize();
             } else {
-                Vec3i face = blockHitResult.getSide().getVector();
-                Vec3d normal = new Vec3d(face.getX(), face.getY(), face.getZ()).normalize();
-                Vec3d incoming = this.getVelocity().normalize();
-                Vec3d reflect = incoming.subtract(normal.multiply(2 * incoming.dotProduct(normal))).normalize();
+                Vec3i face = blockHitResult.getDirection().getNormal();
+                Vec3 normal = new Vec3(face.getX(), face.getY(), face.getZ()).normalize();
+                Vec3 incoming = this.getDeltaMovement().normalize();
+                Vec3 reflect = incoming.subtract(normal.scale(2 * incoming.dot(normal))).normalize();
                 // random jitter
                 double jitterStrength = 0.2;
-                Vec3d randVec = new Vec3d(
+                Vec3 randVec = new Vec3(
                         this.random.nextGaussian(),
                         this.random.nextGaussian(),
                         this.random.nextGaussian()
                 ).normalize();
-                Vec3d perp = randVec.subtract(reflect.multiply(randVec.dotProduct(reflect))).normalize();
-                newDir = reflect.add(perp.multiply(jitterStrength)).normalize();
+                Vec3 perp = randVec.subtract(reflect.scale(randVec.dot(reflect))).normalize();
+                newDir = reflect.add(perp.scale(jitterStrength)).normalize();
             }
-            double oldSpeed = this.getVelocity().length();
+            double oldSpeed = this.getDeltaMovement().length();
             double newSpeed = Math.max(oldSpeed - 1.5, 1.5);
-            Vec3d vel = newDir.multiply(newSpeed);
-            this.setVelocity(vel);
-            this.velocityDirty = true;
+            Vec3 vel = newDir.scale(newSpeed);
+            this.setDeltaMovement(vel);
+            this.hasImpulse = true;
             return;
         }
-        super.onBlockHit(blockHitResult);
+        super.onHitBlock(blockHitResult);
         this.discard();
     }
 
@@ -227,12 +227,12 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
      * Returns true if there are no opaque blocks between the bullet and the entity's mid‐body.
      */
     private boolean canSee(LivingEntity e) {
-        Vec3d start = this.getPos();
-        Vec3d end = e.getPos().add(0, e.getHeight() * 0.5, 0);
-        BlockHitResult ray = this.getWorld().raycast(new RaycastContext(
+        Vec3 start = this.position();
+        Vec3 end = e.position().add(0, e.getBbHeight() * 0.5, 0);
+        BlockHitResult ray = this.level().clip(new ClipContext(
                 start, end,
-                RaycastContext.ShapeType.COLLIDER,
-                RaycastContext.FluidHandling.NONE,
+                ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE,
                 this
         ));
         // MISS means nothing blocked the path
@@ -240,50 +240,50 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
     }
 
     @Override
-    protected void onEntityHit(EntityHitResult entityHitResult) {
+    protected void onHitEntity(EntityHitResult entityHitResult) {
         if (entityHitResult.getEntity() instanceof LivingEntity target) {
             this.applyPostureLoss(target);
             int posture = PostureData.getPosture(target);
             if (!EntityPosture.isPostureDisabled(target) && posture >= EntityPosture.getMaxPostureLoss(target)) {
                 this.onPostureBreak(target);
             }
-            if (target.hasInvertedHealingAndHarm()) {
-                this.setDamage(this.getDamage() + (ConfigConstructor.silver_bullet_undead_bonus_damage / this.getVelocity().length()));
+            if (target.isInvertedHealAndHarm()) {
+                this.setBaseDamage(this.getBaseDamage() + (ConfigConstructor.silver_bullet_undead_bonus_damage / this.getDeltaMovement().length()));
             }
             if (this.getOwner() instanceof LivingEntity owner) {
                 if (this.chainLightningDamage > 0f) {
-                    ChainLightning.trigger(this.getWorld(), target, owner, this.getChainLightningDamage(), this.getChainLightningRange());
+                    ChainLightning.trigger(this.level(), target, owner, this.getChainLightningDamage(), this.getChainLightningRange());
                 }
             }
             if (this.getBlightCarrier() > 0) {
-                StatusEffectInstance instance = target.getStatusEffect(EffectRegistry.BLIGHT);
+                MobEffectInstance instance = target.getEffect(EffectRegistry.BLIGHT);
                 if (instance != null) {
-                    target.addStatusEffect(new StatusEffectInstance(EffectRegistry.BLIGHT, (int) ConfigConstructor.blight_carrier_enchant_blight_duration, instance.getAmplifier() + this.getBlightCarrier() - 1));
+                    target.addEffect(new MobEffectInstance(EffectRegistry.BLIGHT, (int) ConfigConstructor.blight_carrier_enchant_blight_duration, instance.getAmplifier() + this.getBlightCarrier() - 1));
                 } else {
-                    target.addStatusEffect(new StatusEffectInstance(EffectRegistry.BLIGHT, (int) ConfigConstructor.blight_carrier_enchant_blight_duration, this.getBlightCarrier() - 1));
+                    target.addEffect(new MobEffectInstance(EffectRegistry.BLIGHT, (int) ConfigConstructor.blight_carrier_enchant_blight_duration, this.getBlightCarrier() - 1));
                 }
             }
         }
-        super.onEntityHit(entityHitResult);
+        super.onHitEntity(entityHitResult);
         if (this.getTether() > 0 && entityHitResult.getEntity() instanceof LivingEntity target) {
             Entity shooter = this.getOwner();
             if (shooter instanceof LivingEntity) {
-                double resistanceFactor = Math.max(0.0, 1.0 - target.getAttributeValue(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE));
-                Vec3d toShooter = new Vec3d(shooter.getX() - target.getX(), 0.0, shooter.getZ() - target.getZ());
+                double resistanceFactor = Math.max(0.0, 1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+                Vec3 toShooter = new Vec3(shooter.getX() - target.getX(), 0.0, shooter.getZ() - target.getZ());
                 double distance = toShooter.length();
                 double minRange = 1 + this.getTether() * ConfigConstructor.tether_enchant_min_activation_range_per_level;
                 if (distance > minRange) {
                     double pullStrength = this.getTether() * ConfigConstructor.tether_enchant_drag_mod * resistanceFactor;
-                    Vec3d pullVel = toShooter.normalize().multiply(pullStrength);
+                    Vec3 pullVel = toShooter.normalize().scale(pullStrength);
                     double maxAllowedPull = distance - minRange;
                     if (pullVel.length() > maxAllowedPull) {
-                        pullVel = pullVel.normalize().multiply(maxAllowedPull);
+                        pullVel = pullVel.normalize().scale(maxAllowedPull);
                     }
-                    target.addVelocity(pullVel.x, 0.1, pullVel.z);
+                    target.push(pullVel.x, 0.1, pullVel.z);
                 }
             }
         }
-        if (this.explosionPower > 0f && this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.explosionPower > 0f && this.level() instanceof ServerLevel serverWorld) {
             WeaponUtil.simulateExplosion(serverWorld, this.getOwner(), this.explosionPower, this.getX(), this.getY(), this.getZ());
         }
         this.discard();
@@ -294,8 +294,8 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
             if (this.getOwner() != null) {
                 FrostData.setFrostSource(target, this.getOwner());
             }
-            target.addStatusEffect(new StatusEffectInstance(EffectRegistry.FREEZING, (int) ConfigConstructor.frostsilver_enchant_permafrost_duration, this.getFreezeAmplifier() - 1));
-            target.getWorld().playSound(null, target.getBlockPos(), SoundEvents.ENTITY_SKELETON_CONVERTED_TO_STRAY, SoundCategory.HOSTILE, 1f, 1f);
+            target.addEffect(new MobEffectInstance(EffectRegistry.FREEZING, (int) ConfigConstructor.frostsilver_enchant_permafrost_duration, this.getFreezeAmplifier() - 1));
+            target.level().playSound(null, target.blockPosition(), SoundEvents.SKELETON_CONVERTED_TO_STRAY, SoundSource.HOSTILE, 1f, 1f);
         }
     }
 
@@ -308,8 +308,8 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains("postureLoss")) {
             this.setPostureLoss(nbt.getInt("postureLoss"));
         }
@@ -352,8 +352,8 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putInt("postureLoss", this.getPostureLoss());
         nbt.putBoolean("ethereal", this.isEthereal);
         nbt.putFloat("explosionPower", this.explosionPower);
@@ -370,11 +370,11 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(ECHO_COPY, false);
-        builder.add(ECHO_TIMER, 0);
-        builder.add(RICOCHET_BOUNCES, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ECHO_COPY, false);
+        builder.define(ECHO_TIMER, 0);
+        builder.define(RICOCHET_BOUNCES, 0);
     }
 
     @Override
@@ -387,8 +387,8 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
     }
 
     @Override
-    protected ItemStack getDefaultItemStack() {
-        return ItemRegistry.SILVER_BULLET.getDefaultStack();
+    protected ItemStack getDefaultPickupItem() {
+        return ItemRegistry.SILVER_BULLET.getDefaultInstance();
     }
 
     public void setEthereal(boolean ethereal) {
@@ -448,15 +448,15 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
     }
 
     public void setEchoCopy(boolean bl) {
-        this.dataTracker.set(ECHO_COPY, bl);
+        this.entityData.set(ECHO_COPY, bl);
     }
 
     public boolean isEchoCopy() {
-        return this.dataTracker.get(ECHO_COPY);
+        return this.entityData.get(ECHO_COPY);
     }
 
     public void setEchoCopyTimer(int amount) {
-        this.dataTracker.set(ECHO_TIMER, amount);
+        this.entityData.set(ECHO_TIMER, amount);
     }
 
     private void reduceEchoCopyTimer() {
@@ -464,7 +464,7 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
     }
 
     private int getEchoCopyTimer() {
-        return this.dataTracker.get(ECHO_TIMER);
+        return this.entityData.get(ECHO_TIMER);
     }
 
     public void setTether(int tether) {
@@ -476,11 +476,11 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
     }
 
     public void setRicochetBounces(int ricochetBounces) {
-        this.dataTracker.set(RICOCHET_BOUNCES, ricochetBounces);
+        this.entityData.set(RICOCHET_BOUNCES, ricochetBounces);
     }
 
     public int getRicochetBounces() {
-        return this.dataTracker.get(RICOCHET_BOUNCES);
+        return this.entityData.get(RICOCHET_BOUNCES);
     }
 
     public int getMaxEchoDelay() {

@@ -1,10 +1,10 @@
 package net.soulsweaponry.items.sword;
 
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.posthit.BasicPostHitAbility;
@@ -20,12 +20,12 @@ public class Skofnung extends ModdedSword {
             (stack, target, attacker) -> {
                 int duration = (int) (ConfigConstructor.skofnung_disable_heal_duration
                         + WeaponUtil.getUpgradeLevel(stack) * ConfigConstructor.skofnung_disable_heal_bonus_duration_per_level);
-                target.addStatusEffect(new StatusEffectInstance(EffectRegistry.DISABLE_HEAL, duration, 0));
+                target.addEffect(new MobEffectInstance(EffectRegistry.DISABLE_HEAL, duration, 0));
             },
             List.of(
-                    Text.translatable("tooltip.soulsweapons.disable_heal").formatted(Formatting.BOLD),
-                    Text.translatable("tooltip.soulsweapons.disable_heal.1").formatted(Formatting.GRAY),
-                    Text.translatable("tooltip.soulsweapons.disable_heal.2").formatted(Formatting.GRAY)
+                    Component.translatable("tooltip.soulsweapons.disable_heal").withStyle(ChatFormatting.BOLD),
+                    Component.translatable("tooltip.soulsweapons.disable_heal.1").withStyle(ChatFormatting.GRAY),
+                    Component.translatable("tooltip.soulsweapons.disable_heal.2").withStyle(ChatFormatting.GRAY)
             )
     );
     private static final Sharpened SHARPENED = new Sharpened(
@@ -42,7 +42,7 @@ public class Skofnung extends ModdedSword {
             (int) ConfigConstructor.skofnung_sharpened_max_empowered_strikes
     );
 
-    public Skofnung(ToolMaterial toolMaterial, Settings settings) {
+    public Skofnung(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.skofnung_damage, ConfigConstructor.skofnung_attack_speed, settings);
         this.addAbility(DISABLE_HEAL, SHARPENED);
     }

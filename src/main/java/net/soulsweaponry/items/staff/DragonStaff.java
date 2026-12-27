@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.staff;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.usagetick.DragonMist;
@@ -37,7 +37,7 @@ public class DragonStaff extends ModdedSword {
             (int) ConfigConstructor.dragon_staff_vigorous_fog_reduced_cooldown_per_level
     );
 
-    public DragonStaff(ToolMaterial toolMaterial, Settings settings) {
+    public DragonStaff(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.dragon_staff_damage, ConfigConstructor.dragon_staff_attack_speed, settings);
         this.addAbility(SHOOT_DRAGON_PROJECTILE, DRAGON_MIST);
     }

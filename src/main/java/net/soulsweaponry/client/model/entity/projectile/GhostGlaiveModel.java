@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.entity.projectile;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.entity.projectile.noclip.GhostGlaiveEntity;
 import software.bernie.geckolib.model.GeoModel;
@@ -8,18 +8,18 @@ import software.bernie.geckolib.model.GeoModel;
 public class GhostGlaiveModel extends GeoModel<GhostGlaiveEntity> {
 
     @Override
-    public Identifier getAnimationResource(GhostGlaiveEntity animatable) {
+    public ResourceLocation getAnimationResource(GhostGlaiveEntity animatable) {
         return null;
     }
 
     @Override
-    public Identifier getModelResource(GhostGlaiveEntity object) {
-        return Identifier.of(SoulsWeaponry.ModId, "geo/ghost_glaive.geo.json");
+    public ResourceLocation getModelResource(GhostGlaiveEntity object) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/ghost_glaive.geo.json");
     }
 
     @Override
-    public Identifier getTextureResource(GhostGlaiveEntity object) {
-        return Identifier.of(SoulsWeaponry.ModId, "textures/entity/ghost_glaive.png");
+    public ResourceLocation getTextureResource(GhostGlaiveEntity object) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/ghost_glaive.png");
     }
     
 }

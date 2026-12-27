@@ -1,10 +1,10 @@
 package net.soulsweaponry.items.abilities.userdamaged;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.registry.DamageSourceRegistry;
 
@@ -14,19 +14,19 @@ public record FireThorns(float chance, float damage, int fireSeconds) implements
 
     @Override
     public boolean onUserDamaged(DamageSource source, float amount, ItemStack stack, LivingEntity user) {
-        if (source.getAttacker() instanceof LivingEntity attacker && user.getRandom().nextFloat() < this.chance) {
-            attacker.damage(DamageSourceRegistry.create(user.getWorld(), DamageSourceRegistry.PLAYER_FIRE, user), this.damage);
-            attacker.setOnFireFor(this.fireSeconds);
+        if (source.getEntity() instanceof LivingEntity attacker && user.getRandom().nextFloat() < this.chance) {
+            attacker.hurt(DamageSourceRegistry.create(user.level(), DamageSourceRegistry.PLAYER_FIRE, user), this.damage);
+            attacker.igniteForSeconds(this.fireSeconds);
         }
         return true;
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.firethorns").formatted(Formatting.DARK_RED),
-                Text.translatable("tooltip.soulsweapons.firethorns.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.firethorns.2").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.firethorns").withStyle(ChatFormatting.DARK_RED),
+                Component.translatable("tooltip.soulsweapons.firethorns.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.firethorns.2").withStyle(ChatFormatting.GRAY)
         );
     }
 }

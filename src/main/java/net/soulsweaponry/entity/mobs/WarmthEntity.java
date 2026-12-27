@@ -1,31 +1,39 @@
 package net.soulsweaponry.entity.mobs;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.entity.ai.goal.*;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.*;
-import net.minecraft.entity.passive.PassiveEntity;
-import net.minecraft.entity.passive.TameableEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.SmallFireballEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.SmallFireball;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.registry.SoundRegistry;
 import org.jetbrains.annotations.Nullable;
@@ -36,25 +44,25 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
 
-public class WarmthEntity extends TameableEntity implements GeoEntity {
+public class WarmthEntity extends TamableAnimal implements GeoEntity {
 
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
-    private static final TrackedData<Integer> STATES = DataTracker.registerData(WarmthEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Integer> STATES = SynchedEntityData.defineId(WarmthEntity.class, EntityDataSerializers.INT);
 
-    public WarmthEntity(EntityType<? extends TameableEntity> entityType, World world) {
+    public WarmthEntity(EntityType<? extends TamableAnimal> entityType, Level world) {
         super(entityType, world);
-        this.experiencePoints = 10;
+        this.xpReward = 10;
     }
 
     @Override
-    protected void initGoals() {
-        this.goalSelector.add(4, new WarmthEntityGoal(this));
-        this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
-        this.goalSelector.add(8, new LookAroundGoal(this));
-        this.targetSelector.add(3, new ActiveTargetGoal<>(this, PlayerEntity.class, true, entity -> !this.isTamed()
-                || !(this.getOwner() instanceof PlayerEntity)));
-        this.targetSelector.add(4, new ActiveTargetGoal<>(this, MobEntity.class, true,
-                entity -> this.isTamed() && entity instanceof Monster && !(entity instanceof CreeperEntity) && !this.isTeammate(entity)));
+    protected void registerGoals() {
+        this.goalSelector.addGoal(4, new WarmthEntityGoal(this));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0f));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true, entity -> !this.isTame()
+                || !(this.getOwner() instanceof Player)));
+        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Mob.class, true,
+                entity -> this.isTame() && entity instanceof Enemy && !(entity instanceof Creeper) && !this.isAlliedTo(entity)));
     }
 
     private PlayState attacks(AnimationState<?> state) {
@@ -71,37 +79,37 @@ public class WarmthEntity extends TameableEntity implements GeoEntity {
      * @param state 0 = idle, 1 == attack, 2 == buff
      */
     public void setState(int state) {
-        this.dataTracker.set(STATES, state);
+        this.entityData.set(STATES, state);
     }
 
     public int getState() {
-        return this.dataTracker.get(STATES);
+        return this.entityData.get(STATES);
     }
 
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return true;
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(STATES, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(STATES, 0);
     }
 
-    public static DefaultAttributeContainer.Builder createEntityAttributes() {
-        return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48D)
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, BossConfig.warmth_health)
-                .add(EntityAttributes.GENERIC_ARMOR, BossConfig.warmth_armor)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.23D)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 6D)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 30D);
+    public static AttributeSupplier.Builder createEntityAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.FOLLOW_RANGE, 48D)
+                .add(Attributes.MAX_HEALTH, BossConfig.warmth_health)
+                .add(Attributes.ARMOR, BossConfig.warmth_armor)
+                .add(Attributes.MOVEMENT_SPEED, 0.23D)
+                .add(Attributes.ATTACK_DAMAGE, 6D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 30D);
     }
 
     @Nullable
     @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
+    public AgeableMob getBreedOffspring(ServerLevel world, AgeableMob entity) {
         return null;
     }
 
@@ -121,27 +129,27 @@ public class WarmthEntity extends TameableEntity implements GeoEntity {
     }
 
     @Override
-    public void tickMovement() {
-        if (this.getWorld().isClient) {
-            this.getWorld().addParticle(ParticleTypes.FLAME, this.getParticleX(0.5), this.getRandomBodyY(), this.getParticleZ(0.5), 0.0, 0.0, 0.0);
+    public void aiStep() {
+        if (this.level().isClientSide) {
+            this.level().addParticle(ParticleTypes.FLAME, this.getRandomX(0.5), this.getRandomY(), this.getRandomZ(0.5), 0.0, 0.0, 0.0);
         }
-        super.tickMovement();
+        super.aiStep();
     }
 
     @Override
-    public boolean isBreedingItem(ItemStack stack) {
+    public boolean isFood(ItemStack stack) {
         return false;
     }
 
     @Override
-    public boolean hasNoGravity() {
+    public boolean isNoGravity() {
         return true;
     }
 
     @Override
-    public void onSpawnPacket(EntitySpawnS2CPacket packet) {
-        super.onSpawnPacket(packet);
-        if (this.getWorld().isClient) {
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        if (this.level().isClientSide) {
             this.particleExplosion();
         }
     }
@@ -149,15 +157,15 @@ public class WarmthEntity extends TameableEntity implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.age > 1200) {
+        if (this.tickCount > 1200) {
             this.kill();
         }
     }
 
     @Override
-    public void onDeath(DamageSource damageSource) {
-        super.onDeath(damageSource);
-        if (this.getWorld().isClient) {
+    public void die(DamageSource damageSource) {
+        super.die(damageSource);
+        if (this.level().isClientSide) {
             this.particleExplosion();
         }
         this.discard();
@@ -172,11 +180,11 @@ public class WarmthEntity extends TameableEntity implements GeoEntity {
     @Nullable
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.BLOCK_LAVA_POP;
+        return SoundEvents.LAVA_POP;
     }
 
     @Override
-    public boolean hurtByWater() {
+    public boolean isSensitiveToWater() {
         return true;
     }
 
@@ -189,7 +197,7 @@ public class WarmthEntity extends TameableEntity implements GeoEntity {
             double theta = phi * i;
             double velocityX = Math.cos(theta) * radius;
             double velocityZ = Math.sin(theta) * radius;
-            getWorld().addParticle(ParticleTypes.FLAME, true, this.getX(), this.getBodyY(0.5D), this.getZ(), velocityX*0.4f, velocityY*0.4f, velocityZ*0.4f);
+            level().addParticle(ParticleTypes.FLAME, true, this.getX(), this.getY(0.5D), this.getZ(), velocityX*0.4f, velocityY*0.4f, velocityZ*0.4f);
         }
     }
 
@@ -201,13 +209,13 @@ public class WarmthEntity extends TameableEntity implements GeoEntity {
 
         public WarmthEntityGoal(WarmthEntity entity) {
             this.entity = entity;
-            this.setControls(EnumSet.of(Goal.Control.MOVE, Goal.Control.LOOK));
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
         @Override
-        public boolean canStart() {
+        public boolean canUse() {
             LivingEntity livingEntity = this.entity.getTarget();
-            return livingEntity != null && livingEntity.isAlive() && this.entity.canTarget(livingEntity);
+            return livingEntity != null && livingEntity.isAlive() && this.entity.canAttack(livingEntity);
         }
 
         @Override
@@ -222,7 +230,7 @@ public class WarmthEntity extends TameableEntity implements GeoEntity {
         }
 
         @Override
-        public boolean shouldRunEveryTick() {
+        public boolean requiresUpdateEveryTick() {
             return true;
         }
 
@@ -233,7 +241,7 @@ public class WarmthEntity extends TameableEntity implements GeoEntity {
             if (livingEntity == null) {
                 return;
             }
-            this.entity.getLookControl().lookAt(livingEntity, 10.0f, 10.0f);
+            this.entity.getLookControl().setLookAt(livingEntity, 10.0f, 10.0f);
             if (this.attackCooldown < 0 && this.entity.getState() == 0) {
                 int rand = this.entity.random.nextInt(5);
                 this.entity.setState(rand == 1 ? 2 : 1);
@@ -247,13 +255,13 @@ public class WarmthEntity extends TameableEntity implements GeoEntity {
         private void shootFire(LivingEntity livingEntity) {
             this.attackStatus++;
             double e = livingEntity.getX() - this.entity.getX();
-            double f = livingEntity.getBodyY(0.5) - this.entity.getBodyY(0.5);
+            double f = livingEntity.getY(0.5) - this.entity.getY(0.5);
             double g = livingEntity.getZ() - this.entity.getZ();
             if (this.attackStatus == 7 || this.attackStatus == 15 || this.attackStatus == 21) {
-                this.entity.getWorld().playSound(null, this.entity.getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.HOSTILE, 1f, 1f);
-                SmallFireballEntity smallFireballEntity = new SmallFireballEntity(this.entity.getWorld(), this.entity, new Vec3d(e, f, g));
-                smallFireballEntity.setPosition(smallFireballEntity.getX(), this.entity.getBodyY(0.5f), smallFireballEntity.getZ());
-                this.entity.getWorld().spawnEntity(smallFireballEntity);
+                this.entity.level().playSound(null, this.entity.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1f, 1f);
+                SmallFireball smallFireballEntity = new SmallFireball(this.entity.level(), this.entity, new Vec3(e, f, g));
+                smallFireballEntity.setPos(smallFireballEntity.getX(), this.entity.getY(0.5f), smallFireballEntity.getZ());
+                this.entity.level().addFreshEntity(smallFireballEntity);
             }
             if (this.attackStatus >= 28) {
                 this.reset();
@@ -262,16 +270,16 @@ public class WarmthEntity extends TameableEntity implements GeoEntity {
 
         private void buff() {
             this.attackStatus++;
-            if (attackStatus == 1) this.entity.getWorld().playSound(null, this.entity.getBlockPos(), SoundEvents.ENTITY_GUARDIAN_ATTACK, SoundCategory.HOSTILE, 1f, 1f);
-            if (attackStatus == 30) this.entity.getWorld().playSound(null, this.entity.getBlockPos(), SoundRegistry.WARMTH_BUFF_EVENT, SoundCategory.HOSTILE, 1f, 1f);
+            if (attackStatus == 1) this.entity.level().playSound(null, this.entity.blockPosition(), SoundEvents.GUARDIAN_ATTACK, SoundSource.HOSTILE, 1f, 1f);
+            if (attackStatus == 30) this.entity.level().playSound(null, this.entity.blockPosition(), SoundRegistry.WARMTH_BUFF_EVENT, SoundSource.HOSTILE, 1f, 1f);
             if (this.attackStatus == 35) {
-                boolean bl = this.entity.isTamed() && this.entity.getOwner() != null;
-                    for (Entity en : this.entity.getWorld().getOtherEntities(this.entity, this.entity.getBoundingBox().expand(16D))) {
+                boolean bl = this.entity.isTame() && this.entity.getOwner() != null;
+                    for (Entity en : this.entity.level().getEntities(this.entity, this.entity.getBoundingBox().inflate(16D))) {
                         if (en instanceof LivingEntity living) {
-                            if (bl && !(living instanceof HostileEntity)) {
+                            if (bl && !(living instanceof Monster)) {
                                 this.addEffects(living);
                             } else {
-                                if (living instanceof Monster) {
+                                if (living instanceof Enemy) {
                                     this.addEffects(living);
                                 }
                             }
@@ -285,10 +293,10 @@ public class WarmthEntity extends TameableEntity implements GeoEntity {
         }
 
         private void addEffects(LivingEntity living) {
-            living.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 200, 0));
-            living.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 200, 0));
-            living.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 200, 0));
-            living.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 200, 0));
+            living.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0));
+            living.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
+            living.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 0));
+            living.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 200, 0));
         }
     }
 }

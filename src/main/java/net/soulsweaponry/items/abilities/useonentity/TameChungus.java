@@ -1,13 +1,13 @@
 package net.soulsweaponry.items.abilities.useonentity;
 
-import net.minecraft.entity.EntityStatuses;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.entity.mobs.BigChungus;
 import net.soulsweaponry.items.abilities.IAbility;
 
@@ -16,24 +16,24 @@ import java.util.List;
 public record TameChungus() implements IAbility {
 
     @Override
-    public ActionResult useOnEntity(ItemStack stack, PlayerEntity user, LivingEntity entity, Hand hand) {
-        if (entity instanceof BigChungus chungus && !chungus.isTamed()) {
-            chungus.setTamed(true, false);
-            chungus.setOwner(user);
+    public InteractionResult useOnEntity(ItemStack stack, Player user, LivingEntity entity, InteractionHand hand) {
+        if (entity instanceof BigChungus chungus && !chungus.isTame()) {
+            chungus.setTame(true, false);
+            chungus.tame(user);
             chungus.setTarget(null);
-            chungus.getWorld().sendEntityStatus(chungus, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
+            chungus.level().broadcastEntityEvent(chungus, EntityEvent.TAMING_SUCCEEDED);
             chungus.getNavigation().stop();
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-        return ActionResult.FAIL;
+        return InteractionResult.FAIL;
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.chungus_whisperer").formatted(Formatting.GREEN).formatted(Formatting.ITALIC),
-                Text.translatable("tooltip.soulsweapons.chungus_whisperer.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.chungus_whisperer.2").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.chungus_whisperer").withStyle(ChatFormatting.GREEN).withStyle(ChatFormatting.ITALIC),
+                Component.translatable("tooltip.soulsweapons.chungus_whisperer.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.chungus_whisperer.2").withStyle(ChatFormatting.GRAY)
         );
     }
 }

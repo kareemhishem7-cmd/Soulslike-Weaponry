@@ -1,14 +1,14 @@
 package net.soulsweaponry.items.abilities.stoppedusing;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.client.registry.KeyBindRegistry;
 import net.soulsweaponry.entity.projectile.LeviathanAxeEntity;
 import net.soulsweaponry.util.WeaponUtil;
@@ -19,37 +19,37 @@ import java.util.List;
 public record ThrowLeviathanAxe(float baseSpeed, float speedPerLvl) implements IChargeToUse {
 
     @Override
-    public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int ticksUsed) {
-        if (user instanceof PlayerEntity playerEntity) {
+    public void onStoppedUsing(ItemStack stack, Level world, LivingEntity user, int ticksUsed) {
+        if (user instanceof Player playerEntity) {
             if (ticksUsed >= 10) {
-                stack.damage(3, playerEntity, WeaponUtil.getActiveHandSlot(playerEntity));
+                stack.hurtAndBreak(3, playerEntity, WeaponUtil.getActiveHandSlot(playerEntity));
                 LeviathanAxeEntity entity = new LeviathanAxeEntity(world, user, stack);
                 entity.saveOnPlayer(playerEntity);
                 float speed = WeaponUtil.getUpgradeLevel(stack) * this.speedPerLvl;
-                entity.setVelocity(playerEntity, playerEntity.getPitch(), playerEntity.getYaw(), 0.0F, this.baseSpeed + speed, 1.0F);
-                entity.pickupType = PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY;
-                world.spawnEntity(entity);
-                world.playSound(playerEntity, playerEntity.getBlockPos(), SoundEvents.ITEM_TRIDENT_THROW.value(), SoundCategory.PLAYERS, 1f, .5f);
-                if (!playerEntity.getAbilities().creativeMode) {
-                    playerEntity.getInventory().removeOne(stack);
+                entity.shootFromRotation(playerEntity, playerEntity.getXRot(), playerEntity.getYRot(), 0.0F, this.baseSpeed + speed, 1.0F);
+                entity.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
+                world.addFreshEntity(entity);
+                world.playSound(playerEntity, playerEntity.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1f, .5f);
+                if (!playerEntity.getAbilities().instabuild) {
+                    playerEntity.getInventory().removeItem(stack);
                 }
             }
         }
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
-        List<Text> tooltip = new ArrayList<>();
-        tooltip.add(Text.translatable("tooltip.soulsweapons.heavy_throw").formatted(Formatting.WHITE));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.heavy_throw_description").formatted(Formatting.GRAY));
+    public List<Component> getTooltipAbilities(ItemStack stack) {
+        List<Component> tooltip = new ArrayList<>();
+        tooltip.add(Component.translatable("tooltip.soulsweapons.heavy_throw").withStyle(ChatFormatting.WHITE));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.heavy_throw_description").withStyle(ChatFormatting.GRAY));
         appendReturningTooltip(tooltip);
         return tooltip;
     }
 
-    public static void appendReturningTooltip(List<Text> tooltip) {
-        tooltip.add(Text.translatable("tooltip.soulsweapons.returning").formatted(Formatting.DARK_PURPLE));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.returning_description_1").formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.returning_description_2").formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.returning_description_3").append(KeyBindRegistry.returnThrownWeapon.getBoundKeyLocalizedText()).formatted(Formatting.DARK_GRAY));
+    public static void appendReturningTooltip(List<Component> tooltip) {
+        tooltip.add(Component.translatable("tooltip.soulsweapons.returning").withStyle(ChatFormatting.DARK_PURPLE));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.returning_description_1").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.returning_description_2").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.returning_description_3").append(KeyBindRegistry.returnThrownWeapon.getTranslatedKeyMessage()).withStyle(ChatFormatting.DARK_GRAY));
     }
 }

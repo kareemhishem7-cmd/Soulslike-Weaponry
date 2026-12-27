@@ -1,17 +1,17 @@
 package net.soulsweaponry.items.abilities.posthit;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.soulsweaponry.api.entitystats.EntityFrost;
 import net.soulsweaponry.entitydata.FrostData;
 import net.soulsweaponry.items.abilities.IAbility;
@@ -30,46 +30,46 @@ public record Permafrost(int frostApplied, int permafrostDuration, int permafros
         int level = WeaponUtil.getUpgradeLevel(stack);
         FrostData.setFrostSource(target, attacker);
         FrostData.addFrost(target, this.frostApplied);
-        target.addStatusEffect(new StatusEffectInstance(EffectRegistry.FREEZING, this.permafrostDuration, (int) (this.permafrostBaseAmp + this.permafrostAmpPerLvl * level)));
+        target.addEffect(new MobEffectInstance(EffectRegistry.FREEZING, this.permafrostDuration, (int) (this.permafrostBaseAmp + this.permafrostAmpPerLvl * level)));
     }
 
-    public static void iceExplosion(World world, BlockPos pos, Entity affectedEntity, float baseAoeDamage, int amplifier) {
+    public static void iceExplosion(Level world, BlockPos pos, Entity affectedEntity, float baseAoeDamage, int amplifier) {
         iceExplosion(world, pos, affectedEntity, baseAoeDamage, amplifier, 0f, 1.25f);
     }
 
-    public static void iceExplosion(World world, BlockPos pos, Entity affectedEntity, float baseAoeDamage, int amplifier, float percentHealthDamage, double expansion) {
-        if (world instanceof ServerWorld serverWorld) {
+    public static void iceExplosion(Level world, BlockPos pos, Entity affectedEntity, float baseAoeDamage, int amplifier, float percentHealthDamage, double expansion) {
+        if (world instanceof ServerLevel serverWorld) {
             UUID uuid = FrostData.getFrostSource(affectedEntity);
             Entity attacker = serverWorld.getEntity(uuid);
-            Box box = new Box(pos).expand(expansion);
-            List<Entity> entities = world.getOtherEntities(attacker, box);
+            AABB box = new AABB(pos).inflate(expansion);
+            List<Entity> entities = world.getEntities(attacker, box);
             for (Entity entity : entities) {
                 if (entity instanceof LivingEntity livingEntity) {
                     if (attacker != null) {
                         FrostData.setFrostSource(livingEntity, attacker);
-                        if (livingEntity.isTeammate(attacker)) {
+                        if (livingEntity.isAlliedTo(attacker)) {
                             continue;
                         }
                     }
                     float damage = EntityFrost.getFrostTriggerDamage(livingEntity, baseAoeDamage + livingEntity.getMaxHealth() * percentHealthDamage);
-                    livingEntity.damage(world.getDamageSources().freeze(), damage);
-                    livingEntity.addStatusEffect(new StatusEffectInstance(EffectRegistry.FREEZING, 200, amplifier));
+                    livingEntity.hurt(world.damageSources().freeze(), damage);
+                    livingEntity.addEffect(new MobEffectInstance(EffectRegistry.FREEZING, 200, amplifier));
                 }
             }
             ParticleHandler.particleSphere(world, 300, pos.getX(), pos.getY() + .5f, pos.getZ(), ParticleEvents.ICE_PARTICLE, 1f);
         }
-        world.playSound(null, pos, SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.HOSTILE, 1f, 1f);
-        world.playSound(null, pos, SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.HOSTILE, 1f, .5f);
+        world.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1f, 1f);
+        world.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1f, .5f);
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.freeze").formatted(Formatting.AQUA),
-                Text.translatable("tooltip.soulsweapons.freeze_description", this.frostApplied).formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.permafrost").formatted(Formatting.DARK_AQUA),
-                Text.translatable("tooltip.soulsweapons.permafrost_description_1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.permafrost_description_2").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.freeze").withStyle(ChatFormatting.AQUA),
+                Component.translatable("tooltip.soulsweapons.freeze_description", this.frostApplied).withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.permafrost").withStyle(ChatFormatting.DARK_AQUA),
+                Component.translatable("tooltip.soulsweapons.permafrost_description_1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.permafrost_description_2").withStyle(ChatFormatting.GRAY)
         );
     }
 }

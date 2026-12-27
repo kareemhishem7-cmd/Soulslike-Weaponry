@@ -1,24 +1,24 @@
 package net.soulsweaponry.entity.projectile;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
-import net.minecraft.world.World;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.entity.AreaEffectSphere;
 import net.soulsweaponry.entity.mobs.DayStalker;
 import net.soulsweaponry.entity.mobs.NightProwler;
@@ -38,31 +38,31 @@ public class GrowingFireball extends UntargetableFireball implements GeoEntity {
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
     private int maxAge = 126;
     private boolean hasChangedCourse;
-    private static final TrackedData<Optional<UUID>> TARGET_UUID = DataTracker.registerData(GrowingFireball.class, TrackedDataHandlerRegistry.OPTIONAL_UUID);
-    private static final TrackedData<Float> RADIUS = DataTracker.registerData(GrowingFireball.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final EntityDataAccessor<Optional<UUID>> TARGET_UUID = SynchedEntityData.defineId(GrowingFireball.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Float> RADIUS = SynchedEntityData.defineId(GrowingFireball.class, EntityDataSerializers.FLOAT);
     private float radiusGrowth;
 
-    public GrowingFireball(EntityType<? extends GrowingFireball> entityType, World world) {
+    public GrowingFireball(EntityType<? extends GrowingFireball> entityType, Level world) {
         super(entityType, world);
     }
 
-    public GrowingFireball(World world, Entity owner) {
+    public GrowingFireball(Level world, Entity owner) {
         super(EntityRegistry.GROWING_FIREBALL_ENTITY, world);
         this.setOwner(owner);
     }
 
     @Override
-    protected boolean canHit(Entity entity) {
-        return super.canHit(entity) && !(entity instanceof DayStalker) && !(entity instanceof NightProwler);
+    protected boolean canHitEntity(Entity entity) {
+        return super.canHitEntity(entity) && !(entity instanceof DayStalker) && !(entity instanceof NightProwler);
     }
 
     @Override
     public void tick() {
         super.tick();
         float radius = this.getRadius();
-        if (getWorld().isClient && this.random.nextBoolean()) {
-            int points = MathHelper.floor(this.getRadius() * 4f);
-            AreaEffectSphere.randomParticleBox(this.getWorld(), this.getX(), this.getY() + this.getRadius()/2, this.getZ(), points, this.getRadius() * 0.5f, ParticleTypes.FLAME, this.random);
+        if (level().isClientSide && this.random.nextBoolean()) {
+            int points = Mth.floor(this.getRadius() * 4f);
+            AreaEffectSphere.randomParticleBox(this.level(), this.getX(), this.getY() + this.getRadius()/2, this.getZ(), points, this.getRadius() * 0.5f, ParticleTypes.FLAME, this.random);
         }
         if (this.radiusGrowth != 0.0F) {
             radius += this.radiusGrowth;
@@ -73,19 +73,19 @@ public class GrowingFireball extends UntargetableFireball implements GeoEntity {
             this.setRadius(radius);
         }
         Entity target;
-        if (!this.getWorld().isClient && this.age >= this.getMaxAge() && !this.hasChangedCourse && (target = this.getSavedTarget((ServerWorld) this.getWorld())) != null) {
+        if (!this.level().isClientSide && this.tickCount >= this.getMaxAge() && !this.hasChangedCourse && (target = this.getSavedTarget((ServerLevel) this.level())) != null) {
             double f = target.getX() - this.getX();
-            double g = target.getBodyY(0.5) - (this.getBodyY(0.5D));
+            double g = target.getY(0.5) - (this.getY(0.5D));
             double h = target.getZ() - this.getZ();
-            this.setVelocity(f, g, h, 1f, 1f);
+            this.shoot(f, g, h, 1f, 1f);
             this.hasChangedCourse = true;
         }
-        if (this.age >= this.getMaxAge() * 3) {
+        if (this.tickCount >= this.getMaxAge() * 3) {
             this.detonate();
         }
-        if (!(this.getOwner() instanceof DayStalker) && !this.getWorld().isClient) {
-            for (Entity entity : this.getWorld().getOtherEntities(this, this.getBoundingBox())) {
-                if (!this.isOwner(entity) && entity instanceof LivingEntity) {
+        if (!(this.getOwner() instanceof DayStalker) && !this.level().isClientSide) {
+            for (Entity entity : this.level().getEntities(this, this.getBoundingBox())) {
+                if (!this.ownedBy(entity) && entity instanceof LivingEntity) {
                     this.detonate();
                 }
             }
@@ -97,79 +97,79 @@ public class GrowingFireball extends UntargetableFireball implements GeoEntity {
     }
 
     @Override
-    protected float getDrag() {
+    protected float getInertia() {
         return 1f;
     }
 
     @Override
-    protected void onCollision(HitResult hitResult) {
+    protected void onHit(HitResult hitResult) {
         HitResult.Type type = hitResult.getType();
         if (type == HitResult.Type.ENTITY) {
-            if (((EntityHitResult) hitResult).getEntity() instanceof PlayerEntity player) {
-                if (ParryData.successfulParry(player, false, this.getDamageSources().explosion(this, this.getOwner()))) {
-                    if (!this.getWorld().isClient) {
-                        Vec3d vec3d = player.getRotationVector();
-                        this.setVelocity(vec3d);
-                        this.setVelocityWithAcceleration(vec3d, 0.1);
+            if (((EntityHitResult) hitResult).getEntity() instanceof Player player) {
+                if (ParryData.successfulParry(player, false, this.damageSources().explosion(this, this.getOwner()))) {
+                    if (!this.level().isClientSide) {
+                        Vec3 vec3d = player.getLookAngle();
+                        this.setDeltaMovement(vec3d);
+                        this.assignDirectionalMovement(vec3d, 0.1);
                         this.setOwner(player);
                         return;
                     }
                 }
             }
-            this.onEntityHit((EntityHitResult)hitResult);
-            this.getWorld().emitGameEvent(GameEvent.PROJECTILE_LAND, hitResult.getPos(), GameEvent.Emitter.of(this, null));
+            this.onHitEntity((EntityHitResult)hitResult);
+            this.level().gameEvent(GameEvent.PROJECTILE_LAND, hitResult.getLocation(), GameEvent.Context.of(this, null));
         } else if (type == HitResult.Type.BLOCK) {
             BlockHitResult blockHitResult = (BlockHitResult)hitResult;
-            this.onBlockHit(blockHitResult);
+            this.onHitBlock(blockHitResult);
             BlockPos blockPos = blockHitResult.getBlockPos();
-            this.getWorld().emitGameEvent(GameEvent.PROJECTILE_LAND, blockPos, GameEvent.Emitter.of(this, this.getWorld().getBlockState(blockPos)));
+            this.level().gameEvent(GameEvent.PROJECTILE_LAND, blockPos, GameEvent.Context.of(this, this.level().getBlockState(blockPos)));
         }
         this.detonate();
     }
 
     private void detonate() {
-        if (!this.getWorld().isClient) {
-            boolean bl = this.getWorld().getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING);
-            this.getWorld().createExplosion(this, this.getX(), this.getY(), this.getZ(), this.getExplosionPower(), bl, World.ExplosionSourceType.MOB);
+        if (!this.level().isClientSide) {
+            boolean bl = this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+            this.level().explode(this, this.getX(), this.getY(), this.getZ(), this.getExplosionPower(), bl, Level.ExplosionInteraction.MOB);
             this.discard();
         }
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(TARGET_UUID, Optional.empty());
-        builder.add(RADIUS, 0.5F);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(TARGET_UUID, Optional.empty());
+        builder.define(RADIUS, 0.5F);
     }
 
     public void setRadius(float radius) {
-        if (!this.getWorld().isClient) {
-            this.getDataTracker().set(RADIUS, MathHelper.clamp(radius, 0.0F, 32.0F));
+        if (!this.level().isClientSide) {
+            this.getEntityData().set(RADIUS, Mth.clamp(radius, 0.0F, 32.0F));
         }
     }
 
-    public void calculateDimensions() {
+    public void refreshDimensions() {
         double d = this.getX();
         double e = this.getY();
         double f = this.getZ();
-        super.calculateDimensions();
-        this.setPosition(d, e, f);
+        super.refreshDimensions();
+        this.setPos(d, e, f);
     }
 
     public float getRadius() {
-        return this.getDataTracker().get(RADIUS);
+        return this.getEntityData().get(RADIUS);
     }
 
     public void setTargetUuid(@Nullable UUID uuid) {
-        this.dataTracker.set(TARGET_UUID, Optional.ofNullable(uuid));
+        this.entityData.set(TARGET_UUID, Optional.ofNullable(uuid));
     }
 
     public UUID getTargetUuid() {
-        return this.dataTracker.get(TARGET_UUID).orElse(null);
+        return this.entityData.get(TARGET_UUID).orElse(null);
     }
 
     @Nullable
-    public Entity getSavedTarget(ServerWorld world) {
+    public Entity getSavedTarget(ServerLevel world) {
         return world.getEntity(this.getTargetUuid());
     }
 
@@ -186,11 +186,11 @@ public class GrowingFireball extends UntargetableFireball implements GeoEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putInt("MaxAge", this.getMaxAge());
         if (this.getTargetUuid() != null) {
-            nbt.putUuid("TargetUuid", this.getTargetUuid());
+            nbt.putUUID("TargetUuid", this.getTargetUuid());
         }
         nbt.putBoolean("ChangedCourse", this.hasChangedCourse);
         nbt.putFloat("RadiusPerTick", this.radiusGrowth);
@@ -198,14 +198,14 @@ public class GrowingFireball extends UntargetableFireball implements GeoEntity {
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains("MaxAge")) {
             this.setMaxAge(nbt.getInt("MaxAge"));
         }
         UUID uUID = null;
-        if (nbt.containsUuid("TargetUuid")) {
-            uUID = nbt.getUuid("TargetUuid");
+        if (nbt.hasUUID("TargetUuid")) {
+            uUID = nbt.getUUID("TargetUuid");
         }
         if (uUID != null) {
             try {

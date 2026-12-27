@@ -1,6 +1,6 @@
 package net.soulsweaponry.items.misc;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.use.Cleanse;
 import net.soulsweaponry.items.abilities.use.SharpenItem;
@@ -10,7 +10,7 @@ public class SkofnungStone extends ModdedItem {
     private static final SharpenItem SHARPEN_ITEM = new SharpenItem();
     private static final Cleanse CLEANSE = new Cleanse();
 
-    public SkofnungStone(Settings settings) {
+    public SkofnungStone(Properties settings) {
         super(settings);
         this.addAbility(SHARPEN_ITEM, CLEANSE);
     }

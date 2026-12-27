@@ -1,16 +1,16 @@
 package net.soulsweaponry.items.abilities.customarrows;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.UseAction;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.IAbility;
 
 /**
  * Called in {@link net.soulsweaponry.mixin.ArrowItemMixin} to replace the normal arrow with a custom projectile.
- * This only works if the item extends {@link net.minecraft.item.RangedWeaponItem} and calls
- * {@link net.minecraft.item.RangedWeaponItem#createArrowEntity} to create the arrow entity and is
+ * This only works if the item extends {@link net.minecraft.world.item.ProjectileWeaponItem} and calls
+ * {@link net.minecraft.world.item.ProjectileWeaponItem#createProjectile} to create the arrow entity and is
  * therefore overwritten by the {@link #getModifiedProjectile}.
  * <p>
  * This means that use and onStoppedUsing methods can't be overwritten if extending RangedWeaponItem class.
@@ -26,11 +26,11 @@ public interface ICustomArrow extends IAbility {
      * @param shooter shooter
      * @return new custom projectile instance, null if no custom one is used
      */
-    PersistentProjectileEntity getModifiedProjectile(World world, ItemStack bowStack, ItemStack arrowStack, LivingEntity shooter, PersistentProjectileEntity originalArrow);
+    AbstractArrow getModifiedProjectile(Level world, ItemStack bowStack, ItemStack arrowStack, LivingEntity shooter, AbstractArrow originalArrow);
 
     @Override
-    default UseAction getUseAction() {
-        return UseAction.BOW;
+    default UseAnim getUseAction() {
+        return UseAnim.BOW;
     }
 
     @Override

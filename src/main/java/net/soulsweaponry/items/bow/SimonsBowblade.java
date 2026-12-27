@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.bow;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.Ingredient;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.customarrows.SilverArrows;
 
@@ -16,7 +16,7 @@ public class SimonsBowblade extends ModdedBow {
             ConfigConstructor.simons_bowblade_silver_arrows_undead_bonus_damage_per_level
     );
 
-    public SimonsBowblade(Settings settings, Supplier<Ingredient> repairIngredientSupplier) {
+    public SimonsBowblade(Properties settings, Supplier<Ingredient> repairIngredientSupplier) {
         super(settings, createConfig((int) ConfigConstructor.simons_bowblade_pull_time_ticks,
                 ConfigConstructor.simons_bowblade_projectile_damage, ConfigConstructor.simons_bowblade_bonus_velocity),
                 repairIngredientSupplier);

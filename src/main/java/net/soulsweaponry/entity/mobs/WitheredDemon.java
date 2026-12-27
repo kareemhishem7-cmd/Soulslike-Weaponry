@@ -1,27 +1,37 @@
 package net.soulsweaponry.entity.mobs;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.goal.*;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.mob.WitherSkeletonEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.WitherSkeleton;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.armor.Hallowheart;
@@ -31,23 +41,22 @@ import net.soulsweaponry.util.IAnimatedDeath;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Random;
 
-public class WitheredDemon extends HostileEntity implements GeoEntity, IAnimatedDeath {
+public class WitheredDemon extends Monster implements GeoEntity, IAnimatedDeath {
 
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
     public int deathTicks;
 
-    private static final TrackedData<Boolean> SWING_ARM = DataTracker.registerData(WitheredDemon.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> DEATH = DataTracker.registerData(WitheredDemon.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SWING_ARM = SynchedEntityData.defineId(WitheredDemon.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DEATH = SynchedEntityData.defineId(WitheredDemon.class, EntityDataSerializers.BOOLEAN);
 
-    public WitheredDemon(EntityType<? extends WitheredDemon> entityType, World world) {
+    public WitheredDemon(EntityType<? extends WitheredDemon> entityType, Level world) {
         super(entityType, world);
-        this.ignoreCameraFrustum = true;
-        this.experiencePoints = 20;
+        this.noCulling = true;
+        this.xpReward = 20;
     }
 
     private PlayState predicate(AnimationState<?> state) {
@@ -55,7 +64,7 @@ public class WitheredDemon extends HostileEntity implements GeoEntity, IAnimated
             state.getController().setAnimation(RawAnimation.begin().thenPlay("death"));
         } else if (this.getSwingArm()) {
             state.getController().setAnimation(RawAnimation.begin().thenPlay("attack"));
-        } else if (this.isAttacking()) {
+        } else if (this.isAggressive()) {
             state.getController().setAnimation(RawAnimation.begin().thenPlay("walk"));
         } else {
             state.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
@@ -65,33 +74,33 @@ public class WitheredDemon extends HostileEntity implements GeoEntity, IAnimated
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(SWING_ARM, false);
-        builder.add(DEATH, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SWING_ARM, false);
+        builder.define(DEATH, false);
     }
 
     public boolean getSwingArm() {
-        return this.dataTracker.get(SWING_ARM);
+        return this.entityData.get(SWING_ARM);
     }
 
     public void setSwingArm(boolean bl) {
-        this.dataTracker.set(SWING_ARM, bl);
+        this.entityData.set(SWING_ARM, bl);
     }
 
     public boolean getDeath() {
-        return this.dataTracker.get(DEATH);
+        return this.entityData.get(DEATH);
     }
 
     public void setDeath(boolean bl) {
-        this.dataTracker.set(DEATH, bl);
+        this.entityData.set(DEATH, bl);
     }
 
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "controller", 0, this::predicate));
     }
 
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return true;
     }
 
@@ -101,14 +110,14 @@ public class WitheredDemon extends HostileEntity implements GeoEntity, IAnimated
     }
     
     @Override
-	protected void initGoals() {
-        this.goalSelector.add(1, new DemonAttackGoal(this, 1.7D, false));
-        this.goalSelector.add(7, new WanderAroundFarGoal(this, 1.0D));
-        this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
-        this.goalSelector.add(8, new LookAroundGoal(this));
-        this.targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, true, target -> {
+	protected void registerGoals() {
+        this.goalSelector.addGoal(1, new DemonAttackGoal(this, 1.7D, false));
+        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0D));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true, target -> {
             boolean bl = true;
-            for (ItemStack stack : target.getArmorItems()) {
+            for (ItemStack stack : target.getArmorSlots()) {
                 if (stack.getItem() instanceof Hallowheart) {
                     bl = false;
                     break;
@@ -116,33 +125,33 @@ public class WitheredDemon extends HostileEntity implements GeoEntity, IAnimated
             }
             return bl;
         }));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, WitherSkeletonEntity.class, true));
-        this.targetSelector.add(3, (new RevengeGoal(this)).setGroupRevenge());
-		super.initGoals();
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, WitherSkeleton.class, true));
+        this.targetSelector.addGoal(3, (new HurtByTargetGoal(this)).setAlertOthers());
+		super.registerGoals();
 	}
 
-    public static DefaultAttributeContainer.Builder createDemonAttributes() {
-        return HostileEntity.createHostileAttributes()
-        .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 35D)
-        .add(EntityAttributes.GENERIC_MAX_HEALTH, BossConfig.withered_demon_health)
-        .add(EntityAttributes.GENERIC_ARMOR, BossConfig.withered_demon_armor)
-        .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.12D)
-        .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 12.0D)
-        .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0D)
-        .add(EntityAttributes.GENERIC_ATTACK_KNOCKBACK, 2.0D);
+    public static AttributeSupplier.Builder createDemonAttributes() {
+        return Monster.createMonsterAttributes()
+        .add(Attributes.FOLLOW_RANGE, 35D)
+        .add(Attributes.MAX_HEALTH, BossConfig.withered_demon_health)
+        .add(Attributes.ARMOR, BossConfig.withered_demon_armor)
+        .add(Attributes.MOVEMENT_SPEED, 0.12D)
+        .add(Attributes.ATTACK_DAMAGE, 12.0D)
+        .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
+        .add(Attributes.ATTACK_KNOCKBACK, 2.0D);
     }
 
     @Override
-    public boolean canSpawn(WorldView view) {
+    public boolean checkSpawnObstruction(LevelReader view) {
         BlockPos blockUnderEntity = new BlockPos(this.getBlockX(), this.getBlockY() - 1, this.getBlockZ());
         BlockPos positionEntity = new BlockPos(this.getBlockX(), this.getBlockY(), this.getBlockZ());
-        BlockState state = this.getWorld().getBlockState(positionEntity);
-        return view.doesNotIntersectEntities(this) && !getWorld().containsFluid(this.getBoundingBox())
-            && state.getBlock().canMobSpawnInside(state)
-            && !getWorld().getBlockState(positionEntity.down()).isOf(Blocks.NETHER_WART_BLOCK)
-            && getWorld().getDifficulty() != Difficulty.PEACEFUL
-            && getWorld().getBlockState(positionEntity.down()).isOf(Blocks.CRIMSON_NYLIUM)
-            && this.getWorld().getBlockState(blockUnderEntity).allowsSpawning(view, blockUnderEntity, EntityRegistry.WITHERED_DEMON)
+        BlockState state = this.level().getBlockState(positionEntity);
+        return view.isUnobstructed(this) && !level().containsAnyLiquid(this.getBoundingBox())
+            && state.getBlock().isPossibleToRespawnInThis(state)
+            && !level().getBlockState(positionEntity.below()).is(Blocks.NETHER_WART_BLOCK)
+            && level().getDifficulty() != Difficulty.PEACEFUL
+            && level().getBlockState(positionEntity.below()).is(Blocks.CRIMSON_NYLIUM)
+            && this.level().getBlockState(blockUnderEntity).isValidSpawn(view, blockUnderEntity, EntityRegistry.WITHERED_DEMON)
             && this.isSpawnable();
     }
 
@@ -151,8 +160,8 @@ public class WitheredDemon extends HostileEntity implements GeoEntity, IAnimated
     }
 
     @Override
-    public void onDeath(DamageSource damageSource) {
-        super.onDeath(damageSource);
+    public void die(DamageSource damageSource) {
+        super.die(damageSource);
         this.setDeath();
     }
 
@@ -173,32 +182,32 @@ public class WitheredDemon extends HostileEntity implements GeoEntity, IAnimated
 
     //Now the renderer won't recognize the variable deathTicks, so it won't turn red
     @Override
-    public void updatePostDeath() {
+    public void tickDeath() {
         this.deathTicks++;
-        if (this.deathTicks >= this.getTicksUntilDeath() && !this.getWorld().isClient()) {
-            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_DEATH_PARTICLES);
+        if (this.deathTicks >= this.getTicksUntilDeath() && !this.level().isClientSide()) {
+            this.level().broadcastEntityEvent(this, EntityEvent.POOF);
             this.remove(RemovalReason.KILLED);
         }
     }
 
     @Override
-    public boolean tryAttack(Entity target) {
+    public boolean doHurtTarget(Entity target) {
         float f = this.getAttackDamage();
         float g = (int)f > 0 ? f / 2.0F + (float)this.random.nextInt((int)f) : f;
-        DamageSource damageSource = this.getDamageSources().mobAttack(this);
-        boolean bl = target.damage(damageSource, g);
+        DamageSource damageSource = this.damageSources().mobAttack(this);
+        boolean bl = target.hurt(damageSource, g);
         if (bl) {
-            double d = target instanceof LivingEntity livingEntity ? livingEntity.getAttributeValue(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE) : 0.0;
+            double d = target instanceof LivingEntity livingEntity ? livingEntity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) : 0.0;
             double e = Math.max(0.0, 1.0 - d);
-            target.setVelocity(target.getVelocity().add(0.0, 0.4F * e, 0.0));
-            if (this.getWorld() instanceof ServerWorld serverWorld) {
-                EnchantmentHelper.onTargetDamaged(serverWorld, target, damageSource);
+            target.setDeltaMovement(target.getDeltaMovement().add(0.0, 0.4F * e, 0.0));
+            if (this.level() instanceof ServerLevel serverWorld) {
+                EnchantmentHelper.doPostAttackEffects(serverWorld, target, damageSource);
             }
         }
         return bl;
     }
 
-    public boolean disablesShield() {
+    public boolean canDisableShield() {
         return true;
     }
 
@@ -213,8 +222,8 @@ public class WitheredDemon extends HostileEntity implements GeoEntity, IAnimated
 
         private boolean canAttackTarget() {
             boolean bl = true;
-            if (this.mob.getTarget() != null && this.mob.getAttacker() != this.mob.getTarget()) {
-                for (ItemStack stack : this.mob.getTarget().getArmorItems()) {
+            if (this.mob.getTarget() != null && this.mob.getLastHurtByMob() != this.mob.getTarget()) {
+                for (ItemStack stack : this.mob.getTarget().getArmorSlots()) {
                     if (stack.getItem() instanceof Hallowheart) {
                         bl = false;
                         break;
@@ -225,61 +234,61 @@ public class WitheredDemon extends HostileEntity implements GeoEntity, IAnimated
         }
 
         @Override
-        public boolean shouldContinue() {
-            return super.shouldContinue() && this.canAttackTarget();
+        public boolean canContinueToUse() {
+            return super.canContinueToUse() && this.canAttackTarget();
         }
 
         @Override
-        public boolean canStart() {
-            return super.canStart() && this.canAttackTarget();
+        public boolean canUse() {
+            return super.canUse() && this.canAttackTarget();
         }
 
         @Override
         public void stop() {
             super.stop();
-            this.mob.setAttacking(false);
+            this.mob.setAggressive(false);
             this.mob.setSwingArm(false);
         }
 
         @Override
-        protected void attack(LivingEntity target) {
+        protected void checkAndPerformAttack(LivingEntity target) {
             double attackDistance = this.getSquaredMaxAttackDistance(target);
-            double squaredDistance = this.mob.squaredDistanceTo(target);
-            if (squaredDistance <= attackDistance && this.getCooldown() <= 0) {
+            double squaredDistance = this.mob.distanceToSqr(target);
+            if (squaredDistance <= attackDistance && this.getTicksUntilNextAttack() <= 0) {
                 this.mob.setSwingArm(true);
             }
 
             if (this.mob.getSwingArm()) {
                 this.attackStatus++;
                 if (attackStatus == 10 && squaredDistance <= attackDistance) {
-                    this.mob.tryAttack(target);
+                    this.mob.doHurtTarget(target);
                 }
                 if (attackStatus >= 30) {
                     this.mob.setSwingArm(false);
                     this.attackStatus = 0;
-                    this.resetCooldown();
+                    this.resetAttackCooldown();
                 }
             }
         }
 
         //TODO move this into parent class when it is made
         protected double getSquaredMaxAttackDistance(LivingEntity target) {
-            float reach = this.mob.getWidth() * 2.0F;
-            return reach * reach + target.getWidth();
+            float reach = this.mob.getBbWidth() * 2.0F;
+            return reach * reach + target.getBbWidth();
         }
     }
 
-    public void tickMovement() {
-        super.tickMovement();
+    public void aiStep() {
+        super.aiStep();
         Random random = new Random();
         double ran = random.nextDouble();
         if (ran < 0.05D) {
-            this.getWorld().addParticle(ParticleTypes.FLAME, this.getX(), this.getY() + 1.4F, this.getZ(), ran - 0.025D, ran - 0.025D, ran - 0.025D);
+            this.level().addParticle(ParticleTypes.FLAME, this.getX(), this.getY() + 1.4F, this.getZ(), ran - 0.025D, ran - 0.025D, ran - 0.025D);
         }
     }
 
     private float getAttackDamage() {
-        return (float)this.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE);
+        return (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE);
     }
 
     @Override
@@ -302,7 +311,7 @@ public class WitheredDemon extends HostileEntity implements GeoEntity, IAnimated
     }
 
     @Override
-    public boolean hasInvertedHealingAndHarm() {
+    public boolean isInvertedHealAndHarm() {
         return true;
     }
 

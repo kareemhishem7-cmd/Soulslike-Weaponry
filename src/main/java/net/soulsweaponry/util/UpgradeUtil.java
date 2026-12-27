@@ -1,22 +1,20 @@
 package net.soulsweaponry.util;
 
 import net.fabric_extras.ranged_weapon.api.EntityAttributes_RangedWeapon;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.AttributeModifierSlot;
-import net.minecraft.component.type.AttributeModifiersComponent;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.item.ArmorItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.MiningToolItem;
-import net.minecraft.item.RangedWeaponItem;
-import net.minecraft.recipe.Recipe;
-import net.minecraft.recipe.RecipeEntry;
-import net.minecraft.recipe.RecipeManager;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.World;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.gun.GunItem;
 import net.soulsweaponry.recipe.ItemUpgradeRecipe;
@@ -25,32 +23,32 @@ import org.jetbrains.annotations.Nullable;
 
 public class UpgradeUtil {
 
-    private static final Identifier UPGRADE_DAMAGE_ID = Identifier.of(SoulsWeaponry.ModId, "upgrade.damage");
-    private static final Identifier UPGRADE_ATTACK_SPEED_ID = Identifier.of(SoulsWeaponry.ModId, "upgrade.attack_speed");
-    private static final Identifier UPGRADE_RANGED_DAMAGE_ID = Identifier.of(SoulsWeaponry.ModId, "upgrade.ranged.damage");
-    private static final Identifier UPGRADE_RANGED_HASTE_ID  = Identifier.of(SoulsWeaponry.ModId, "upgrade.ranged.haste");
-    private static final Identifier UPGRADE_MINING_EFFICIENCY_ID  = Identifier.of(SoulsWeaponry.ModId, "upgrade.mining.efficiency");
+    private static final ResourceLocation UPGRADE_DAMAGE_ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.damage");
+    private static final ResourceLocation UPGRADE_ATTACK_SPEED_ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.attack_speed");
+    private static final ResourceLocation UPGRADE_RANGED_DAMAGE_ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.ranged.damage");
+    private static final ResourceLocation UPGRADE_RANGED_HASTE_ID  = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.ranged.haste");
+    private static final ResourceLocation UPGRADE_MINING_EFFICIENCY_ID  = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.mining.efficiency");
 
-    private static Identifier armorUpgradeId(String slotName) {
-        return Identifier.of(SoulsWeaponry.ModId, "upgrade.armor." + slotName);
+    private static ResourceLocation armorUpgradeId(String slotName) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.armor." + slotName);
     }
 
-    private static Identifier armorToughnessUpgradeId(String slotName) {
-        return Identifier.of(SoulsWeaponry.ModId, "upgrade.armor_toughness." + slotName);
+    private static ResourceLocation armorToughnessUpgradeId(String slotName) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.armor_toughness." + slotName);
     }
 
-    private static AttributeModifierSlot getArmorSlot(ArmorItem armor) {
-        return switch (armor.getSlotType()) {
-            case CHEST -> AttributeModifierSlot.CHEST;
-            case LEGS -> AttributeModifierSlot.LEGS;
-            case FEET -> AttributeModifierSlot.FEET;
-            default -> AttributeModifierSlot.HEAD;
+    private static EquipmentSlotGroup getArmorSlot(ArmorItem armor) {
+        return switch (armor.getEquipmentSlot()) {
+            case CHEST -> EquipmentSlotGroup.CHEST;
+            case LEGS -> EquipmentSlotGroup.LEGS;
+            case FEET -> EquipmentSlotGroup.FEET;
+            default -> EquipmentSlotGroup.HEAD;
         };
     }
 
-    public static AttributeModifiersComponent getEffectiveAttrComponent(ItemStack stack) {
-        AttributeModifiersComponent fromStack = stack.get(DataComponentTypes.ATTRIBUTE_MODIFIERS);
-        return fromStack != null && !fromStack.modifiers().isEmpty() ? fromStack : stack.getItem().getAttributeModifiers();
+    public static ItemAttributeModifiers getEffectiveAttrComponent(ItemStack stack) {
+        ItemAttributeModifiers fromStack = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+        return fromStack != null && !fromStack.modifiers().isEmpty() ? fromStack : stack.getItem().getDefaultAttributeModifiers();
     }
 
     /**
@@ -102,14 +100,14 @@ public class UpgradeUtil {
      * but leaves vanilla + other mods' modifiers alone.
      */
     public static void clearAllUpgradeModifiers(ItemStack stack) {
-        AttributeModifiersComponent current = getEffectiveAttrComponent(stack);
+        ItemAttributeModifiers current = getEffectiveAttrComponent(stack);
         if (current == null || current.modifiers().isEmpty()) {
             return;
         }
-        AttributeModifiersComponent.Builder b = AttributeModifiersComponent.builder();
-        for (AttributeModifiersComponent.Entry e : current.modifiers()) {
-            EntityAttributeModifier mod = e.modifier();
-            Identifier id = mod.id();
+        ItemAttributeModifiers.Builder b = ItemAttributeModifiers.builder();
+        for (ItemAttributeModifiers.Entry e : current.modifiers()) {
+            AttributeModifier mod = e.modifier();
+            ResourceLocation id = mod.id();
             // Keep any modifier that isn't of "soulsweapons:upgrade.*"
             if (id == null
                     || !id.getNamespace().equals(SoulsWeaponry.ModId)
@@ -117,31 +115,31 @@ public class UpgradeUtil {
                 b.add(e.attribute(), e.modifier(), e.slot());
             }
         }
-        stack.set(DataComponentTypes.ATTRIBUTE_MODIFIERS, b.build());
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, b.build());
     }
 
     /**
      * Adds/replaces a single upgrade modifier while preserving all other modifiers.
      * This adds a "blue" addition modifier instead of changing the main value unlike other methods in WeaponUtil.
      */
-    private static void addOrReplaceUpgradeModifier(ItemStack stack, RegistryEntry<EntityAttribute> attribute, AttributeModifierSlot slot, Identifier id, float amount, EntityAttributeModifier.Operation operation) {
-        AttributeModifiersComponent current = getEffectiveAttrComponent(stack);
+    private static void addOrReplaceUpgradeModifier(ItemStack stack, Holder<Attribute> attribute, EquipmentSlotGroup slot, ResourceLocation id, float amount, AttributeModifier.Operation operation) {
+        ItemAttributeModifiers current = getEffectiveAttrComponent(stack);
 
-        AttributeModifiersComponent.Builder b = AttributeModifiersComponent.builder();
-        for (AttributeModifiersComponent.Entry e : current.modifiers()) {
-            Identifier existing = e.modifier().id();
+        ItemAttributeModifiers.Builder b = ItemAttributeModifiers.builder();
+        for (ItemAttributeModifiers.Entry e : current.modifiers()) {
+            ResourceLocation existing = e.modifier().id();
             if (existing == null || !existing.equals(id)) {
                 b.add(e.attribute(), e.modifier(), e.slot());
             }
         }
 
-        EntityAttributeModifier mod = new EntityAttributeModifier(id, amount, operation);
+        AttributeModifier mod = new AttributeModifier(id, amount, operation);
         b.add(attribute, mod, slot);
-        stack.set(DataComponentTypes.ATTRIBUTE_MODIFIERS, b.build());
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, b.build());
     }
 
-    private static void addOrReplaceUpgradeModifier(ItemStack stack, RegistryEntry<EntityAttribute> attribute, AttributeModifierSlot slot, Identifier id, float amount) {
-        addOrReplaceUpgradeModifier(stack, attribute, slot, id, amount, EntityAttributeModifier.Operation.ADD_VALUE);
+    private static void addOrReplaceUpgradeModifier(ItemStack stack, Holder<Attribute> attribute, EquipmentSlotGroup slot, ResourceLocation id, float amount) {
+        addOrReplaceUpgradeModifier(stack, attribute, slot, id, amount, AttributeModifier.Operation.ADD_VALUE);
     }
 
     /**
@@ -149,7 +147,7 @@ public class UpgradeUtil {
      * 'total' should already be (perLevelBonus * level).
      */
     public static void setOrReplaceDamageUpgrade(ItemStack stack, float total) {
-        addOrReplaceUpgradeModifier(stack, EntityAttributes.GENERIC_ATTACK_DAMAGE, AttributeModifierSlot.MAINHAND, UPGRADE_DAMAGE_ID, total);
+        addOrReplaceUpgradeModifier(stack, Attributes.ATTACK_DAMAGE, EquipmentSlotGroup.MAINHAND, UPGRADE_DAMAGE_ID, total);
     }
 
     /**
@@ -157,7 +155,7 @@ public class UpgradeUtil {
      * 'total' should already be (perLevelBonus * level).
      */
     public static void setOrReplaceMiningEfficiencyUpgrade(ItemStack stack, float total) {
-        addOrReplaceUpgradeModifier(stack, EntityAttributes.PLAYER_MINING_EFFICIENCY, AttributeModifierSlot.MAINHAND, UPGRADE_MINING_EFFICIENCY_ID, total);
+        addOrReplaceUpgradeModifier(stack, Attributes.MINING_EFFICIENCY, EquipmentSlotGroup.MAINHAND, UPGRADE_MINING_EFFICIENCY_ID, total);
     }
 
     /**
@@ -165,7 +163,7 @@ public class UpgradeUtil {
      * 'total' should already be (perLevelBonus * level).
      */
     public static void setOrReplaceAttackSpeedUpgrade(ItemStack stack, float total) {
-        addOrReplaceUpgradeModifier(stack, EntityAttributes.GENERIC_ATTACK_SPEED, AttributeModifierSlot.MAINHAND, UPGRADE_ATTACK_SPEED_ID, total);
+        addOrReplaceUpgradeModifier(stack, Attributes.ATTACK_SPEED, EquipmentSlotGroup.MAINHAND, UPGRADE_ATTACK_SPEED_ID, total);
     }
 
     /**
@@ -173,8 +171,8 @@ public class UpgradeUtil {
      * 'total' should already be (perLevelBonus * level).
      */
     public static void setOrReplaceArmorUpgrade(ItemStack stack, ArmorItem armor, float total) {
-        AttributeModifierSlot slot = getArmorSlot(armor);
-        addOrReplaceUpgradeModifier(stack, EntityAttributes.GENERIC_ARMOR, slot, armorUpgradeId(armor.getSlotType().getName().toLowerCase()), total);
+        EquipmentSlotGroup slot = getArmorSlot(armor);
+        addOrReplaceUpgradeModifier(stack, Attributes.ARMOR, slot, armorUpgradeId(armor.getEquipmentSlot().getName().toLowerCase()), total);
     }
 
     /**
@@ -182,8 +180,8 @@ public class UpgradeUtil {
      * 'total' should already be (perLevelBonus * level).
      */
     public static void setOrReplaceArmorToughnessUpgrade(ItemStack stack, ArmorItem armor, float total) {
-        AttributeModifierSlot slot = getArmorSlot(armor);
-        addOrReplaceUpgradeModifier(stack, EntityAttributes.GENERIC_ARMOR_TOUGHNESS, slot, armorToughnessUpgradeId(armor.getSlotType().getName().toLowerCase()), total);
+        EquipmentSlotGroup slot = getArmorSlot(armor);
+        addOrReplaceUpgradeModifier(stack, Attributes.ARMOR_TOUGHNESS, slot, armorToughnessUpgradeId(armor.getEquipmentSlot().getName().toLowerCase()), total);
     }
 
     /**
@@ -191,7 +189,7 @@ public class UpgradeUtil {
      * total = 0.1f -> +10%; 0.3f -> +30%, etc.
      */
     public static void setOrReplaceRangedDamageUpgrade(ItemStack stack, float totalMultiplier) {
-        addOrReplaceUpgradeModifier(stack, EntityAttributes_RangedWeapon.DAMAGE.entry, AttributeModifierSlot.MAINHAND, UPGRADE_RANGED_DAMAGE_ID, totalMultiplier, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        addOrReplaceUpgradeModifier(stack, EntityAttributes_RangedWeapon.DAMAGE.entry, EquipmentSlotGroup.MAINHAND, UPGRADE_RANGED_DAMAGE_ID, totalMultiplier, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
     /**
@@ -199,16 +197,16 @@ public class UpgradeUtil {
      * examples also use ADD_MULTIPLIED_BASE for haste.
      */
     public static void setOrReplaceRangedHasteUpgrade(ItemStack stack, float totalMultiplier) {
-        addOrReplaceUpgradeModifier(stack, EntityAttributes_RangedWeapon.HASTE.entry, AttributeModifierSlot.MAINHAND, UPGRADE_RANGED_HASTE_ID, totalMultiplier, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        addOrReplaceUpgradeModifier(stack, EntityAttributes_RangedWeapon.HASTE.entry, EquipmentSlotGroup.MAINHAND, UPGRADE_RANGED_HASTE_ID, totalMultiplier, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
     @Nullable
-    public static ItemUpgradeRecipe findItemUpgradeRecipeForBase(World world, ItemStack baseStack) {
+    public static ItemUpgradeRecipe findItemUpgradeRecipeForBase(Level world, ItemStack baseStack) {
         RecipeManager manager = world.getRecipeManager();
-        for (RecipeEntry<? extends Recipe<?>> entry : manager.values()) {
+        for (RecipeHolder<? extends Recipe<?>> entry : manager.getRecipes()) {
             Recipe<?> recipe = entry.value();
             if (recipe instanceof ItemUpgradeRecipe itemUpgradeRecipe) {
-                if (itemUpgradeRecipe.testBase(baseStack)) {
+                if (itemUpgradeRecipe.isBaseIngredient(baseStack)) {
                     return itemUpgradeRecipe;
                 }
             }

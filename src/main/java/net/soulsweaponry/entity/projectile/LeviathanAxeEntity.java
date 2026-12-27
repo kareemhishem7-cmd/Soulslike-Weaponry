@@ -1,13 +1,13 @@
 package net.soulsweaponry.entity.projectile;
 
-import net.minecraft.enchantment.Enchantments;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.world.World;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entitydata.FrostData;
 import net.soulsweaponry.items.abilities.posthit.Permafrost;
@@ -25,35 +25,35 @@ public class LeviathanAxeEntity extends ReturningProjectile implements GeoEntity
 
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
 
-    public LeviathanAxeEntity(EntityType<? extends LeviathanAxeEntity> entityType, World world) {
+    public LeviathanAxeEntity(EntityType<? extends LeviathanAxeEntity> entityType, Level world) {
         super(entityType, world);
     }
 
-    public LeviathanAxeEntity(World world, LivingEntity owner, ItemStack stack) {
+    public LeviathanAxeEntity(Level world, LivingEntity owner, ItemStack stack) {
         super(EntityRegistry.LEVIATHAN_AXE_ENTITY_TYPE, owner, world, stack);
     }
 
     @Override
     public float getDamage(Entity target) {
-        return ConfigConstructor.leviathan_axe_projectile_damage + WeaponUtil.getEnchantDamageBonus(this.getItemStack());
+        return ConfigConstructor.leviathan_axe_projectile_damage + WeaponUtil.getEnchantDamageBonus(this.getPickupItemStackOrigin());
     }
 
     @Override
     public boolean collide(Entity owner, Entity target, DamageSource damageSource, float damage) {
-        if (!this.getWorld().isClient && target instanceof MjolnirProjectile) {
-            ParticleEvents.mjolnirLeviathanAxeCollision(this.getWorld(), this.getX(), this.getY(), this.getZ());
-            this.getWorld().createExplosion(null, this.getX(), this.getY(), this.getZ(), 6.0F, true, World.ExplosionSourceType.TNT);
+        if (!this.level().isClientSide && target instanceof MjolnirProjectile) {
+            ParticleEvents.mjolnirLeviathanAxeCollision(this.level(), this.getX(), this.getY(), this.getZ());
+            this.level().explode(null, this.getX(), this.getY(), this.getZ(), 6.0F, true, Level.ExplosionInteraction.TNT);
         }
-        boolean damaged = target.damage(damageSource, damage);
+        boolean damaged = target.hurt(damageSource, damage);
         if (damaged) {
-            int enchant = WeaponUtil.getLevel(this.getItemStack(), Enchantments.SHARPNESS);
+            int enchant = WeaponUtil.getLevel(this.getPickupItemStackOrigin(), Enchantments.SHARPNESS);
             if (target instanceof LivingEntity living) {
                 FrostData.addFrost(living, (int) ConfigConstructor.leviathan_axe_projectile_frost_buildup_on_collision);
                 FrostData.setFrostSource(living, owner);
-                living.addStatusEffect(new StatusEffectInstance(EffectRegistry.FREEZING, 200, enchant));
+                living.addEffect(new MobEffectInstance(EffectRegistry.FREEZING, 200, enchant));
             }
             FrostData.setFrostSource(this, owner);
-            Permafrost.iceExplosion(getWorld(), this.getBlockPos(), this, (enchant + 1) * 1.5f, enchant);
+            Permafrost.iceExplosion(level(), this.blockPosition(), this, (enchant + 1) * 1.5f, enchant);
         }
         return damaged;
     }
@@ -64,22 +64,22 @@ public class LeviathanAxeEntity extends ReturningProjectile implements GeoEntity
     }
 
     @Override
-    protected boolean canHit(Entity entity) {
+    protected boolean canHitEntity(Entity entity) {
         if (entity instanceof MjolnirProjectile) {
             return true;
         } else {
-            return super.canHit(entity);
+            return super.canHitEntity(entity);
         }
     }
 
     @Override
-    protected ItemStack getDefaultItemStack() {
-        return WeaponRegistry.LEVIATHAN_AXE.getDefaultStack();
+    protected ItemStack getDefaultPickupItem() {
+        return WeaponRegistry.LEVIATHAN_AXE.getDefaultInstance();
     }
 
     private PlayState predicate(AnimationState<?> state) {
         try {
-            if (!this.inGround || this.isNoClip()) {
+            if (!this.inGround || this.isNoPhysics()) {
                 state.getController().setAnimation(RawAnimation.begin().then("spin", Animation.LoopType.LOOP));
             } else {
                 state.getController().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));

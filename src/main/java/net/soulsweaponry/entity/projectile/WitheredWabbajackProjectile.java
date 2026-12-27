@@ -1,30 +1,35 @@
 package net.soulsweaponry.entity.projectile;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.entity.*;
-import net.minecraft.entity.boss.WitherEntity;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.WardenEntity;
-import net.minecraft.entity.passive.BatEntity;
-import net.minecraft.entity.projectile.WitherSkullEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameRules;
-import net.minecraft.world.ServerWorldAccess;
-import net.minecraft.world.World;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ambient.Bat;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.projectile.WitherSkull;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.registry.EffectRegistry;
 import net.soulsweaponry.registry.EntityRegistry;
 import net.soulsweaponry.registry.SoundRegistry;
@@ -37,7 +42,7 @@ import java.util.List;
 import java.util.Random;
 
 // Only extends WitherSkullEntity to use the renderer of it without other mods crashing due to miss-assigning classes
-public class WitheredWabbajackProjectile extends WitherSkullEntity {
+public class WitheredWabbajackProjectile extends WitherSkull {
 
     private static final List<LuckChosenObject<EntityType<?>>> ENTITIES = new ArrayList<>();
     private static final List<LuckChosenObject<CollisionEffect>> COLLISIONS = new ArrayList<>();
@@ -53,36 +58,36 @@ public class WitheredWabbajackProjectile extends WitherSkullEntity {
             10, 1, 1
     );
 
-    public WitheredWabbajackProjectile(EntityType<? extends WitheredWabbajackProjectile> entityType, World world) {
+    public WitheredWabbajackProjectile(EntityType<? extends WitheredWabbajackProjectile> entityType, Level world) {
         super(entityType, world);
     }
     
-    public WitheredWabbajackProjectile(World world, LivingEntity owner, Vec3d velocity) {
+    public WitheredWabbajackProjectile(Level world, LivingEntity owner, Vec3 velocity) {
         this(owner.getX(), owner.getY(), owner.getZ(), velocity, world);
         this.setOwner(owner);
-        this.setRotation(owner.getYaw(), owner.getPitch());
+        this.setRot(owner.getYRot(), owner.getXRot());
     }
 
-    public WitheredWabbajackProjectile(double x, double y, double z, Vec3d velocity, World world) {
+    public WitheredWabbajackProjectile(double x, double y, double z, Vec3 velocity, Level world) {
         super(EntityRegistry.WITHERED_WABBAJACK_PROJECTILE, world);
-        this.refreshPositionAndAngles(x, y, z, this.getYaw(), this.getPitch());
-        this.refreshPosition();
-        this.setVelocityWithAcceleration(velocity, this.accelerationPower);
+        this.moveTo(x, y, z, this.getYRot(), this.getXRot());
+        this.reapplyPosition();
+        this.assignDirectionalMovement(velocity, this.accelerationPower);
     }
 
-    public void setVelocityWithAcceleration(Vec3d velocity, double accelerationPower) {
-        this.setVelocity(velocity.normalize().multiply(accelerationPower));
-        this.velocityDirty = true;
+    public void assignDirectionalMovement(Vec3 velocity, double accelerationPower) {
+        this.setDeltaMovement(velocity.normalize().scale(accelerationPower));
+        this.hasImpulse = true;
     }
 
     @Override
-    protected float getDrag() {
+    protected float getInertia() {
         return 1f;
     }
 
     @Override
-    protected void onEntityHit(EntityHitResult entityHitResult) {
-        if (!this.getWorld().isClient) {
+    protected void onHitEntity(EntityHitResult entityHitResult) {
+        if (!this.level().isClientSide) {
             Entity entity = entityHitResult.getEntity();
             Entity owner = this.getOwner();
             if (entity instanceof LivingEntity target && owner instanceof LivingEntity user) {
@@ -94,29 +99,29 @@ public class WitheredWabbajackProjectile extends WitherSkullEntity {
                         + WeaponUtil.getLuckFactor(user) * this.entityHitAttributes.durationLuckFactorMod);
                 switch (this.getRandomEntityHitEffect(user)) {
                     case RANDOM_EFFECT_TARGET ->
-                            target.addStatusEffect(new StatusEffectInstance(this.getRandomEffect(true), duration, amplifier));
+                            target.addEffect(new MobEffectInstance(this.getRandomEffect(true), duration, amplifier));
                     case RANDOM_EFFECT_USER ->
-                            user.addStatusEffect(new StatusEffectInstance(this.getRandomEffect(false), duration, amplifier));
+                            user.addEffect(new MobEffectInstance(this.getRandomEffect(false), duration, amplifier));
                     case DROP_ARMOR -> {
                         boolean luck = this.getBound(20, 1, user) + WeaponUtil.getLuckFactor(user) > 10;
                         LivingEntity living = luck ? target : user;
-                        living.getArmorItems().iterator().forEachRemaining(itemStack -> {
+                        living.getArmorSlots().iterator().forEachRemaining(itemStack -> {
                             boolean bl = this.random.nextBoolean();
                             if (bl) {
                                 ItemStack separate = itemStack.copy();
-                                living.dropStack(separate);
-                                itemStack.decrement(1);
-                                getWorld().playSound(null, living.getBlockPos(), SoundEvents.ENTITY_ARMOR_STAND_BREAK, SoundCategory.PLAYERS, 1f, 1f);
+                                living.spawnAtLocation(separate);
+                                itemStack.shrink(1);
+                                level().playSound(null, living.blockPosition(), SoundEvents.ARMOR_STAND_BREAK, SoundSource.PLAYERS, 1f, 1f);
                             }
                         });
                     }
-                    case LAUNCH -> target.addVelocity(0, power * 0.05f, 0);
-                    case CHUNGUS_TONIC -> target.addStatusEffect(new StatusEffectInstance(EffectRegistry.CHUNGUS_TONIC_EFFECT, 200, 0));
+                    case LAUNCH -> target.push(0, power * 0.05f, 0);
+                    case CHUNGUS_TONIC -> target.addEffect(new MobEffectInstance(EffectRegistry.CHUNGUS_TONIC_EFFECT, 200, 0));
                     default -> { // RANDOM_DAMAGE
                         if (power > 50) {
-                            getWorld().playSound(null, this.getBlockPos(), SoundRegistry.CRIT_HIT_EVENT, SoundCategory.PLAYERS, .5f, 1f);
+                            level().playSound(null, this.blockPosition(), SoundRegistry.CRIT_HIT_EVENT, SoundSource.PLAYERS, .5f, 1f);
                         }
-                        target.damage(this.getWorld().getDamageSources().magic(), power);
+                        target.hurt(this.level().damageSources().magic(), power);
                     }
                 }
             }
@@ -126,7 +131,7 @@ public class WitheredWabbajackProjectile extends WitherSkullEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.age > 100) {
+        if (this.tickCount > 100) {
             this.resetListLuckFactors();
             this.discard();
         }
@@ -142,16 +147,16 @@ public class WitheredWabbajackProjectile extends WitherSkullEntity {
     }
 
     @Override
-    protected void onCollision(HitResult hitResult) {
+    protected void onHit(HitResult hitResult) {
         HitResult.Type type = hitResult.getType();
         if (type == HitResult.Type.ENTITY) {
-            this.onEntityHit((EntityHitResult)hitResult);
-            this.getWorld().emitGameEvent(GameEvent.PROJECTILE_LAND, hitResult.getPos(), GameEvent.Emitter.of(this, null));
+            this.onHitEntity((EntityHitResult)hitResult);
+            this.level().gameEvent(GameEvent.PROJECTILE_LAND, hitResult.getLocation(), GameEvent.Context.of(this, null));
         } else if (type == HitResult.Type.BLOCK) {
             BlockHitResult blockHitResult = (BlockHitResult)hitResult;
-            this.onBlockHit(blockHitResult);
+            this.onHitBlock(blockHitResult);
             BlockPos blockPos = blockHitResult.getBlockPos();
-            this.getWorld().emitGameEvent(GameEvent.PROJECTILE_LAND, blockPos, GameEvent.Emitter.of(this, this.getWorld().getBlockState(blockPos)));
+            this.level().gameEvent(GameEvent.PROJECTILE_LAND, blockPos, GameEvent.Context.of(this, this.level().getBlockState(blockPos)));
         }
         if (this.getOwner() != null && this.getOwner() instanceof LivingEntity) {
             this.randomCollisionEffect((LivingEntity)this.getOwner());
@@ -167,16 +172,16 @@ public class WitheredWabbajackProjectile extends WitherSkullEntity {
         if (unluckyAf) {
             boolean isWarden = this.random.nextBoolean();
             for (int i = 0; i < 3; i++) {
-                if (isWarden && !this.getWorld().isClient) {
-                    WardenEntity warden = new WardenEntity(EntityType.WARDEN, getWorld());
-                    warden.initialize((ServerWorldAccess) getWorld(), getWorld().getLocalDifficulty(user.getBlockPos()), SpawnReason.MOB_SUMMONED, null);
-                    warden.setPos(this.getX(), this.getY(), this.getZ());
+                if (isWarden && !this.level().isClientSide) {
+                    Warden warden = new Warden(EntityType.WARDEN, level());
+                    warden.finalizeSpawn((ServerLevelAccessor) level(), level().getCurrentDifficultyAt(user.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
+                    warden.setPosRaw(this.getX(), this.getY(), this.getZ());
                     warden.increaseAngerAt(user, 80, true);
-                    getWorld().spawnEntity(warden);
+                    level().addFreshEntity(warden);
                 } else {
-                    WitherEntity boss = new WitherEntity(EntityType.WITHER, getWorld());
-                    boss.setPos(this.getX(), this.getY(), this.getZ());
-                    getWorld().spawnEntity(boss);
+                    WitherBoss boss = new WitherBoss(EntityType.WITHER, level());
+                    boss.setPosRaw(this.getX(), this.getY(), this.getZ());
+                    level().addFreshEntity(boss);
                 }
             }
             return;
@@ -184,52 +189,52 @@ public class WitheredWabbajackProjectile extends WitherSkullEntity {
         switch (this.getCollisionEffectType(user)) {
             case BATS -> {
                 for (int i = 0; i < power * 2; i++) {
-                    BatEntity bat = new BatEntity(EntityType.BAT, getWorld());
-                    bat.setPos(this.getX(), this.getY(), this.getZ());
-                    this.getWorld().spawnEntity(bat);
+                    Bat bat = new Bat(EntityType.BAT, level());
+                    bat.setPosRaw(this.getX(), this.getY(), this.getZ());
+                    this.level().addFreshEntity(bat);
                 }
             }
             case DARKNESS -> {
-                getWorld().playSound(null, this.getBlockPos(), SoundEvents.AMBIENT_CAVE.value(), SoundCategory.AMBIENT, 1f, 1f);
-                getWorld().playSound(null, this.getBlockPos(), SoundEvents.ENTITY_WARDEN_EMERGE, SoundCategory.HOSTILE, 1f, 1f);
-                user.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 60, 0));
+                level().playSound(null, this.blockPosition(), SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 1f, 1f);
+                level().playSound(null, this.blockPosition(), SoundEvents.WARDEN_EMERGE, SoundSource.HOSTILE, 1f, 1f);
+                user.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0));
             }
             case LIGHTNING -> {
                 for (int i = 0; i < power; i++) {
-                    LightningEntity entity = new LightningEntity(EntityType.LIGHTNING_BOLT, getWorld());
-                    entity.setPos(this.getX(), this.getY(), this.getZ());
-                    this.getWorld().spawnEntity(entity);
+                    LightningBolt entity = new LightningBolt(EntityType.LIGHTNING_BOLT, level());
+                    entity.setPosRaw(this.getX(), this.getY(), this.getZ());
+                    this.level().addFreshEntity(entity);
                 }
             }
             case PARTICLES -> {
-                if (!this.getWorld().isClient) {
-                    ParticleEffect particle = this.getRandomParticle();
+                if (!this.level().isClientSide) {
+                    ParticleOptions particle = this.getRandomParticle();
                     int amount = 1000;
                     if (particle == ParticleTypes.ELDER_GUARDIAN) {
                         amount = 1;
                     }
-                    ParticleHandler.particleSphereList(this.getWorld(), amount, this.getX(), this.getY(), this.getZ(), 1f, particle);
+                    ParticleHandler.particleSphereList(this.level(), amount, this.getX(), this.getY(), this.getZ(), 1f, particle);
                 }
             }
             case RANDOM_ENTITY -> this.summonRandomEntity(user, power);
             case SPECIFIC_ENTITY -> this.summonSpecificEntity(user, power);
             case CURSE -> {
-                this.getWorld().addParticle(ParticleTypes.ELDER_GUARDIAN, this.getX(), this.getY(), this.getZ(), 0f, 0f, 0f);
-                this.getWorld().playSound(null, user.getBlockPos(), SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, SoundCategory.HOSTILE, 1f, 1f);
-                user.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 200, 5));
+                this.level().addParticle(ParticleTypes.ELDER_GUARDIAN, this.getX(), this.getY(), this.getZ(), 0f, 0f, 0f);
+                this.level().playSound(null, user.blockPosition(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1f, 1f);
+                user.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 5));
             }
             default -> {
-                boolean bl = getWorld().getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING);
-                this.getWorld().createExplosion(this.getOwner(), this.getX(), this.getY(), this.getZ(), power, bl, bl ? World.ExplosionSourceType.TNT : World.ExplosionSourceType.TRIGGER);
+                boolean bl = level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+                this.level().explode(this.getOwner(), this.getX(), this.getY(), this.getZ(), power, bl, bl ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.TRIGGER);
             }
         }
     }
 
-    private ParticleEffect getRandomParticle() {
+    private ParticleOptions getRandomParticle() {
         Random number = new Random();
-        ArrayList<ParticleEffect> arr = new ArrayList<>();
-        Registries.PARTICLE_TYPE.stream().forEach(p -> {
-            if (p instanceof ParticleEffect d) {
+        ArrayList<ParticleOptions> arr = new ArrayList<>();
+        BuiltInRegistries.PARTICLE_TYPE.stream().forEach(p -> {
+            if (p instanceof ParticleOptions d) {
                 arr.add(d);
             }
         });
@@ -238,19 +243,19 @@ public class WitheredWabbajackProjectile extends WitherSkullEntity {
     }
 
     private void summonSpecificEntity(LivingEntity user, int power) {
-        if (!this.getWorld().isClient) {
+        if (!this.level().isClientSide) {
             EntityType<?> type = this.getEntityType(user);
             for (int i = 0; i < power; i++) {
-                type.spawn((ServerWorld) this.getWorld(), this.getBlockPos(), SpawnReason.EVENT);
+                type.spawn((ServerLevel) this.level(), this.blockPosition(), MobSpawnType.EVENT);
             }
         }
     }
 
     private void summonRandomEntity(LivingEntity user, int power) {
-        if (!this.getWorld().isClient) {
+        if (!this.level().isClientSide) {
             for (int i = 0; i < power; i++) {
                 EntityType<?> type = this.getEntityType(user);
-                type.spawn((ServerWorld) this.getWorld(), this.getBlockPos(), SpawnReason.EVENT);
+                type.spawn((ServerLevel) this.level(), this.blockPosition(), MobSpawnType.EVENT);
             }
         }
     }
@@ -268,12 +273,12 @@ public class WitheredWabbajackProjectile extends WitherSkullEntity {
         return WeaponUtil.getRandomlyChosenObject(user, ENTITIES, false);
     }
 
-    private RegistryEntry<StatusEffect> getRandomEffect(boolean flipLuckTypes) {
+    private Holder<MobEffect> getRandomEffect(boolean flipLuckTypes) {
         if (this.getOwner() instanceof LivingEntity) {
             return WeaponUtil.getRandomlyChosenObject((LivingEntity)this.getOwner(), this.getEffectList(), flipLuckTypes);
         } else {
             //Glowing as default incase nothing works
-            return StatusEffects.GLOWING;
+            return MobEffects.GLOWING;
         }
     }
 
@@ -281,10 +286,10 @@ public class WitheredWabbajackProjectile extends WitherSkullEntity {
         return WeaponUtil.getRandomlyChosenObject(user, ENTITY_EFFECTS, false);
     }
 
-    private List<LuckChosenObject<RegistryEntry<StatusEffect>>> getEffectList() {
-        List<LuckChosenObject<RegistryEntry<StatusEffect>>> list = new ArrayList<>();
-        for (RegistryEntry<StatusEffect> entry : Registries.STATUS_EFFECT.getIndexedEntries()) {
-            StatusEffect effect = entry.value();
+    private List<LuckChosenObject<Holder<MobEffect>>> getEffectList() {
+        List<LuckChosenObject<Holder<MobEffect>>> list = new ArrayList<>();
+        for (Holder<MobEffect> entry : BuiltInRegistries.MOB_EFFECT.asHolderIdMap()) {
+            MobEffect effect = entry.value();
             WeaponUtil.LuckType type;
             switch (effect.getCategory()) {
                 case HARMFUL -> type = WeaponUtil.LuckType.BAD;

@@ -1,12 +1,12 @@
 package net.soulsweaponry.items.abilities.abilitykeybind;
 
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.posthit.DawnbreakerExplosion;
 import net.soulsweaponry.registry.EffectRegistry;
 import net.soulsweaponry.util.WeaponUtil;
@@ -64,13 +64,13 @@ public class VeilOfFireAbility extends DawnbreakerExplosion implements IKeybindA
     }
 
     @Override
-    public void useKeybindAbilityServer(ServerWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {
+    public void useKeybindAbilityServer(ServerLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {
         if (!this.isCoolingDown(player, stack)) {
             int lvl = WeaponUtil.getUpgradeLevel(stack);
             int duration = (int) (this.veilOfFireDuration + this.veilOfFireBonusDurationPerLvl * lvl);
             int amp = (int) (this.veilOfFireAmp + this.veilOfFireBonusAmpPerLvl * lvl);
             this.dawnbreakerEvent(world, player, player, stack);
-            player.addStatusEffect(new StatusEffectInstance(EffectRegistry.VEIL_OF_FIRE, duration, amp));
+            player.addEffect(new MobEffectInstance(EffectRegistry.VEIL_OF_FIRE, duration, amp));
             this.applyItemCooldown(stack.getItem(), player, this.getScaledCooldown(stack));
         }
         /*
@@ -96,12 +96,12 @@ public class VeilOfFireAbility extends DawnbreakerExplosion implements IKeybindA
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
-        List<Text> tooltip = new ArrayList<>(super.getTooltipAbilities(stack));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.veil_of_fire").formatted(Formatting.GOLD).formatted(Formatting.BOLD));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.veil_of_fire.1").formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.veil_of_fire.2").formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.veil_of_fire.3").formatted(Formatting.GRAY));
+    public List<Component> getTooltipAbilities(ItemStack stack) {
+        List<Component> tooltip = new ArrayList<>(super.getTooltipAbilities(stack));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.veil_of_fire").withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.veil_of_fire.1").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.veil_of_fire.2").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.veil_of_fire.3").withStyle(ChatFormatting.GRAY));
         return tooltip;
     }
 }

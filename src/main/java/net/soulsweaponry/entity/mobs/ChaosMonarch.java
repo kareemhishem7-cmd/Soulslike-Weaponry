@@ -1,33 +1,33 @@
 package net.soulsweaponry.entity.mobs;
 
-import net.minecraft.entity.EntityStatuses;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.ai.goal.LookAroundGoal;
-import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.RevengeGoal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.boss.BossBar.Color;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.BossEvent.BossBarColor;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.entity.ai.goal.ChaosMonarchGoal;
 import net.soulsweaponry.items.abilities.inventorytick.CorruptGround;
@@ -45,15 +45,15 @@ public class ChaosMonarch extends BossEntity implements GeoEntity {
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
     public int deathTicks;
     private int spawnTicks;
-    private static final TrackedData<Integer> ATTACK = DataTracker.registerData(ChaosMonarch.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(ChaosMonarch.class, EntityDataSerializers.INT);
     public static final CorruptGround CORRUPT_GROUND = new CorruptGround(
             (int) BossConfig.chaos_monarch_wither_ground_range,
             0, 3, 0,
-            List.of(new StatusEffectInstance(StatusEffects.WITHER, 80, 1))
+            List.of(new MobEffectInstance(MobEffects.WITHER, 80, 1))
     );
 
-    public ChaosMonarch(EntityType<? extends BossEntity> entityType, World world) {
-        super(entityType, world, Color.PURPLE);
+    public ChaosMonarch(EntityType<? extends BossEntity> entityType, Level world) {
+        super(entityType, world, BossBarColor.PURPLE);
     }
 
     private PlayState predicate(AnimationState<?> state) {
@@ -71,31 +71,31 @@ public class ChaosMonarch extends BossEntity implements GeoEntity {
     }
 
     @Override
-	protected void initGoals() {
-        this.goalSelector.add(1, new ChaosMonarchGoal(this));
-        this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
-        this.goalSelector.add(8, new LookAroundGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, AccursedLordBoss.class, true));
-        this.targetSelector.add(3, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-        this.targetSelector.add(5, (new RevengeGoal(this)).setGroupRevenge());
-		super.initGoals();
+	protected void registerGoals() {
+        this.goalSelector.addGoal(1, new ChaosMonarchGoal(this));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, AccursedLordBoss.class, true));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(5, (new HurtByTargetGoal(this)).setAlertOthers());
+		super.registerGoals();
 	}
 
-    public static DefaultAttributeContainer.Builder createBossAttributes() {
-        return HostileEntity.createHostileAttributes()
-        .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 60D)
-        .add(EntityAttributes.GENERIC_MAX_HEALTH, BossConfig.chaos_monarch_health)
-        .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.15D)
-        .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 20.0D)
-        .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0D)
-        .add(EntityAttributes.GENERIC_ARMOR, BossConfig.chaos_monarch_armor)
-        .add(EntityAttributes.GENERIC_ATTACK_KNOCKBACK, 2.0D);
+    public static AttributeSupplier.Builder createBossAttributes() {
+        return Monster.createMonsterAttributes()
+        .add(Attributes.FOLLOW_RANGE, 60D)
+        .add(Attributes.MAX_HEALTH, BossConfig.chaos_monarch_health)
+        .add(Attributes.MOVEMENT_SPEED, 0.15D)
+        .add(Attributes.ATTACK_DAMAGE, 20.0D)
+        .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
+        .add(Attributes.ARMOR, BossConfig.chaos_monarch_armor)
+        .add(Attributes.ATTACK_KNOCKBACK, 2.0D);
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(ATTACK, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ATTACK, 0);
     }
 
     @Override
@@ -114,28 +114,28 @@ public class ChaosMonarch extends BossEntity implements GeoEntity {
     }
 
     @Override
-    public void updatePostDeath() {
+    public void tickDeath() {
         this.deathTicks++;
-        if (this.deathTicks >= this.getTicksUntilDeath() && !this.getWorld().isClient()) {
-            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_DEATH_PARTICLES);
-            CustomDeathHandler.deathExplosionEvent(this.getWorld(), this.getPos(), SoundRegistry.DAWNBREAKER_EVENT, ParticleTypes.LARGE_SMOKE, ParticleTypes.DRAGON_BREATH, ParticleRegistry.PURPLE_FLAME);
+        if (this.deathTicks >= this.getTicksUntilDeath() && !this.level().isClientSide()) {
+            this.level().broadcastEntityEvent(this, EntityEvent.POOF);
+            CustomDeathHandler.deathExplosionEvent(this.level(), this.position(), SoundRegistry.DAWNBREAKER_EVENT, ParticleTypes.LARGE_SMOKE, ParticleTypes.DRAGON_BREATH, ParticleRegistry.PURPLE_FLAME);
             this.remove(RemovalReason.KILLED);
         }
     }
 
     @Override
-    public void tickMovement() {
-        super.tickMovement();
+    public void aiStep() {
+        super.aiStep();
         if (this.isSpawning()) {
             this.spawnTicks++;
-            ParticleEffect[] dragonParticles = {ParticleTypes.DRAGON_BREATH, ParticleTypes.DRAGON_BREATH};
-            ParticleEffect[] portalParticles = {ParticleTypes.PORTAL};
+            ParticleOptions[] dragonParticles = {ParticleTypes.DRAGON_BREATH, ParticleTypes.DRAGON_BREATH};
+            ParticleOptions[] portalParticles = {ParticleTypes.PORTAL};
             if (this.spawnTicks % 2 == 0 && this.spawnTicks < 20) {
                 this.particleExplosion(portalParticles, 4f);
             }
             if (this.spawnTicks == 40) {
                 this.particleExplosion(dragonParticles, .5f);
-                this.getWorld().playSound(null, this.getBlockPos(), SoundEvents.ENTITY_WITHER_DEATH, SoundCategory.HOSTILE, 1f, 1f);
+                this.level().playSound(null, this.blockPosition(), SoundEvents.WITHER_DEATH, SoundSource.HOSTILE, 1f, 1f);
             }
             if (this.spawnTicks >= 60) {
                 this.setAttack(0);;
@@ -155,14 +155,14 @@ public class ChaosMonarch extends BossEntity implements GeoEntity {
     && <-- stops evaluating if the first operand evaluates to false since the result will be false */
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
-        if (source == (this.getWorld().getDamageSources().lightningBolt())) {
+    public boolean hurt(DamageSource source, float amount) {
+        if (source == (this.level().damageSources().lightningBolt())) {
             return false;
         }
-        if (source.isOf(DamageTypes.WITHER)) {
+        if (source.is(DamageTypes.WITHER)) {
             return false;
         }
-        return super.damage(source, amount);
+        return super.hurt(source, amount);
     }
 
     @Override
@@ -171,18 +171,18 @@ public class ChaosMonarch extends BossEntity implements GeoEntity {
     }
 
     @Override
-    protected void mobTick() {
-        super.mobTick();
-        if (this.hasStatusEffect(EffectRegistry.DECAY) && this.age % 10 == 0) {
-            this.heal(this.getStatusEffect(EffectRegistry.DECAY).getAmplifier() + 1 + this.getAttackingPlayers().size());
-            for (LivingEntity target : this.getWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox().expand(3D))) {
-                if (!(target instanceof PlayerEntity) && target != this) {
-                    target.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 80, 3));
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (this.hasEffect(EffectRegistry.DECAY) && this.tickCount % 10 == 0) {
+            this.heal(this.getEffect(EffectRegistry.DECAY).getAmplifier() + 1 + this.getAttackingPlayers().size());
+            for (LivingEntity target : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(3D))) {
+                if (!(target instanceof Player) && target != this) {
+                    target.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 3));
                 }
             }
         }
         if (BossConfig.chaos_monarch_wither_ground) {
-            this.turnBlocks(this.getWorld(), this.getBlockPos());
+            this.turnBlocks(this.level(), this.blockPosition());
         }
     }
 
@@ -201,15 +201,15 @@ public class ChaosMonarch extends BossEntity implements GeoEntity {
         return false;
     }
 
-    private void turnBlocks(World world, BlockPos blockPos) {
-        CORRUPT_GROUND.turnBlocks(this, world, blockPos, ArmorRegistry.CHAOS_ROBES.getDefaultStack());
+    private void turnBlocks(Level world, BlockPos blockPos) {
+        CORRUPT_GROUND.turnBlocks(this, world, blockPos, ArmorRegistry.CHAOS_ROBES.getDefaultInstance());
     }
 
-    private void particleExplosion(ParticleEffect[] particles, float sizeModifier) {
-        this.roundParticleOutburst(this.getWorld(), 1000, particles, this.getX(), this.getY() + 3, this.getZ(), sizeModifier);
+    private void particleExplosion(ParticleOptions[] particles, float sizeModifier) {
+        this.roundParticleOutburst(this.level(), 1000, particles, this.getX(), this.getY() + 3, this.getZ(), sizeModifier);
     }
 
-    public void roundParticleOutburst(World world, double points, ParticleEffect[] particles, double x, double y, double z, float sizeModifier) {
+    public void roundParticleOutburst(Level world, double points, ParticleOptions[] particles, double x, double y, double z, float sizeModifier) {
         double phi = Math.PI * (3. - Math.sqrt(5.));
         for (int i = 0; i < points; i++) {
             double velocityY = 1 - (i/(points - 1)) * 2;
@@ -217,7 +217,7 @@ public class ChaosMonarch extends BossEntity implements GeoEntity {
             double theta = phi * i;
             double velocityX = Math.cos(theta) * radius;
             double velocityZ = Math.sin(theta) * radius;
-            for (ParticleEffect particle : particles) {
+            for (ParticleOptions particle : particles) {
                 world.addParticle(particle, true, x, y, z, velocityX * sizeModifier, velocityY * sizeModifier, velocityZ * sizeModifier);
             }
         } 
@@ -235,7 +235,7 @@ public class ChaosMonarch extends BossEntity implements GeoEntity {
      * <p>Death: 7
      */
     public void setAttack(int attackId) {
-        this.dataTracker.set(ATTACK, attackId);
+        this.entityData.set(ATTACK, attackId);
     }
 
     /**
@@ -250,35 +250,35 @@ public class ChaosMonarch extends BossEntity implements GeoEntity {
      */
     
     public Attack getAttack() {
-        return Attack.values()[this.dataTracker.get(ATTACK)];
+        return Attack.values()[this.entityData.get(ATTACK)];
     }
 
     public enum Attack {
         IDLE, SPAWN, TELEPORT, MELEE, LIGHTNING, SHOOT, BARRAGE, DEATH
     }
 
-    public Vec3d getRotationVec(float pitch, float yaw) {
+    public Vec3 getRotationVec(float pitch, float yaw) {
         float f = pitch * ((float)Math.PI / 180);
         float g = -yaw * ((float)Math.PI / 180);
-        float h = MathHelper.cos(g);
-        float i = MathHelper.sin(g);
-        float j = MathHelper.cos(f);
-        float k = MathHelper.sin(f);
-        return new Vec3d(i * j, -k, h * j);
+        float h = Mth.cos(g);
+        float i = Mth.sin(g);
+        float j = Mth.cos(f);
+        float k = Mth.sin(f);
+        return new Vec3(i * j, -k, h * j);
     }
     
     @Override
-    public boolean disablesShield() {
+    public boolean canDisableShield() {
         return BossConfig.chaos_monarch_disables_shields;
     }
 
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return BossConfig.chaos_monarch_is_fire_immune;
     }
 
     @Override
-    public boolean hasInvertedHealingAndHarm() {
+    public boolean isInvertedHealAndHarm() {
         return BossConfig.chaos_monarch_has_inverted_heal_and_harm;
     }
 
@@ -299,16 +299,16 @@ public class ChaosMonarch extends BossEntity implements GeoEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENTITY_WITHER_AMBIENT;
+        return SoundEvents.WITHER_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENTITY_WITHER_HURT;
+        return SoundEvents.WITHER_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENTITY_WITHER_DEATH;
+        return SoundEvents.WITHER_DEATH;
     }
 }

@@ -1,13 +1,13 @@
 package net.soulsweaponry.networking.C2S.receivers;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.Entity;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entity.projectile.ReturningProjectile;
 import net.soulsweaponry.entitydata.ReturningProjectileData;
@@ -22,23 +22,23 @@ public class ReturnThrownWeaponC2SReceiver {
         if (server == null) {
             return;
         }
-        ServerPlayerEntity player = ctx.player();
-        ServerWorld serverWorld = player.getServerWorld();
+        ServerPlayer player = ctx.player();
+        ServerLevel serverWorld = player.serverLevel();
         server.execute(() -> {
             UUID uuid = ReturningProjectileData.getReturningProjectileUuid(player);
-            Text text = Text.translatable("soulsweapons.weapon.no_soulbound_weapon");
+            Component text = Component.translatable("soulsweapons.weapon.no_soulbound_weapon");
             if (uuid != null) {
                 Entity entity = serverWorld.getEntity(uuid);
                 if (entity instanceof ReturningProjectile projectile) {
                     if (!projectile.shouldReturn()) {
-                        serverWorld.playSound(null, player.getBlockPos(), SoundEvents.ITEM_TRIDENT_RETURN, SoundCategory.PLAYERS, 1f, 1f);
+                        serverWorld.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1f, 1f);
                     }
                     projectile.setShouldReturn(true);
                 } else if (ConfigConstructor.inform_player_about_no_soulbound_thrown_weapon) {
-                    player.sendMessage(text, true);
+                    player.displayClientMessage(text, true);
                 }
             } else if (ConfigConstructor.inform_player_about_no_soulbound_thrown_weapon) {
-                player.sendMessage(text, true);
+                player.displayClientMessage(text, true);
             }
         });
     }

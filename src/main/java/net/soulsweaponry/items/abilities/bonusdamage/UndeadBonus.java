@@ -1,11 +1,10 @@
 package net.soulsweaponry.items.abilities.bonusdamage;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.tag.EntityTypeTags;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-
 import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.item.ItemStack;
 
 public class UndeadBonus extends EntityTagBonus {
 
@@ -14,12 +13,12 @@ public class UndeadBonus extends EntityTagBonus {
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         float amount = this.getTotalBonus(stack);
         return List.of(
-                Text.translatable("tooltip.soulsweapons.righteous").formatted(Formatting.GOLD),
-                Text.translatable("tooltip.soulsweapons.righteous.description.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.righteous.description.2", String.format("%.1f", amount)).formatted(Formatting.DARK_GRAY)
+                Component.translatable("tooltip.soulsweapons.righteous").withStyle(ChatFormatting.GOLD),
+                Component.translatable("tooltip.soulsweapons.righteous.description.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.righteous.description.2", String.format("%.1f", amount)).withStyle(ChatFormatting.DARK_GRAY)
         );
     }
 }

@@ -1,11 +1,11 @@
 package net.soulsweaponry.networking.C2S.receivers;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Hand;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IHasAbilities;
 import net.soulsweaponry.networking.C2S.packets.KeybindAbilityC2S;
 
@@ -16,16 +16,16 @@ public class KeybindAbilityC2SReceiver {
         if (server == null) {
             return;
         }
-        ServerPlayerEntity player = ctx.player();
-        ServerWorld serverWorld = player.getServerWorld();
+        ServerPlayer player = ctx.player();
+        ServerLevel serverWorld = player.serverLevel();
         server.execute(() -> {
-            for (ItemStack armorStack : player.getArmorItems()) {
+            for (ItemStack armorStack : player.getArmorSlots()) {
                 if (armorStack.getItem() instanceof IHasAbilities abilityItem) {
                     abilityItem.useKeybindAbilityServer(serverWorld, armorStack, player, null);
                 }
             }
-            for (Hand hand : Hand.values()) {
-                ItemStack stack = player.getStackInHand(hand);
+            for (InteractionHand hand : InteractionHand.values()) {
+                ItemStack stack = player.getItemInHand(hand);
                 if (stack.getItem() instanceof IHasAbilities abilityItem) {
                     abilityItem.useKeybindAbilityServer(serverWorld, stack, player, hand);
                 }

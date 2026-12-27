@@ -8,8 +8,8 @@ import me.shedaniel.rei.api.client.gui.widgets.Widgets;
 import me.shedaniel.rei.api.client.registry.display.DisplayCategory;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.util.EntryStacks;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.registry.ItemRegistry;
 
@@ -18,7 +18,7 @@ import java.util.List;
 
 public class ItemUpgradeCategory implements DisplayCategory<ItemUpgradeDisplay> {
 
-    public static final Identifier TEXTURE = Identifier.of("minecraft", "textures/gui/container/smithing.png");
+    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/gui/container/smithing.png");
     public static final CategoryIdentifier<ItemUpgradeDisplay> ITEM_UPGRADE =
             CategoryIdentifier.of(SoulsWeaponry.ModId, "smithing_item_upgrade");
 
@@ -28,8 +28,8 @@ public class ItemUpgradeCategory implements DisplayCategory<ItemUpgradeDisplay> 
     }
 
     @Override
-    public Text getTitle() {
-        return Text.translatable("container.upgrade");
+    public Component getTitle() {
+        return Component.translatable("container.upgrade");
     }
 
     @Override

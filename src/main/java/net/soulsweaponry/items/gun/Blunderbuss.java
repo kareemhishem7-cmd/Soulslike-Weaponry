@@ -1,6 +1,6 @@
 package net.soulsweaponry.items.gun;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.use.ShootSilverBullet;
 
@@ -25,7 +25,7 @@ public class Blunderbuss extends GunItem {
             ConfigConstructor.blunderbuss_bullets_bypass_entity_invincibility_frames
     );
 
-    public Blunderbuss(Settings settings) {
+    public Blunderbuss(Properties settings) {
         super(settings);
         this.addAbility(SHOOT_SILVER_BULLET);
     }

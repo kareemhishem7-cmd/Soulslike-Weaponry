@@ -1,10 +1,10 @@
 package net.soulsweaponry.items.spear;
 
-import net.minecraft.client.render.item.BuiltinModelItemRenderer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.client.renderer.item.CometSpearItemRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
@@ -33,7 +33,7 @@ public class CometSpear extends ModdedSword implements GeoItem {
             ConfigConstructor.comet_spear_calculated_fall_max_damage,
             ConfigConstructor.comet_spear_calculated_fall_height_increase_damage_modifier,
             ConfigConstructor.comet_spear_calculated_fall_heal_from_damage_modifier,
-            Map.of(ParticleTypes.FLAME, new Vec3d(1, 6, 1)),
+            Map.of(ParticleTypes.FLAME, new Vec3(1, 6, 1)),
             (target, user, fallDistance) -> {},
             (user, fallDistance, stack) -> {}
     );
@@ -57,7 +57,7 @@ public class CometSpear extends ModdedSword implements GeoItem {
             Riptide.ALWAYS_COOLDOWN
     );
 
-    public CometSpear(ToolMaterial toolMaterial, Settings settings) {
+    public CometSpear(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.comet_spear_damage, ConfigConstructor.comet_spear_attack_speed, settings);
         this.addAbility(THROW_COMET_SPEAR, RIPTIDE, METEOR_STRIKE);
     }
@@ -76,7 +76,7 @@ public class CometSpear extends ModdedSword implements GeoItem {
             private CometSpearItemRenderer renderer;
 
             @Override
-            public BuiltinModelItemRenderer getGeoItemRenderer() {
+            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
                 if (this.renderer == null)
                     this.renderer = new CometSpearItemRenderer();
 

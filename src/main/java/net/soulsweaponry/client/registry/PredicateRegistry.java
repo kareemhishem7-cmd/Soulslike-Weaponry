@@ -1,15 +1,15 @@
 package net.soulsweaponry.client.registry;
 
-import net.minecraft.client.item.CompassAnglePredicateProvider;
-import net.minecraft.client.item.ModelPredicateProviderRegistry;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.PotionContentsComponent;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.item.CompassItemPropertyFunction;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.soulsweaponry.items.abilities.IHasAbilities;
 import net.soulsweaponry.items.abilities.IHasEssence;
 import net.soulsweaponry.items.abilities.ISharpened;
@@ -67,8 +67,8 @@ public class PredicateRegistry {
         PredicateRegistry.registerTranslucentAbility(WeaponRegistry.TRANSLUCENT_GLAIVE);
         PredicateRegistry.registerTranslucentAbility(WeaponRegistry.TRANSLUCENT_DOUBLE_GREATSWORD);
 
-        ModelPredicateProviderRegistry.register(WeaponRegistry.DRAUGR, Identifier.of("night"), (ItemStack itemStack, ClientWorld clientWorld, LivingEntity livingEntity, int number) -> {
-            if (livingEntity != null && livingEntity.getWorld().getDimension().hasSkyLight() && livingEntity.getWorld().getTimeOfDay() % 24000 > 13000 && livingEntity.getWorld().getTimeOfDay() % 24000 < 23000) {
+        ItemProperties.register(WeaponRegistry.DRAUGR, ResourceLocation.parse("night"), (ItemStack itemStack, ClientLevel clientWorld, LivingEntity livingEntity, int number) -> {
+            if (livingEntity != null && livingEntity.level().dimensionType().hasSkyLight() && livingEntity.level().getDayTime() % 24000 > 13000 && livingEntity.level().getDayTime() % 24000 < 23000) {
                 if (!itemStack.getEnchantments().isEmpty()) {
                     return 0.5F;
                 }
@@ -78,15 +78,15 @@ public class PredicateRegistry {
             }
         });
 
-        ModelPredicateProviderRegistry.register(ItemRegistry.BOSS_COMPASS, Identifier.of("angle"), new CompassAnglePredicateProvider((world, stack, entity) -> {
-            if (stack.isOf(ItemRegistry.BOSS_COMPASS)) {
+        ItemProperties.register(ItemRegistry.BOSS_COMPASS, ResourceLocation.parse("angle"), new CompassItemPropertyFunction((world, stack, entity) -> {
+            if (stack.is(ItemRegistry.BOSS_COMPASS)) {
                 BossCompass item = (BossCompass) stack.getItem();
                 return item.getStructurePos(world, stack);
             }
             return null;
         }));
 
-        ModelPredicateProviderRegistry.register(WeaponRegistry.SKOFNUNG, Identifier.of("prime"), (ItemStack itemStack, ClientWorld clientWorld, LivingEntity livingEntity, int number) -> {
+        ItemProperties.register(WeaponRegistry.SKOFNUNG, ResourceLocation.parse("prime"), (ItemStack itemStack, ClientLevel clientWorld, LivingEntity livingEntity, int number) -> {
             if (itemStack.getItem() instanceof Skofnung) {
                 boolean emp = ISharpened.isEmpowered(itemStack);
                 if (emp) {
@@ -97,7 +97,7 @@ public class PredicateRegistry {
         });
 
 
-        ModelPredicateProviderRegistry.register(WeaponRegistry.STING, Identifier.of("prime"), (ItemStack itemStack, ClientWorld clientWorld, LivingEntity livingEntity, int number) -> {
+        ItemProperties.register(WeaponRegistry.STING, ResourceLocation.parse("prime"), (ItemStack itemStack, ClientLevel clientWorld, LivingEntity livingEntity, int number) -> {
             if (itemStack.getItem() instanceof IHasAbilities hasAbilities) {
                 Optional<Luminate> op = hasAbilities.findAbility(Luminate.class);
                 if (op.isPresent() && op.get().isActive(itemStack)) {
@@ -107,15 +107,15 @@ public class PredicateRegistry {
             return 0.0f;
         });
 
-        ModelPredicateProviderRegistry.register(WeaponRegistry.MASTER_SWORD, Identifier.of("prime"), (ItemStack itemStack, ClientWorld clientWorld, LivingEntity livingEntity, int number) -> {
-            if (itemStack.isOf(WeaponRegistry.MASTER_SWORD) && livingEntity != null && livingEntity.getHealth() >= livingEntity.getMaxHealth()) {
+        ItemProperties.register(WeaponRegistry.MASTER_SWORD, ResourceLocation.parse("prime"), (ItemStack itemStack, ClientLevel clientWorld, LivingEntity livingEntity, int number) -> {
+            if (itemStack.is(WeaponRegistry.MASTER_SWORD) && livingEntity != null && livingEntity.getHealth() >= livingEntity.getMaxHealth()) {
                 return 1.0f;
             }
             return 0.0f;
         });
 
-        ModelPredicateProviderRegistry.register(WeaponRegistry.TONITRUS, Identifier.of("charged"), (ItemStack itemStack, ClientWorld clientWorld, LivingEntity livingEntity, int number) -> {
-            if (livingEntity != null && livingEntity.hasStatusEffect(EffectRegistry.STORMVEIL)) {
+        ItemProperties.register(WeaponRegistry.TONITRUS, ResourceLocation.parse("charged"), (ItemStack itemStack, ClientLevel clientWorld, LivingEntity livingEntity, int number) -> {
+            if (livingEntity != null && livingEntity.hasEffect(EffectRegistry.STORMVEIL)) {
                 return 1f;
             }
             return 0.0f;
@@ -128,9 +128,9 @@ public class PredicateRegistry {
     }
 
     private static void registerChungusPotion(Item item) {
-        ModelPredicateProviderRegistry.register(item, Identifier.of("chungus_tonic"), (itemStack, clientWorld, livingEntity, seed) -> {
-            PotionContentsComponent contents = itemStack.get(DataComponentTypes.POTION_CONTENTS);
-            return contents != null && contents.matches(EffectRegistry.CHUNGUS_TONIC_POTION) ? 1f : 0f;
+        ItemProperties.register(item, ResourceLocation.parse("chungus_tonic"), (itemStack, clientWorld, livingEntity, seed) -> {
+            PotionContents contents = itemStack.get(DataComponents.POTION_CONTENTS);
+            return contents != null && contents.is(EffectRegistry.CHUNGUS_TONIC_POTION) ? 1f : 0f;
         });
     }
 
@@ -155,20 +155,20 @@ public class PredicateRegistry {
     }*/
 
     protected static void registerThrowing(Item item) {
-        ModelPredicateProviderRegistry.register(item, Identifier.of("throwing"), (ItemStack itemStack, ClientWorld clientWorld, LivingEntity livingEntity, int number) -> {
+        ItemProperties.register(item, ResourceLocation.parse("throwing"), (ItemStack itemStack, ClientLevel clientWorld, LivingEntity livingEntity, int number) -> {
             if (livingEntity == null) {
                 return 0.0F;
             }
-            return livingEntity.isUsingItem() && livingEntity.getActiveItem() == itemStack ? 1.0F : 0.0F;
+            return livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack ? 1.0F : 0.0F;
         });
     }
 
     protected static void registerOtherModIsLoaded(Item item, String id) {
-        ModelPredicateProviderRegistry.register(item , Identifier.of(id), (ItemStack itemStack, ClientWorld clientWorld, LivingEntity livingEntity, int number) -> WeaponUtil.isModLoaded(id) ? 1f : 0f);
+        ItemProperties.register(item , ResourceLocation.parse(id), (ItemStack itemStack, ClientLevel clientWorld, LivingEntity livingEntity, int number) -> WeaponUtil.isModLoaded(id) ? 1f : 0f);
     }
 
     protected static void registerMaxEssence(Item item) {
-        ModelPredicateProviderRegistry.register(item, Identifier.of("charged"), (ItemStack itemStack, ClientWorld clientWorld, LivingEntity livingEntity, int number) -> {
+        ItemProperties.register(item, ResourceLocation.parse("charged"), (ItemStack itemStack, ClientLevel clientWorld, LivingEntity livingEntity, int number) -> {
             Optional<IHasEssence> op = IHasAbilities.getAbility(itemStack, IHasEssence.class);
             if (op.isPresent() && op.get().hasMaxEssence(itemStack)) {
                 return 1.0f;
@@ -178,7 +178,7 @@ public class PredicateRegistry {
     }
 
     public static void registerTranslucentAbility(Item item) {
-        ModelPredicateProviderRegistry.register(item, Identifier.of("invisible"), (ItemStack itemStack, ClientWorld clientWorld, LivingEntity livingEntity, int number) -> InvisibleItem.isInvisible(itemStack) ? 1f : 0f);
+        ItemProperties.register(item, ResourceLocation.parse("invisible"), (ItemStack itemStack, ClientLevel clientWorld, LivingEntity livingEntity, int number) -> InvisibleItem.isInvisible(itemStack) ? 1f : 0f);
     }
 
     /*protected static void registerCrossbowCharged(Item item) {

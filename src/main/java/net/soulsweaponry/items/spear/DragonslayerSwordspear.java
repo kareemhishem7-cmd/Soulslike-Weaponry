@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.spear;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.abilitykeybind.LightningCall;
@@ -32,7 +32,7 @@ public class DragonslayerSwordspear extends ModdedSword {
             ConfigConstructor.dragonslayer_swordspear_lightning_call_cooldown_modifier_when_raining
     );
 
-    public DragonslayerSwordspear(ToolMaterial toolMaterial, Settings settings) {
+    public DragonslayerSwordspear(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.dragonslayer_swordspear_damage, ConfigConstructor.dragonslayer_swordspear_attack_speed, settings);
         this.addAbility(DRAGON_BONUS, RAIN_BOOSTS_STATS, THROW_DRAGONSLAYER_SWORDSPEAR, LIGHTNING_CALL);
     }

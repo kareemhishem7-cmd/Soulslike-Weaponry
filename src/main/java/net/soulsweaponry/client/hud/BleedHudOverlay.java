@@ -1,8 +1,8 @@
 package net.soulsweaponry.client.hud;
 
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.api.entitystats.EntityBleed;
 import net.soulsweaponry.config.ClientConfig;
@@ -10,24 +10,24 @@ import net.soulsweaponry.entitydata.BleedData;
 
 public class BleedHudOverlay extends EffectHudOverlay {
 
-    private static final Identifier TEXTURE = Identifier.of(SoulsWeaponry.ModId, "textures/gui/bleed_bars.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/gui/bleed_bars.png");
 
     @Override
-    public Identifier getTexture(ClientPlayerEntity player) {
+    public ResourceLocation getTexture(LocalPlayer player) {
         return TEXTURE;
     }
 
     @Override
-    public int getBarPixelOffset(ClientPlayerEntity player) {
+    public int getBarPixelOffset(LocalPlayer player) {
         int bleed = Math.max(0, BleedData.getBleed(player));
         int max = Math.max(1, EntityBleed.getMaxBleed(player));
         bleed = Math.min(bleed, max);
         int pixels = bleed * BAR_WIDTH / max;
-        return MathHelper.clamp(pixels, 0, BAR_WIDTH);
+        return Mth.clamp(pixels, 0, BAR_WIDTH);
     }
 
     @Override
-    public boolean shouldShow(ClientPlayerEntity player) {
+    public boolean shouldShow(LocalPlayer player) {
         int bleed = BleedData.getBleed(player);
         return bleed > 0 && !ClientConfig.disable_player_bleed_hud && !EntityBleed.isBleedDisabled(player);
     }

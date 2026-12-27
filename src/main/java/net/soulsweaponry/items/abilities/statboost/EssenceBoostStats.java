@@ -1,10 +1,10 @@
 package net.soulsweaponry.items.abilities.statboost;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.IHasEssence;
 import net.soulsweaponry.util.WeaponUtil;
 
@@ -13,8 +13,8 @@ import java.util.List;
 public record EssenceBoostStats(float maxDamageBoost, float maxAttackSpeedBoost, int maxEssence) implements IHasEssence {
 
     @Override
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
-        if (world.isClient) {
+    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
+        if (world.isClientSide) {
             return;
         }
         float damage = WeaponUtil.getBaseAttackDamage(stack);
@@ -26,10 +26,10 @@ public record EssenceBoostStats(float maxDamageBoost, float maxAttackSpeedBoost,
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.essence_boost").formatted(Formatting.AQUA),
-                Text.translatable("tooltip.soulsweapons.essence_boost.1").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.essence_boost").withStyle(ChatFormatting.AQUA),
+                Component.translatable("tooltip.soulsweapons.essence_boost.1").withStyle(ChatFormatting.GRAY)
         );
     }
 

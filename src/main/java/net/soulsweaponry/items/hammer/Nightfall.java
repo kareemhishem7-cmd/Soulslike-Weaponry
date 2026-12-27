@@ -1,12 +1,12 @@
 package net.soulsweaponry.items.hammer;
 
-import net.minecraft.client.render.item.BuiltinModelItemRenderer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.client.renderer.item.NightfallRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.UltraHeavyWeapon;
@@ -35,7 +35,7 @@ public class Nightfall extends UltraHeavyWeapon implements GeoItem {
             ConfigConstructor.nightfall_calculated_fall_max_damage,
             ConfigConstructor.nightfall_calculated_fall_height_increase_damage_modifier,
             ConfigConstructor.nightfall_calculated_fall_heal_from_damage_modifier,
-            Map.of(ParticleTypes.SOUL_FIRE_FLAME, new Vec3d(1, 6, 1)),
+            Map.of(ParticleTypes.SOUL_FIRE_FLAME, new Vec3(1, 6, 1)),
             (target, user, fallDistance) -> {},
             (user, fallDistance, stack) -> {}
     );
@@ -62,7 +62,7 @@ public class Nightfall extends UltraHeavyWeapon implements GeoItem {
             (int) ConfigConstructor.nightfall_summoned_allies_cap, "NightfallSummons"
     );
 
-    public Nightfall(ToolMaterial toolMaterial, Settings settings) {
+    public Nightfall(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.nightfall_damage, ConfigConstructor.nightfall_attack_speed, settings, (int) ConfigConstructor.nightfall_posture_loss, ATTRIBUTES);
         this.addAbility(OBLITERATE, UNBREAKABLE, SUMMON_REMNANT);
     }
@@ -81,7 +81,7 @@ public class Nightfall extends UltraHeavyWeapon implements GeoItem {
             private NightfallRenderer renderer;
 
             @Override
-            public BuiltinModelItemRenderer getGeoItemRenderer() {
+            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
                 if (this.renderer == null)
                     this.renderer = new NightfallRenderer();
 
@@ -96,11 +96,11 @@ public class Nightfall extends UltraHeavyWeapon implements GeoItem {
     }
 
     @Override
-    public List<Text> getItemLore() {
+    public List<Component> getItemLore() {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.nightfall.part_1").formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.nightfall.part_2").formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.nightfall.part_3").formatted(Formatting.DARK_GRAY)
+                Component.translatable("tooltip.soulsweapons.nightfall.part_1").withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.nightfall.part_2").withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.nightfall.part_3").withStyle(ChatFormatting.DARK_GRAY)
         );
     }
 }

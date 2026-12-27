@@ -1,23 +1,23 @@
 package net.soulsweaponry.items.misc;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.EvokerFangsEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.World;
 import net.soulsweaponry.api.entitystats.EntityStatsUtil;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.EvokerFangs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.soulsweaponry.api.entitystats.EntityPosture;
 import net.soulsweaponry.api.entitystats.EntityStats;
 
@@ -27,29 +27,29 @@ import java.util.Optional;
 
 public class TestItem extends Item {
 
-    public TestItem(Settings settings) {
+    public TestItem(Properties settings) {
         super(settings);
     }
 
     @Override
-    public int getMaxUseTime(ItemStack stack, LivingEntity user) {
+    public int getUseDuration(ItemStack stack, LivingEntity user) {
         return 99999999;
     }
 
-    private void conjureFangs(World world, LivingEntity user, double x, double z, double maxY, double y, float yaw, int warmup) {
-        BlockPos blockPos = BlockPos.ofFloored(x, y, z);
+    private void conjureFangs(Level world, LivingEntity user, double x, double z, double maxY, double y, float yaw, int warmup) {
+        BlockPos blockPos = BlockPos.containing(x, y, z);
         boolean bl = false;
         double d = 0.0;
 
         do {
-            BlockPos blockPos2 = blockPos.down();
+            BlockPos blockPos2 = blockPos.below();
             BlockState blockState = world.getBlockState(blockPos2);
-            if (blockState.isSideSolidFullSquare(world, blockPos2, Direction.UP)) {
-                if (!world.isAir(blockPos)) {
+            if (blockState.isFaceSturdy(world, blockPos2, Direction.UP)) {
+                if (!world.isEmptyBlock(blockPos)) {
                     BlockState blockState2 = world.getBlockState(blockPos);
                     VoxelShape voxelShape = blockState2.getCollisionShape(world, blockPos);
                     if (!voxelShape.isEmpty()) {
-                        d = voxelShape.getMax(Direction.Axis.Y);
+                        d = voxelShape.max(Direction.Axis.Y);
                     }
                 }
 
@@ -57,11 +57,11 @@ public class TestItem extends Item {
                 break;
             }
 
-            blockPos = blockPos.down();
-        } while (blockPos.getY() >= MathHelper.floor(maxY) - 1);
+            blockPos = blockPos.below();
+        } while (blockPos.getY() >= Mth.floor(maxY) - 1);
 
         if (bl) {
-            world.spawnEntity(new EvokerFangsEntity(world, x, (double)blockPos.getY() + d, z, yaw, warmup, user));
+            world.addFreshEntity(new EvokerFangs(world, x, (double)blockPos.getY() + d, z, yaw, warmup, user));
         }
     }
 
@@ -72,19 +72,19 @@ public class TestItem extends Item {
     private static final float BRANCH_CHANCE = 2f;
     private static final int DENSITY = 8; // particles per block
 
-    private void spawnChainLightning(ServerWorld world, Vec3d start, Vec3d end) {
-        Random rand = world.random;
-        List<Vec3d> points = new ArrayList<>();
+    private void spawnChainLightning(ServerLevel world, Vec3 start, Vec3 end) {
+        RandomSource rand = world.random;
+        List<Vec3> points = new ArrayList<>();
         points.add(start);
 
         // build the jagged polyline
-        Vec3d last = start;
-        while (last.squaredDistanceTo(end) > MIN_SEGMENT_DIST * MIN_SEGMENT_DIST) {
-            Vec3d dir = end.subtract(last).normalize();
+        Vec3 last = start;
+        while (last.distanceToSqr(end) > MIN_SEGMENT_DIST * MIN_SEGMENT_DIST) {
+            Vec3 dir = end.subtract(last).normalize();
             dir = randomize(dir, INACCURACY, rand);
 
-            float len = MathHelper.nextFloat(rand, ARC_LENGTH * ARC_VARIATION, ARC_LENGTH);
-            Vec3d next = last.add(dir.multiply(len));
+            float len = Mth.nextFloat(rand, ARC_LENGTH * ARC_VARIATION, ARC_LENGTH);
+            Vec3 next = last.add(dir.scale(len));
 
             points.add(next);
             last = next;
@@ -93,50 +93,50 @@ public class TestItem extends Item {
 
         // spawn along each segment ... plus little branches
         for (int i = 0; i < points.size() - 1; i++) {
-            Vec3d p1 = points.get(i);
-            Vec3d p2 = points.get(i + 1);
+            Vec3 p1 = points.get(i);
+            Vec3 p2 = points.get(i + 1);
 
             // main segment
             spawnParticlesOnLine(world, p1, p2);
 
             // random side-branch?
             if (rand.nextFloat() < BRANCH_CHANCE) {
-                Vec3d branchDir   = randomize(p2.subtract(p1).normalize(), INACCURACY * 2, rand);
-                float branchLen   = MathHelper.nextFloat(rand,
+                Vec3 branchDir   = randomize(p2.subtract(p1).normalize(), INACCURACY * 2, rand);
+                float branchLen   = Mth.nextFloat(rand,
                         ARC_LENGTH * ARC_VARIATION * 0.5f,
                         ARC_LENGTH * 0.5f);
-                Vec3d branchEnd   = p1.add(branchDir.multiply(branchLen));
+                Vec3 branchEnd   = p1.add(branchDir.scale(branchLen));
                 spawnParticlesOnLine(world, p1, branchEnd);
             }
         }
     }
 
-    private Vec3d randomize(Vec3d vec, float deviation, Random rand) {
+    private Vec3 randomize(Vec3 vec, float deviation, RandomSource rand) {
         // add a small random vector then renormalize
-        Vec3d rnd = new Vec3d(
+        Vec3 rnd = new Vec3(
                 rand.nextDouble() * 2 - 1,
                 rand.nextDouble() * 2 - 1,
                 rand.nextDouble() * 2 - 1
-        ).multiply(deviation);
+        ).scale(deviation);
         return vec.add(rnd).normalize();
     }
 
-    private void spawnParticlesOnLine(ServerWorld world, Vec3d a, Vec3d b) {
+    private void spawnParticlesOnLine(ServerLevel world, Vec3 a, Vec3 b) {
         double dist = a.distanceTo(b);
-        int steps = MathHelper.ceil(dist * DENSITY);
+        int steps = Mth.ceil(dist * DENSITY);
 
         for (int i = 0; i <= steps; i++) {
             double t = (double)i / (double)steps;
-            double x = MathHelper.lerp(t, a.x, b.x);
-            double y = MathHelper.lerp(t, a.y, b.y);
-            double z = MathHelper.lerp(t, a.z, b.z);
-            world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 1, 0, 0, 0, 0);
+            double x = Mth.lerp(t, a.x, b.x);
+            double y = Mth.lerp(t, a.y, b.y);
+            double z = Mth.lerp(t, a.z, b.z);
+            world.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 1, 0, 0, 0, 0);
         }
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        ItemStack stack = user.getStackInHand(hand);
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+        ItemStack stack = user.getItemInHand(hand);
         EntityPosture.getMaxPostureLoss(user);
         Optional<EntityStats> maybeStats = EntityStatsUtil.getStats(user);
         if (maybeStats.isPresent()) {
@@ -188,7 +188,7 @@ public class TestItem extends Item {
             double h = 1.25 * (double)(i + 1);
             this.conjureFangs(world, user, user.getX() + (double)MathHelper.cos(f) * h, user.getZ() + (double)MathHelper.sin(f) * h, d, e, f, i);
         }*/
-        if (world.isClient) {
+        if (world.isClientSide) {
 
             // This will make an X shape of two half circles where the user is facing (only rotates Y axis)
             /*
@@ -366,9 +366,9 @@ public class TestItem extends Item {
 //                    world.addParticle(ParticleTypes.FLAME, vec.getX(), vec.getY(), vec.getZ(), 0, 0, 0);
 //                }
 //            }
-            return TypedActionResult.success(stack);
+            return InteractionResultHolder.success(stack);
         }
-        return TypedActionResult.fail(stack);
+        return InteractionResultHolder.fail(stack);
     }
 
     /*private double orientedAngle(double x1, double y1, double x2, double y2) {

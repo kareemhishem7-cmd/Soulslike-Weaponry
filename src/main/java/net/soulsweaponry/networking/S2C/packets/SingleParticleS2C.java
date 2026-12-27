@@ -1,23 +1,23 @@
 package net.soulsweaponry.networking.S2C.packets;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 
-public record SingleParticleS2C(ParticleEffect effect, double x, double y, double z,
-                                 double velX, double velY, double velZ) implements CustomPayload {
+public record SingleParticleS2C(ParticleOptions effect, double x, double y, double z,
+                                 double velX, double velY, double velZ) implements CustomPacketPayload {
 
-    public static final Identifier ID = Identifier.of(SoulsWeaponry.ModId, "single_particle");
-    public static final CustomPayload.Id<SingleParticleS2C> TYPE = new CustomPayload.Id<>(ID);
-    public static final PacketCodec<RegistryByteBuf, SingleParticleS2C> CODEC =
-            PacketCodec.of(
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "single_particle");
+    public static final CustomPacketPayload.Type<SingleParticleS2C> TYPE = new CustomPacketPayload.Type<>(ID);
+    public static final StreamCodec<RegistryFriendlyByteBuf, SingleParticleS2C> CODEC =
+            StreamCodec.ofMember(
                     (pkt, buf) -> {
-                        PacketCodecs.registryCodec(ParticleTypes.TYPE_CODEC)
+                        ByteBufCodecs.fromCodecWithRegistries(ParticleTypes.CODEC)
                                 .encode(buf, pkt.effect());
                         buf.writeDouble(pkt.x());
                         buf.writeDouble(pkt.y());
@@ -27,8 +27,8 @@ public record SingleParticleS2C(ParticleEffect effect, double x, double y, doubl
                         buf.writeDouble(pkt.velZ());
                     },
                     buf -> {
-                        ParticleEffect effect = PacketCodecs
-                                .registryCodec(ParticleTypes.TYPE_CODEC)
+                        ParticleOptions effect = ByteBufCodecs
+                                .fromCodecWithRegistries(ParticleTypes.CODEC)
                                 .decode(buf);
                         double x = buf.readDouble();
                         double y = buf.readDouble();
@@ -41,5 +41,5 @@ public record SingleParticleS2C(ParticleEffect effect, double x, double y, doubl
             );
 
     @Override
-    public Id<? extends CustomPayload> getId() { return TYPE; }
+    public Type<? extends CustomPacketPayload> type() { return TYPE; }
 }

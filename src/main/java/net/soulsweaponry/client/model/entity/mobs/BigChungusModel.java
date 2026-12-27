@@ -1,22 +1,21 @@
 package net.soulsweaponry.client.model.entity.mobs;
 
-import net.minecraft.entity.mob.MobEntity;
 import org.spongepowered.include.com.google.common.collect.ImmutableList;
-
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.ModelData;
-import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.model.ModelPartBuilder;
-import net.minecraft.client.model.ModelPartData;
-import net.minecraft.client.model.ModelTransform;
-import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.entity.model.SinglePartEntityModel;
-import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.world.entity.Mob;
 
 @Environment(EnvType.CLIENT)
-public class BigChungusModel<T extends MobEntity> extends SinglePartEntityModel<T> {
+public class BigChungusModel<T extends Mob> extends HierarchicalModel<T> {
 
     private final ModelPart root;
     
@@ -27,31 +26,31 @@ public class BigChungusModel<T extends MobEntity> extends SinglePartEntityModel<
         //modelPart.getChild(EntityModelPartNames.HEAD);
     }
 
-    public static TexturedModelData getTexturedModelData() {
-        ModelData modelData = new ModelData();
-        ModelPartData modelPartData = modelData.getRoot();
+    public static LayerDefinition getTexturedModelData() {
+        MeshDefinition modelData = new MeshDefinition();
+        PartDefinition modelPartData = modelData.getRoot();
         //modelPartData.addChild(EntityModelPartNames.CUBE, ModelPartBuilder.create().uv(0, 0).cuboid(-6F, 12F, -6F, 12F, 12F, 12F), ModelTransform.pivot(0F, 0F, 0F));
         //modelPartData.addChild("body", ModelPartBuilder.create().uv(0,20).cuboid(-6F, 7F, -6F, 12F, 7F, 12F, false), ModelTransform.NONE); //offset så størrelse
         //modelPartData.addChild("head", ModelPartBuilder.create().uv(0,16).cuboid(-6F, 3F, -6F, 8F, 10F, 8F, false), ModelTransform.NONE);
-        modelPartData.addChild("earRight", ModelPartBuilder.create().uv(2,0).cuboid(1.0F, 0F, -1.0F, 2.0F, 7.0F, 1.0F, false), ModelTransform.NONE);
-        modelPartData.addChild("earLeft", ModelPartBuilder.create().uv(3,0).cuboid(-3.0F, 0F, -1.0F, 2.0F, 7.0F, 1.0F, false), ModelTransform.NONE);
-        modelPartData.addChild("feetRight", ModelPartBuilder.create().uv(32,0).cuboid(-4.0F, 23F, -3.0F, 2.0F, 1.0F, 6.0F, false), ModelTransform.NONE);
-        modelPartData.addChild("feetLeft", ModelPartBuilder.create().uv(32,0).cuboid(2.0F, 23F, -3.0F, 2.0F, 1.0F, 6.0F, false), ModelTransform.NONE);
-        modelPartData.addChild("body", ModelPartBuilder.create().uv(0,19).cuboid(-6.0F, 15F, -6.0F, 12.0F, 8.0F, 12.0F, false), ModelTransform.NONE);
-        modelPartData.addChild("head", ModelPartBuilder.create().uv(0,0).cuboid(-4.0F, 7F, -4.0F, 8.0F, 8.0F, 8.0F, false), ModelTransform.NONE);
+        modelPartData.addOrReplaceChild("earRight", CubeListBuilder.create().texOffs(2,0).addBox(1.0F, 0F, -1.0F, 2.0F, 7.0F, 1.0F, false), PartPose.ZERO);
+        modelPartData.addOrReplaceChild("earLeft", CubeListBuilder.create().texOffs(3,0).addBox(-3.0F, 0F, -1.0F, 2.0F, 7.0F, 1.0F, false), PartPose.ZERO);
+        modelPartData.addOrReplaceChild("feetRight", CubeListBuilder.create().texOffs(32,0).addBox(-4.0F, 23F, -3.0F, 2.0F, 1.0F, 6.0F, false), PartPose.ZERO);
+        modelPartData.addOrReplaceChild("feetLeft", CubeListBuilder.create().texOffs(32,0).addBox(2.0F, 23F, -3.0F, 2.0F, 1.0F, 6.0F, false), PartPose.ZERO);
+        modelPartData.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0,19).addBox(-6.0F, 15F, -6.0F, 12.0F, 8.0F, 12.0F, false), PartPose.ZERO);
+        modelPartData.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0,0).addBox(-4.0F, 7F, -4.0F, 8.0F, 8.0F, 8.0F, false), PartPose.ZERO);
         
-        return TexturedModelData.of(modelData, 64, 64);
+        return LayerDefinition.create(modelData, 64, 64);
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+    public void renderToBuffer(PoseStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
         ImmutableList.of(this.root).forEach((modelRenderer) -> {
             modelRenderer.render(matrices, vertices, light, overlay, color);
         });
     }
 
     @Override
-    public ModelPart getPart() {
+    public ModelPart root() {
         return this.root;
     }
 

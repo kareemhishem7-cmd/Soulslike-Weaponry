@@ -1,8 +1,8 @@
 package net.soulsweaponry.items.abilities.detonateground;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IAbility;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,11 +21,11 @@ public record DetonateGroundAbility(DetonateGroundAttributes detonateGroundAttri
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.meteor_strike").formatted(Formatting.DARK_RED),
-                Text.translatable("tooltip.soulsweapons.meteor_strike.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.meteor_strike.2").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.meteor_strike").withStyle(ChatFormatting.DARK_RED),
+                Component.translatable("tooltip.soulsweapons.meteor_strike.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.meteor_strike.2").withStyle(ChatFormatting.GRAY)
         );
     }
 }

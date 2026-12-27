@@ -1,11 +1,10 @@
 package net.soulsweaponry.items.abilities.bonusdamage;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.tag.EntityTypeTags;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-
 import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.item.ItemStack;
 
 public class SpiderBonus extends EntityTagBonus {
 
@@ -14,10 +13,10 @@ public class SpiderBonus extends EntityTagBonus {
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.spiders_bane").formatted(Formatting.WHITE),
-                Text.translatable("tooltip.soulsweapons.spiders_bane.1", this.getTotalBonus(stack)).formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.spiders_bane").withStyle(ChatFormatting.WHITE),
+                Component.translatable("tooltip.soulsweapons.spiders_bane.1", this.getTotalBonus(stack)).withStyle(ChatFormatting.GRAY)
         );
     }
 }

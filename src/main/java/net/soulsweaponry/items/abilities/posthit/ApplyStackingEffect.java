@@ -1,13 +1,13 @@
 package net.soulsweaponry.items.abilities.posthit;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.util.WeaponUtil;
 
@@ -45,26 +45,26 @@ public class ApplyStackingEffect implements IAbility {
     public void postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         LivingEntity entity = this.applyOnTarget ? target : attacker;
         int lvl = WeaponUtil.getUpgradeLevel(stack);
-        RegistryEntry<StatusEffect> statusEffect = WeaponUtil.parseStatusEffectId(this.statusEffectId);
+        Holder<MobEffect> statusEffect = WeaponUtil.parseStatusEffectId(this.statusEffectId);
         int duration = this.duration + this.bonusDurationPerLvl * lvl;
-        if (entity.hasStatusEffect(statusEffect)) {
-            StatusEffectInstance effect = entity.getStatusEffect(statusEffect);
+        if (entity.hasEffect(statusEffect)) {
+            MobEffectInstance effect = entity.getEffect(statusEffect);
             int amp = effect.getAmplifier();
             int maxAmp = (int) (this.maxAmp + this.bonusMaxAmpPerLvl * lvl);
             int newAmp = (int) Math.min(maxAmp, amp + this.bonusAmpPostHit + this.bonusAmpPostHitPerLvl * lvl);
-            entity.addStatusEffect(new StatusEffectInstance(statusEffect, duration, newAmp));
+            entity.addEffect(new MobEffectInstance(statusEffect, duration, newAmp));
         } else {
-            entity.addStatusEffect(new StatusEffectInstance(statusEffect, duration, this.startAmp));
+            entity.addEffect(new MobEffectInstance(statusEffect, duration, this.startAmp));
         }
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
-        Text text = WeaponUtil.parseStatusEffectId(this.statusEffectId).value().getName();
-        MutableText formatted = text.copy().formatted(Formatting.LIGHT_PURPLE);
+    public List<Component> getTooltipAbilities(ItemStack stack) {
+        Component text = WeaponUtil.parseStatusEffectId(this.statusEffectId).value().getDisplayName();
+        MutableComponent formatted = text.copy().withStyle(ChatFormatting.LIGHT_PURPLE);
         return List.of(
-                Text.translatable("tooltip.soulsweapons.tainted_edge").formatted(Formatting.LIGHT_PURPLE).formatted(Formatting.BOLD),
-                Text.translatable("tooltip.soulsweapons.tainted_edge.1", formatted).formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.tainted_edge").withStyle(ChatFormatting.LIGHT_PURPLE).withStyle(ChatFormatting.BOLD),
+                Component.translatable("tooltip.soulsweapons.tainted_edge.1", formatted).withStyle(ChatFormatting.GRAY)
         );
     }
 }

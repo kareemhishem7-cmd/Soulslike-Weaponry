@@ -1,10 +1,10 @@
 package net.soulsweaponry.networking.C2S.receivers;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.soulsweaponry.networking.C2S.packets.KillNearbyEntitiesC2S;
 
 public class KillNearbyEntitiesC2SReceiver {
@@ -14,10 +14,10 @@ public class KillNearbyEntitiesC2SReceiver {
         if (server == null) {
             return;
         }
-        ServerPlayerEntity player = ctx.player();
-        ServerWorld serverWorld = player.getServerWorld();
+        ServerPlayer player = ctx.player();
+        ServerLevel serverWorld = player.serverLevel();
         server.execute(() -> {
-            for (Entity entity : serverWorld.getOtherEntities(player, player.getBoundingBox().expand(100D))) {
+            for (Entity entity : serverWorld.getEntities(player, player.getBoundingBox().inflate(100D))) {
                 entity.kill();
             }
         });

@@ -1,18 +1,18 @@
 package net.soulsweaponry.mixin;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityStatuses;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolItem;
-import net.minecraft.registry.tag.DamageTypeTags;
-import net.minecraft.sound.SoundCategory;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TieredItem;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entitydata.ParryData;
 import net.soulsweaponry.entitydata.UmbralTrespassData;
@@ -28,12 +28,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 
-@Mixin(PlayerEntity.class)
+@Mixin(Player.class)
 public class PlayerEntityMixin {
 
     @Inject(method = "handleFallDamage", at = @At("HEAD"), cancellable = true)
     public void interceptFallDamage(float fallDistance, float damageMultiplier, DamageSource source, CallbackInfoReturnable<Boolean> info) {
-        if (IDetonateGround.triggerCalculateFall(((PlayerEntity)(Object)this), fallDistance, source)) {
+        if (IDetonateGround.triggerCalculateFall(((Player)(Object)this), fallDistance, source)) {
             info.setReturnValue(false);
             info.cancel();
         }
@@ -41,11 +41,11 @@ public class PlayerEntityMixin {
 
     @Inject(method = "tickRiding", at = @At("HEAD"))
     public void interceptTickRiding(CallbackInfo info) {
-        PlayerEntity player = ((PlayerEntity) (Object)this);
-        if (!player.getWorld().isClient && UmbralTrespassData.shouldDamageRiding(player)) {
+        Player player = ((Player) (Object)this);
+        if (!player.level().isClientSide && UmbralTrespassData.shouldDamageRiding(player)) {
             int cooldown = UmbralTrespassData.getAbilityCooldown(player);
-            player.addStatusEffect(new StatusEffectInstance(EffectRegistry.COOLDOWN, cooldown, 0));
-            if (!player.hasStatusEffect(EffectRegistry.GHOSTLY)) {
+            player.addEffect(new MobEffectInstance(EffectRegistry.COOLDOWN, cooldown, 0));
+            if (!player.hasEffect(EffectRegistry.GHOSTLY)) {
                 player.stopRiding();
             }
         }
@@ -54,8 +54,8 @@ public class PlayerEntityMixin {
     @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
     public void attack(Entity target, CallbackInfo info) {
         // Can't attack during Umbral Trespass ability
-        PlayerEntity player = ((PlayerEntity) (Object)this);
-        if (!player.getWorld().isClient && player.hasStatusEffect(EffectRegistry.GHOSTLY)) {
+        Player player = ((Player) (Object)this);
+        if (!player.level().isClientSide && player.hasEffect(EffectRegistry.GHOSTLY)) {
             info.cancel();
         }
     }
@@ -63,24 +63,24 @@ public class PlayerEntityMixin {
 
     @Inject(method = "damage", at = @At("HEAD"), cancellable = true)
     public void interceptDamage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> info) {
-        PlayerEntity player = ((PlayerEntity) (Object)this);
-        if (player.hasStatusEffect(EffectRegistry.GHOSTLY)) {
+        Player player = ((Player) (Object)this);
+        if (player.hasEffect(EffectRegistry.GHOSTLY)) {
             info.setReturnValue(false);
         }
         int parryTicks = ParryData.getParryTicks(player);
         int parryFrames = ParryData.getParryFrames(player);
-        if (parryTicks >= 1 && parryTicks <= parryFrames && !source.isIn(DamageTypeTags.BYPASSES_SHIELD)) {
-            player.getWorld().sendEntityStatus(player, EntityStatuses.BLOCK_WITH_SHIELD);
-            if (source.isIn(DamageTypeTags.IS_PROJECTILE) && source.getSource() instanceof ProjectileEntity) {
+        if (parryTicks >= 1 && parryTicks <= parryFrames && !source.is(DamageTypeTags.BYPASSES_SHIELD)) {
+            player.level().broadcastEntityEvent(player, EntityEvent.ATTACK_BLOCKED);
+            if (source.is(DamageTypeTags.IS_PROJECTILE) && source.getDirectEntity() instanceof Projectile) {
                 info.setReturnValue(false);
                 return;
             }
-            if (source.getAttacker() instanceof LivingEntity attacker) {
-                if (!attacker.hasStatusEffect(EffectRegistry.POSTURE_BREAK)) {
-                    attacker.getWorld().playSound(null, attacker.getBlockPos(), SoundRegistry.POSTURE_BREAK_EVENT, SoundCategory.PLAYERS, .5f, 1f);
+            if (source.getEntity() instanceof LivingEntity attacker) {
+                if (!attacker.hasEffect(EffectRegistry.POSTURE_BREAK)) {
+                    attacker.level().playSound(null, attacker.blockPosition(), SoundRegistry.POSTURE_BREAK_EVENT, SoundSource.PLAYERS, .5f, 1f);
                 }
-                attacker.addStatusEffect(new StatusEffectInstance(EffectRegistry.POSTURE_BREAK, 60, 0));
-                attacker.takeKnockback(0.4f,  player.getX() - attacker.getX(), player.getZ() - attacker.getZ());
+                attacker.addEffect(new MobEffectInstance(EffectRegistry.POSTURE_BREAK, 60, 0));
+                attacker.knockback(0.4f,  player.getX() - attacker.getX(), player.getZ() - attacker.getZ());
                 info.setReturnValue(false);
             }
         }
@@ -88,10 +88,10 @@ public class PlayerEntityMixin {
 
     @Inject(method = "attack", at = @At("HEAD"))
     public void interceptAttack(Entity target, CallbackInfo info) {
-        PlayerEntity player = ((PlayerEntity) (Object)this);
-        if (target instanceof LivingEntity && player.hasStatusEffect(EffectRegistry.BLOODTHIRSTY) && player.getMainHandStack().getItem() instanceof ToolItem) {
-            float attackCooldown = player.getAttackCooldownProgress(0.5f);
-            float heal = (2f + player.getStatusEffect(EffectRegistry.BLOODTHIRSTY).getAmplifier()) * attackCooldown;
+        Player player = ((Player) (Object)this);
+        if (target instanceof LivingEntity && player.hasEffect(EffectRegistry.BLOODTHIRSTY) && player.getMainHandItem().getItem() instanceof TieredItem) {
+            float attackCooldown = player.getAttackStrengthScale(0.5f);
+            float heal = (2f + player.getEffect(EffectRegistry.BLOODTHIRSTY).getAmplifier()) * attackCooldown;
             player.heal(heal);
         }
     }
@@ -102,12 +102,12 @@ public class PlayerEntityMixin {
         if (WeaponUtil.isFightModLoaded()) {
             return;
         }
-        PlayerEntity player = ((PlayerEntity) (Object)this);
+        Player player = ((Player) (Object)this);
 
-        ItemStack stack = player.getInventory().getMainHandStack();
+        ItemStack stack = player.getInventory().getSelected();
         boolean mainHeavy = IHasAbilities.getAbility(stack, UltraHeavy.class).isPresent();
 
-        ItemStack offStack = player.getInventory().offHand.get(0);
+        ItemStack offStack = player.getInventory().offhand.get(0);
         boolean offHeavy = IHasAbilities.getAbility(offStack, UltraHeavy.class).isPresent();
         if (ConfigConstructor.ultra_heavy_disable_offhand_when_held) {
             // If this statement passed if offhand also was heavy, then the item would disappear when put in offhand.
@@ -118,7 +118,7 @@ public class PlayerEntityMixin {
                 info.cancel();
             }
             if (offHeavy && !stack.isEmpty() && !mainHeavy) {
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 10, 3));
+                player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 10, 3));
             }
         }
     }

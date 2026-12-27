@@ -1,25 +1,25 @@
 package net.soulsweaponry.networking.S2C.packets;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 
-public record FrostSyncS2C(int frostValue, boolean isFrostCoolingDown) implements CustomPayload {
+public record FrostSyncS2C(int frostValue, boolean isFrostCoolingDown) implements CustomPacketPayload {
 
-    public static final Identifier ID = Identifier.of(SoulsWeaponry.ModId, "frost_data_sync");
-    public static final Id<FrostSyncS2C> TYPE = new Id<>(ID);
-    public static final PacketCodec<RegistryByteBuf, FrostSyncS2C> CODEC =
-            PacketCodec.tuple(
-                    PacketCodecs.INTEGER, FrostSyncS2C::frostValue,
-                    PacketCodecs.BOOL, FrostSyncS2C::isFrostCoolingDown,
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "frost_data_sync");
+    public static final Type<FrostSyncS2C> TYPE = new Type<>(ID);
+    public static final StreamCodec<RegistryFriendlyByteBuf, FrostSyncS2C> CODEC =
+            StreamCodec.composite(
+                    ByteBufCodecs.INT, FrostSyncS2C::frostValue,
+                    ByteBufCodecs.BOOL, FrostSyncS2C::isFrostCoolingDown,
                     FrostSyncS2C::new
             );
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
 }

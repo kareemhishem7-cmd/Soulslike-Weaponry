@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.sword;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.bonusdamage.SpiderBonus;
@@ -15,7 +15,7 @@ public class Sting extends ModdedSword {
     );
     private static final Luminate LUMINATE = new Luminate();
 
-    public Sting(ToolMaterial toolMaterial, Settings settings) {
+    public Sting(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.sting_damage, ConfigConstructor.sting_attack_speed, settings);
         this.addAbility(SPIDER_BONUS, LUMINATE);
     }

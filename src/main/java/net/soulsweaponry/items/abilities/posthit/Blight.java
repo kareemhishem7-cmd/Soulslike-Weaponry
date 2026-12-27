@@ -1,13 +1,13 @@
 package net.soulsweaponry.items.abilities.posthit;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.registry.EffectRegistry;
 import net.soulsweaponry.util.WeaponUtil;
 
@@ -41,31 +41,31 @@ public class Blight extends ApplyStackingEffect {
     public void postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         super.postHit(stack, target, attacker);
         int lvl = WeaponUtil.getUpgradeLevel(stack);
-        RegistryEntry<StatusEffect> statusEffect = WeaponUtil.parseStatusEffectId(this.statusEffectId);
-        if (!target.hasStatusEffect(statusEffect)) {
+        Holder<MobEffect> statusEffect = WeaponUtil.parseStatusEffectId(this.statusEffectId);
+        if (!target.hasEffect(statusEffect)) {
             return;
         }
-        StatusEffectInstance effect = target.getStatusEffect(statusEffect);
+        MobEffectInstance effect = target.getEffect(statusEffect);
         int needed = effect.getAmplifier();
         if (needed >= this.ampNeededForExtraEffect) {
             int amp = (int) (this.extraEffectAmp + this.bonusExtraEffectAmpPerLvl * lvl);
             int duration = this.extraEffectDuration + this.extraEffectDurationPerLvl * lvl;
-            RegistryEntry<StatusEffect> extraEffect = WeaponUtil.parseStatusEffectId(this.extraEffectId);
-            target.addStatusEffect(new StatusEffectInstance(extraEffect, duration, amp));
+            Holder<MobEffect> extraEffect = WeaponUtil.parseStatusEffectId(this.extraEffectId);
+            target.addEffect(new MobEffectInstance(extraEffect, duration, amp));
         }
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
-        List<Text> tooltip = new ArrayList<>(super.getTooltipAbilities(stack));
-        Text prevEffect = WeaponUtil.parseStatusEffectId(this.statusEffectId).value().getName();
-        Text newEffect = WeaponUtil.parseStatusEffectId(this.extraEffectId).value().getName();
-        MutableText formattedPrev = prevEffect.copy().formatted(Formatting.LIGHT_PURPLE);
-        MutableText formattedNew = newEffect.copy().formatted(Formatting.WHITE);
-        tooltip.add(Text.translatable("tooltip.soulsweapons.blight.1", formattedPrev,
-                this.ampNeededForExtraEffect, formattedNew).formatted(Formatting.GRAY));
+    public List<Component> getTooltipAbilities(ItemStack stack) {
+        List<Component> tooltip = new ArrayList<>(super.getTooltipAbilities(stack));
+        Component prevEffect = WeaponUtil.parseStatusEffectId(this.statusEffectId).value().getDisplayName();
+        Component newEffect = WeaponUtil.parseStatusEffectId(this.extraEffectId).value().getDisplayName();
+        MutableComponent formattedPrev = prevEffect.copy().withStyle(ChatFormatting.LIGHT_PURPLE);
+        MutableComponent formattedNew = newEffect.copy().withStyle(ChatFormatting.WHITE);
+        tooltip.add(Component.translatable("tooltip.soulsweapons.blight.1", formattedPrev,
+                this.ampNeededForExtraEffect, formattedNew).withStyle(ChatFormatting.GRAY));
         if (WeaponUtil.parseStatusEffectId(this.statusEffectId).equals(EffectRegistry.BLIGHT)) {
-            tooltip.add(Text.translatable("tooltip.soulsweapons.blight.2").formatted(Formatting.DARK_GRAY));
+            tooltip.add(Component.translatable("tooltip.soulsweapons.blight.2").withStyle(ChatFormatting.DARK_GRAY));
         }
         return tooltip;
     }

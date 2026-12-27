@@ -2,9 +2,9 @@ package net.soulsweaponry.datagen.loot_tables;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.soulsweaponry.registry.BlockRegistry;
 import net.soulsweaponry.registry.ItemRegistry;
 
@@ -12,36 +12,36 @@ import java.util.concurrent.CompletableFuture;
 
 public class BlockLootTableProvider extends FabricBlockLootTableProvider {
 
-    public BlockLootTableProvider(FabricDataOutput dataOutput, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
+    public BlockLootTableProvider(FabricDataOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(dataOutput, registryLookup);
     }
 
     @Override
     public void generate() {
-        RegistryWrapper.Impl<Enchantment> impl = this.registryLookup.getWrapperOrThrow(RegistryKeys.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Enchantment> impl = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
 
-        addDrop(BlockRegistry.MOONSTONE_ORE, oreDrops(BlockRegistry.MOONSTONE_ORE, ItemRegistry.MOONSTONE));
-        addDrop(BlockRegistry.MOONSTONE_ORE_DEEPSLATE, oreDrops(BlockRegistry.MOONSTONE_ORE_DEEPSLATE, ItemRegistry.MOONSTONE));
+        add(BlockRegistry.MOONSTONE_ORE, createOreDrop(BlockRegistry.MOONSTONE_ORE, ItemRegistry.MOONSTONE));
+        add(BlockRegistry.MOONSTONE_ORE_DEEPSLATE, createOreDrop(BlockRegistry.MOONSTONE_ORE_DEEPSLATE, ItemRegistry.MOONSTONE));
 
-        addDrop(BlockRegistry.VERGLAS_ORE, oreDrops(BlockRegistry.VERGLAS_ORE, ItemRegistry.VERGLAS));
-        addDrop(BlockRegistry.VERGLAS_ORE_DEEPSLATE, oreDrops(BlockRegistry.VERGLAS_ORE_DEEPSLATE, ItemRegistry.VERGLAS));
+        add(BlockRegistry.VERGLAS_ORE, createOreDrop(BlockRegistry.VERGLAS_ORE, ItemRegistry.VERGLAS));
+        add(BlockRegistry.VERGLAS_ORE_DEEPSLATE, createOreDrop(BlockRegistry.VERGLAS_ORE_DEEPSLATE, ItemRegistry.VERGLAS));
 
-        addDrop(BlockRegistry.ALTAR_BLOCK);
-        addDrop(BlockRegistry.CHUNGUS_EMERALD_BLOCK);
-        addDrop(BlockRegistry.CHUNGUS_MONOLITH);
-        addDrop(BlockRegistry.CRACKED_INFUSED_BLACKSTONE);
-        addDrop(BlockRegistry.CRIMSON_OBSIDIAN);
-        addDrop(BlockRegistry.HYDRANGEA);
-        addDrop(BlockRegistry.INFUSED_BLACKSTONE);
-        addDrop(BlockRegistry.MOONSTONE_BLOCK);
-        addDrop(BlockRegistry.SOUL_LAMP);
-        addDrop(BlockRegistry.SOULFIRE_STAIN);
-        addDrop(BlockRegistry.VERGLAS_BLOCK);
-        addDrop(BlockRegistry.BLACKSTONE_PEDESTAL);
+        dropSelf(BlockRegistry.ALTAR_BLOCK);
+        dropSelf(BlockRegistry.CHUNGUS_EMERALD_BLOCK);
+        dropSelf(BlockRegistry.CHUNGUS_MONOLITH);
+        dropSelf(BlockRegistry.CRACKED_INFUSED_BLACKSTONE);
+        dropSelf(BlockRegistry.CRIMSON_OBSIDIAN);
+        dropSelf(BlockRegistry.HYDRANGEA);
+        dropSelf(BlockRegistry.INFUSED_BLACKSTONE);
+        dropSelf(BlockRegistry.MOONSTONE_BLOCK);
+        dropSelf(BlockRegistry.SOUL_LAMP);
+        dropSelf(BlockRegistry.SOULFIRE_STAIN);
+        dropSelf(BlockRegistry.VERGLAS_BLOCK);
+        dropSelf(BlockRegistry.BLACKSTONE_PEDESTAL);
 
-        addDrop(BlockRegistry.WITHERED_DIRT);
-        addDrop(BlockRegistry.WITHERED_GRASS_BLOCK, drops(BlockRegistry.WITHERED_GRASS_BLOCK, BlockRegistry.WITHERED_DIRT));
+        dropSelf(BlockRegistry.WITHERED_DIRT);
+        add(BlockRegistry.WITHERED_GRASS_BLOCK, createSingleItemTableWithSilkTouch(BlockRegistry.WITHERED_GRASS_BLOCK, BlockRegistry.WITHERED_DIRT));
 
-        addDrop(BlockRegistry.OLEANDER, doorDrops(BlockRegistry.OLEANDER));
+        add(BlockRegistry.OLEANDER, createDoorTable(BlockRegistry.OLEANDER));
     }
 }

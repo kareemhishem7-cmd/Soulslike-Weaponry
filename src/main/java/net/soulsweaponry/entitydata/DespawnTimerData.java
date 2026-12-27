@@ -1,18 +1,18 @@
 package net.soulsweaponry.entitydata;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 
 public class DespawnTimerData {
 
     public static final String DESPAWN_ID = "despawn_timer";
 
     public static int addDespawnTicks(IEntityDataSaver entity, int amount) {
-        if (entity instanceof PlayerEntity) {
+        if (entity instanceof Player) {
             return 0;
         }
-        NbtCompound nbt = entity.getPersistentData();
+        CompoundTag nbt = entity.getPersistentData();
         if (!nbt.contains(DESPAWN_ID)) {
             nbt.putInt(DESPAWN_ID, 0);
         }
@@ -27,7 +27,7 @@ public class DespawnTimerData {
     }
 
     public static int getDespawnTicks(Entity entity) {
-        if (entity instanceof PlayerEntity) {
+        if (entity instanceof Player) {
             return 0;
         }
         IEntityDataSaver target = (IEntityDataSaver)entity;
@@ -38,10 +38,10 @@ public class DespawnTimerData {
     }
 
     public static int setDespawnTicks(IEntityDataSaver entity, int amount) {
-        if (entity instanceof PlayerEntity) {
+        if (entity instanceof Player) {
             return 0;
         }
-        NbtCompound nbt = entity.getPersistentData();
+        CompoundTag nbt = entity.getPersistentData();
         nbt.putInt(DESPAWN_ID, amount);
         return amount;
     }

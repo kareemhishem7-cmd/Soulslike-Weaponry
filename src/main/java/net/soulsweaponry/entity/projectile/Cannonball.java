@@ -1,9 +1,9 @@
 package net.soulsweaponry.entity.projectile;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.registry.EntityRegistry;
 import net.soulsweaponry.registry.ItemRegistry;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -14,16 +14,16 @@ public class Cannonball extends SilverBulletEntity implements GeoEntity {
 
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
 
-    public Cannonball(EntityType<? extends Cannonball> entityType, World world) {
+    public Cannonball(EntityType<? extends Cannonball> entityType, Level world) {
         super(entityType, world);
     }
 
-    public Cannonball(World world, LivingEntity owner, ItemStack bullet) {
+    public Cannonball(Level world, LivingEntity owner, ItemStack bullet) {
         super(EntityRegistry.CANNONBALL, world, owner, bullet);
     }
 
-    public Cannonball(World world, LivingEntity owner) {
-        super(EntityRegistry.CANNONBALL, world, owner, ItemRegistry.SILVER_BULLET.getDefaultStack());
+    public Cannonball(Level world, LivingEntity owner) {
+        super(EntityRegistry.CANNONBALL, world, owner, ItemRegistry.SILVER_BULLET.getDefaultInstance());
     }
 
     @Override

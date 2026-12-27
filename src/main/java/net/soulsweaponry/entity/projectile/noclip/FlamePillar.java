@@ -1,26 +1,27 @@
 package net.soulsweaponry.entity.projectile.noclip;
 
 import net.minecraft.entity.*;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.world.World;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.registry.EntityRegistry;
 import net.soulsweaponry.registry.SoundRegistry;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class FlamePillar extends DamagingWarmupEntity implements GeoEntity {
 
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
 
-    public FlamePillar(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
+    public FlamePillar(EntityType<? extends AbstractArrow> entityType, Level world) {
         super(entityType, world);
     }
 
-    public FlamePillar(World world, LivingEntity owner, float radius, int warmup, int eventId) {
+    public FlamePillar(Level world, LivingEntity owner, float radius, int warmup, int eventId) {
         super(EntityRegistry.FLAME_PILLAR, world);
         this.setOwner(owner);
         this.setRadius(radius);
@@ -30,18 +31,18 @@ public class FlamePillar extends DamagingWarmupEntity implements GeoEntity {
 
     @Override
     public void handleSoundStatus(byte status) {
-        this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), SoundRegistry.DAY_STALKER_CHAOS_STORM, this.getSoundCategory(), 1f, 1f, false);
+        this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundRegistry.DAY_STALKER_CHAOS_STORM, this.getSoundSource(), 1f, 1f, false);
     }
 
     @Override
-    public SoundCategory getSoundCategory() {
-        return SoundCategory.PLAYERS;
+    public SoundSource getSoundSource() {
+        return SoundSource.PLAYERS;
     }
 
     @Override
     public void applyDamageEffects(boolean wasHit, LivingEntity target) {
         if (wasHit) {
-            target.addVelocity(0, 0.5f, 0);
+            target.push(0, 0.5f, 0);
         }
     }
 

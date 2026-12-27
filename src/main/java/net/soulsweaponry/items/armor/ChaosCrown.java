@@ -1,15 +1,15 @@
 package net.soulsweaponry.items.armor;
 
-import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ArmorMaterial;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.client.renderer.armor.ChaosSetRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.armorattributes.Luck;
@@ -42,24 +42,24 @@ public class ChaosCrown extends ModdedArmor implements GeoItem {
     private static final EffectImmunity DECAY_IMMUNITY = new EffectImmunity(
             Set.of(EffectRegistry.DECAY),
             (entity, declinedEffect, stack) -> {
-                if (entity.age % 20 == 0) {
-                    entity.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 50, declinedEffect.getAmplifier()));
+                if (entity.tickCount % 20 == 0) {
+                    entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 50, declinedEffect.getAmplifier()));
                 }
             }
     );
 
-    public ChaosCrown(RegistryEntry<ArmorMaterial> material, Type type, Settings settings) {
+    public ChaosCrown(Holder<ArmorMaterial> material, Type type, Properties settings) {
         super(material, type, settings);
         this.addAbility(Equipped.HEAD_SLOT, LUCK, DECAY_IMMUNITY, FLIP_EFFECTS);
     }
 
     @Override
-    public List<Text> getItemLore() {
+    public List<Component> getItemLore() {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.chaos_crown_lore_1").formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.chaos_crown_lore_2").formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.chaos_crown_lore_3").formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.chaos_crown_lore_4").formatted(Formatting.DARK_GRAY)
+                Component.translatable("tooltip.soulsweapons.chaos_crown_lore_1").withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.chaos_crown_lore_2").withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.chaos_crown_lore_3").withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.chaos_crown_lore_4").withStyle(ChatFormatting.DARK_GRAY)
         );
     }
 
@@ -74,7 +74,7 @@ public class ChaosCrown extends ModdedArmor implements GeoItem {
             private GeoArmorRenderer<?> renderer;
 
             @Override
-            public <T extends LivingEntity> BipedEntityModel<?> getGeoArmorRenderer(@Nullable T livingEntity, ItemStack itemStack, @Nullable EquipmentSlot equipmentSlot, @Nullable BipedEntityModel<T> original) {
+            public <T extends LivingEntity> HumanoidModel<?> getGeoArmorRenderer(@Nullable T livingEntity, ItemStack itemStack, @Nullable EquipmentSlot equipmentSlot, @Nullable HumanoidModel<T> original) {
                 if (this.renderer == null) {
                     this.renderer = new ChaosSetRenderer<ChaosCrown>();
                 }

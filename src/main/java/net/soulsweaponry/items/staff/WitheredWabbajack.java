@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.staff;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entity.projectile.WitheredWabbajackProjectile;
 import net.soulsweaponry.items.ModdedSword;
@@ -34,7 +34,7 @@ public class WitheredWabbajack extends ModdedSword {
             ENTITY_HIT_ATTRIBUTES, COLLISION_ATTRIBUTES
     );
 
-    public WitheredWabbajack(ToolMaterial toolMaterial, Settings settings) {
+    public WitheredWabbajack(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.withered_wabbajack_damage, ConfigConstructor.withered_wabbajack_attack_speed, settings);
         this.addAbility(WABBAJACK);
     }

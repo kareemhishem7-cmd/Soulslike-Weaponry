@@ -2,9 +2,9 @@ package net.soulsweaponry.datagen.tags;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
-import net.minecraft.enchantment.Enchantments;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.tag.EnchantmentTags;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.soulsweaponry.registry.EnchantRegistry;
 import net.soulsweaponry.util.ModTags;
 
@@ -12,13 +12,13 @@ import java.util.concurrent.CompletableFuture;
 
 public class EnchantmentTagsProvider extends FabricTagProvider.EnchantmentTagProvider {
 
-    public EnchantmentTagsProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> completableFuture) {
+    public EnchantmentTagsProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> completableFuture) {
         super(output, completableFuture);
     }
 
     @Override
-    protected void configure(RegistryWrapper.WrapperLookup wrapperLookup) {
-        this.getOrCreateTagBuilder(EnchantmentTags.IN_ENCHANTING_TABLE)
+    protected void addTags(HolderLookup.Provider wrapperLookup) {
+        this.tag(EnchantmentTags.IN_ENCHANTING_TABLE)
                 .addOptional(EnchantRegistry.FAST_HANDS)
                 .addOptional(EnchantRegistry.STAGGER)
                 .addOptional(EnchantRegistry.VISCERAL)
@@ -31,13 +31,13 @@ public class EnchantmentTagsProvider extends FabricTagProvider.EnchantmentTagPro
                 .addOptional(EnchantRegistry.EXPLOSIVE_ROUNDS)
                 .addOptional(EnchantRegistry.ETHEREAL);
 
-        this.getOrCreateTagBuilder(EnchantmentTags.CURSE)
+        this.tag(EnchantmentTags.CURSE)
                 .addOptional(EnchantRegistry.MISFIRE_CURSE);
 
-        this.getOrCreateTagBuilder(EnchantmentTags.TREASURE)
+        this.tag(EnchantmentTags.TREASURE)
                 .addOptional(EnchantRegistry.MISFIRE_CURSE);
 
-        this.getOrCreateTagBuilder(EnchantmentTags.TRADEABLE)
+        this.tag(EnchantmentTags.TRADEABLE)
                 .addOptional(EnchantRegistry.FAST_HANDS)
                 .addOptional(EnchantRegistry.STAGGER)
                 .addOptional(EnchantRegistry.VISCERAL)
@@ -49,15 +49,15 @@ public class EnchantmentTagsProvider extends FabricTagProvider.EnchantmentTagPro
                 .addOptional(EnchantRegistry.EXPLOSIVE_ROUNDS)
                 .addOptional(EnchantRegistry.ETHEREAL);
 
-        this.getOrCreateTagBuilder(ModTags.Enchantments.BULLET_COLLISION_EXCLUSIVE_SET)
+        this.tag(ModTags.Enchantments.BULLET_COLLISION_EXCLUSIVE_SET)
                 .addOptional(EnchantRegistry.ETHEREAL)
                 .addOptional(EnchantRegistry.RICOCHET);
 
-        this.getOrCreateTagBuilder(ModTags.Enchantments.APPLY_FIRE)
+        this.tag(ModTags.Enchantments.APPLY_FIRE)
                 .addOptional(Enchantments.FLAME)
                 .addOptional(Enchantments.FIRE_ASPECT);
 
-        this.getOrCreateTagBuilder(ModTags.Enchantments.PREVENTS_AMMO_CONSUME)
+        this.tag(ModTags.Enchantments.PREVENTS_AMMO_CONSUME)
                 .addOptional(Enchantments.INFINITY);
     }
 }

@@ -1,9 +1,9 @@
 package net.soulsweaponry.items.abilities.posthit;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IHasEssence;
 import net.soulsweaponry.registry.ComponentRegistry;
 import net.soulsweaponry.util.WeaponUtil;
@@ -37,11 +37,11 @@ public record GivesEssence(int essencePostHit, int bonusPerLvl, int maxEssence) 
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
-        List<Text> tooltip = new ArrayList<>();
-        tooltip.add(Text.translatable("tooltip.soulsweapons.lunar_essence").formatted(Formatting.DARK_AQUA));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.lunar_essence.1", this.essenceAdded(stack)).formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.lunar_essence.2", this.essenceProgressPercent(stack) + "%").formatted(Formatting.GRAY));
+    public List<Component> getTooltipAbilities(ItemStack stack) {
+        List<Component> tooltip = new ArrayList<>();
+        tooltip.add(Component.translatable("tooltip.soulsweapons.lunar_essence").withStyle(ChatFormatting.DARK_AQUA));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.lunar_essence.1", this.essenceAdded(stack)).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.lunar_essence.2", this.essenceProgressPercent(stack) + "%").withStyle(ChatFormatting.GRAY));
         return tooltip;
     }
 

@@ -1,24 +1,25 @@
 package net.soulsweaponry.datagen.recipe;
 
-import net.minecraft.data.server.recipe.RecipeExporter;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
-import net.minecraft.predicate.item.ItemPredicate;
-import net.minecraft.recipe.book.RecipeCategory;
-import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.util.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.registry.GunRegistry;
 import net.soulsweaponry.registry.ItemRegistry;
 import net.soulsweaponry.util.ItemUpgradeRecipeJsonBuilder;
 import net.soulsweaponry.util.ModTags;
 
-import static net.minecraft.data.server.recipe.RecipeProvider.conditionsFromItemPredicates;
+import static net.minecraft.data.recipes.RecipeProvider.inventoryTrigger;
+
+import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
 public class UpgradeRecipes {
 
-    public static void generateRecipes(RecipeExporter recipeExporter) {
+    public static void generateRecipes(RecipeOutput recipeExporter) {
         // General upgrading recipes
         createUpgrade(recipeExporter, ModTags.Items.MELEE_ITEM_UPGRADABLES, 1f, 0.05f, true);
         createUpgrade(recipeExporter, ModTags.Items.RANGED_ITEM_UPGRADABLES, 0.4f, 0.1f, true);
@@ -49,17 +50,17 @@ public class UpgradeRecipes {
      * An example of this is with the Gatling Gun item, it is within the RANGED_ITEM_UPGRADABLES tag, but it should
      * prioritize using the upgrade json file meant for itself rather than always defaulting to the tag recipe.
      */
-    public static void createUpgrade(RecipeExporter recipeExporter, TagKey<Item> tag, float primaryBonus, float secondaryBonus, boolean fallback) {
+    public static void createUpgrade(RecipeOutput recipeExporter, TagKey<Item> tag, float primaryBonus, float secondaryBonus, boolean fallback) {
         ItemUpgradeRecipeJsonBuilder.create(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, tag, ItemRegistry.TWINKLING_TITANITE, RecipeCategory.COMBAT, primaryBonus, secondaryBonus, fallback)
-                .criterion("has_item", conditionsFromItemPredicates(ItemPredicate.Builder.create()
-                        .items(Items.STICK).build()))
-                .offerTo(recipeExporter, Identifier.of(SoulsWeaponry.ModId, tag.id().getPath() + "_upgrade"));
+                .criterion("has_item", inventoryTrigger(ItemPredicate.Builder.item()
+                        .of(Items.STICK).build()))
+                .offerTo(recipeExporter, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, tag.location().getPath() + "_upgrade"));
     }
 
-    public static void createUpgrade(RecipeExporter recipeExporter, Item item, float primaryBonus, float secondaryBonus) {
+    public static void createUpgrade(RecipeOutput recipeExporter, Item item, float primaryBonus, float secondaryBonus) {
         ItemUpgradeRecipeJsonBuilder.create(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, item, ItemRegistry.TWINKLING_TITANITE, RecipeCategory.COMBAT, primaryBonus, secondaryBonus)
-                .criterion("has_item", conditionsFromItemPredicates(ItemPredicate.Builder.create()
-                        .items(Items.STICK).build()))
-                .offerTo(recipeExporter, Identifier.of(item.toString() + "_upgrade"));
+                .criterion("has_item", inventoryTrigger(ItemPredicate.Builder.item()
+                        .of(Items.STICK).build()))
+                .offerTo(recipeExporter, ResourceLocation.parse(item.toString() + "_upgrade"));
     }
 }

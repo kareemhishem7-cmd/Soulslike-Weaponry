@@ -3,24 +3,30 @@ package net.soulsweaponry.entity;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
-import net.minecraft.block.piston.PistonBehavior;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.entity.*;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.particle.EntityEffectParticleEffect;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.RegistryOps;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.TraceableEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.PushReaction;
 import net.soulsweaponry.registry.EntityRegistry;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -30,14 +36,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-public class AreaEffectSphere extends Entity implements Ownable {
+public class AreaEffectSphere extends Entity implements TraceableEntity {
 
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final TrackedData<Float> RADIUS = DataTracker.registerData(AreaEffectSphere.class, TrackedDataHandlerRegistry.FLOAT);
-    private static final TrackedData<Float> PARTICLE_COUNT_MODIFIER = DataTracker.registerData(AreaEffectSphere.class, TrackedDataHandlerRegistry.FLOAT);
-    private static final TrackedData<Boolean> WAITING = DataTracker.registerData(AreaEffectSphere.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<ParticleEffect> PARTICLE_ID = DataTracker.registerData(AreaEffectSphere.class, TrackedDataHandlerRegistry.PARTICLE);
-    private final List<StatusEffectInstance> effects;
+    private static final EntityDataAccessor<Float> RADIUS = SynchedEntityData.defineId(AreaEffectSphere.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> PARTICLE_COUNT_MODIFIER = SynchedEntityData.defineId(AreaEffectSphere.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> WAITING = SynchedEntityData.defineId(AreaEffectSphere.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<ParticleOptions> PARTICLE_ID = SynchedEntityData.defineId(AreaEffectSphere.class, EntityDataSerializers.PARTICLE);
+    private final List<MobEffectInstance> effects;
     private final Map<Entity, Integer> affectedEntities;
     private int duration;
     private int waitTime;
@@ -50,65 +56,65 @@ public class AreaEffectSphere extends Entity implements Ownable {
     @Nullable
     private UUID ownerUuid;
 
-    public AreaEffectSphere(EntityType<?> type, World world) {
+    public AreaEffectSphere(EntityType<?> type, Level world) {
         super(type, world);
         this.effects = Lists.newArrayList();
         this.affectedEntities = Maps.newHashMap();
         this.duration = 600;
         this.waitTime = 20;
         this.reapplicationDelay = 20;
-        this.noClip = true;
+        this.noPhysics = true;
     }
 
-    public AreaEffectSphere(World world, double x, double y, double z) {
+    public AreaEffectSphere(Level world, double x, double y, double z) {
         this(EntityRegistry.AREA_EFFECT_SPHERE, world);
-        this.setPosition(x, y, z);
+        this.setPos(x, y, z);
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        builder.add(RADIUS, 3f);
-        builder.add(PARTICLE_COUNT_MODIFIER, 6.7f);
-        builder.add(WAITING, false);
-        builder.add(PARTICLE_ID, EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, -1));
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(RADIUS, 3f);
+        builder.define(PARTICLE_COUNT_MODIFIER, 6.7f);
+        builder.define(WAITING, false);
+        builder.define(PARTICLE_ID, ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, -1));
     }
 
     public void setRadius(float radius) {
-        if (!this.getWorld().isClient) {
-            this.getDataTracker().set(RADIUS, MathHelper.clamp(radius, 0.0F, 32.0F));
+        if (!this.level().isClientSide) {
+            this.getEntityData().set(RADIUS, Mth.clamp(radius, 0.0F, 32.0F));
         }
     }
 
-    public void calculateDimensions() {
+    public void refreshDimensions() {
         double d = this.getX();
         double e = this.getY();
         double f = this.getZ();
-        super.calculateDimensions();
-        this.setPosition(d, e, f);
+        super.refreshDimensions();
+        this.setPos(d, e, f);
     }
 
     public float getRadius() {
-        return this.getDataTracker().get(RADIUS);
+        return this.getEntityData().get(RADIUS);
     }
 
-    public void addEffect(StatusEffectInstance effect) {
+    public void addEffect(MobEffectInstance effect) {
         this.effects.add(effect);
     }
 
-    public ParticleEffect getParticleType() {
-        return this.getDataTracker().get(PARTICLE_ID);
+    public ParticleOptions getParticleType() {
+        return this.getEntityData().get(PARTICLE_ID);
     }
 
-    public void setParticleType(ParticleEffect particle) {
-        this.getDataTracker().set(PARTICLE_ID, particle);
+    public void setParticleType(ParticleOptions particle) {
+        this.getEntityData().set(PARTICLE_ID, particle);
     }
 
     protected void setWaiting(boolean waiting) {
-        this.getDataTracker().set(WAITING, waiting);
+        this.getEntityData().set(WAITING, waiting);
     }
 
     public boolean isWaiting() {
-        return this.getDataTracker().get(WAITING);
+        return this.getEntityData().get(WAITING);
     }
 
     public int getDuration() {
@@ -120,33 +126,33 @@ public class AreaEffectSphere extends Entity implements Ownable {
     }
 
     public float getParticleAmountModifier() {
-        return this.getDataTracker().get(PARTICLE_COUNT_MODIFIER);
+        return this.getEntityData().get(PARTICLE_COUNT_MODIFIER);
     }
 
     /**
      * Normally at 6.7. The total particle amount scales with radius, so this modifies the amount of them.
      */
     public void setParticleAmountModifier(float modifier) {
-        this.getDataTracker().set(PARTICLE_COUNT_MODIFIER, modifier);
+        this.getEntityData().set(PARTICLE_COUNT_MODIFIER, modifier);
     }
 
     public void tick() {
         super.tick();
         boolean bl = this.isWaiting();
         float f = this.getRadius();
-        if (this.getWorld().isClient) {
+        if (this.level().isClientSide) {
             if (bl && this.random.nextBoolean()) {
                 return;
             }
-            int points = MathHelper.floor(this.getRadius() * this.getParticleAmountModifier());
-            randomParticleBox(this.getWorld(), this.getX(), this.getY() + this.getHeight()/2f, this.getZ(), points, this.getRadius() * 1.25f, this.getParticleType(), this.random);
+            int points = Mth.floor(this.getRadius() * this.getParticleAmountModifier());
+            randomParticleBox(this.level(), this.getX(), this.getY() + this.getBbHeight()/2f, this.getZ(), points, this.getRadius() * 1.25f, this.getParticleType(), this.random);
         } else {
-            if (this.age >= this.waitTime + this.duration) {
+            if (this.tickCount >= this.waitTime + this.duration) {
                 this.discard();
                 return;
             }
 
-            boolean bl2 = this.age < this.waitTime;
+            boolean bl2 = this.tickCount < this.waitTime;
             if (bl != bl2) {
                 this.setWaiting(bl2);
             }
@@ -164,14 +170,14 @@ public class AreaEffectSphere extends Entity implements Ownable {
                 this.setRadius(f);
             }
 
-            if (this.age % 5 == 0) {
-                this.affectedEntities.entrySet().removeIf((entry) -> this.age >= entry.getValue());
-                List<StatusEffectInstance> list = Lists.newArrayList();
+            if (this.tickCount % 5 == 0) {
+                this.affectedEntities.entrySet().removeIf((entry) -> this.tickCount >= entry.getValue());
+                List<MobEffectInstance> list = Lists.newArrayList();
                 list.addAll(this.effects);
                 if (list.isEmpty()) {
                     this.affectedEntities.clear();
                 } else {
-                    List<LivingEntity> list2 = this.getWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox());
+                    List<LivingEntity> list2 = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox());
                     if (!list2.isEmpty()) {
                         Iterator<LivingEntity> var27 = list2.iterator();
 
@@ -186,20 +192,20 @@ public class AreaEffectSphere extends Entity implements Ownable {
                                         }
                                         livingEntity = var27.next();
                                     } while(this.affectedEntities.containsKey(livingEntity));
-                                } while(!livingEntity.isAffectedBySplashPotions());
+                                } while(!livingEntity.isAffectedByPotions());
 
                                 double q = livingEntity.getX() - this.getX();
                                 double r = livingEntity.getZ() - this.getZ();
                                 s = q * q + r * r;
                             } while(!(s <= (double)(f * f)));
 
-                            this.affectedEntities.put(livingEntity, this.age + this.reapplicationDelay);
+                            this.affectedEntities.put(livingEntity, this.tickCount + this.reapplicationDelay);
 
-                            for (StatusEffectInstance statusEffectInstance2 : list) {
-                                if (statusEffectInstance2.getEffectType().value().isInstant()) {
-                                    statusEffectInstance2.getEffectType().value().applyInstantEffect(this, this.getOwner(), livingEntity, statusEffectInstance2.getAmplifier(), 0.5);
+                            for (MobEffectInstance statusEffectInstance2 : list) {
+                                if (statusEffectInstance2.getEffect().value().isInstantenous()) {
+                                    statusEffectInstance2.getEffect().value().applyInstantenousEffect(this, this.getOwner(), livingEntity, statusEffectInstance2.getAmplifier(), 0.5);
                                 } else {
-                                    livingEntity.addStatusEffect(new StatusEffectInstance(statusEffectInstance2), this);
+                                    livingEntity.addEffect(new MobEffectInstance(statusEffectInstance2), this);
                                 }
                             }
 
@@ -227,7 +233,7 @@ public class AreaEffectSphere extends Entity implements Ownable {
         }
     }
 
-    public static void randomParticleBox(World world, double x, double y, double z, double points, float sizeModifier, ParticleEffect particle, Random random) {
+    public static void randomParticleBox(Level world, double x, double y, double z, double points, float sizeModifier, ParticleOptions particle, RandomSource random) {
         double phi = Math.PI * (3. - Math.sqrt(5.));
         for (int i = 0; i < points; i++) {
             double velocityY = 1 - (i/(points - 1)) * 2;
@@ -275,13 +281,13 @@ public class AreaEffectSphere extends Entity implements Ownable {
 
     public void setOwner(@Nullable LivingEntity owner) {
         this.owner = owner;
-        this.ownerUuid = owner == null ? null : owner.getUuid();
+        this.ownerUuid = owner == null ? null : owner.getUUID();
     }
 
     @Nullable
     public LivingEntity getOwner() {
-        if (this.owner == null && this.ownerUuid != null && this.getWorld() instanceof ServerWorld) {
-            Entity entity = ((ServerWorld)this.getWorld()).getEntity(this.ownerUuid);
+        if (this.owner == null && this.ownerUuid != null && this.level() instanceof ServerLevel) {
+            Entity entity = ((ServerLevel)this.level()).getEntity(this.ownerUuid);
             if (entity instanceof LivingEntity) {
                 this.owner = (LivingEntity)entity;
             }
@@ -289,8 +295,8 @@ public class AreaEffectSphere extends Entity implements Ownable {
         return this.owner;
     }
 
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
-        this.age = nbt.getInt("Age");
+    protected void readAdditionalSaveData(CompoundTag nbt) {
+        this.tickCount = nbt.getInt("Age");
         this.duration = nbt.getInt("Duration");
         this.waitTime = nbt.getInt("WaitTime");
         this.reapplicationDelay = nbt.getInt("ReapplicationDelay");
@@ -299,22 +305,22 @@ public class AreaEffectSphere extends Entity implements Ownable {
         this.radiusGrowth = nbt.getFloat("RadiusPerTick");
         this.setRadius(nbt.getFloat("Radius"));
         this.setParticleAmountModifier(nbt.getFloat("ParticleAmountMod"));
-        if (nbt.containsUuid("Owner")) {
-            this.ownerUuid = nbt.getUuid("Owner");
+        if (nbt.hasUUID("Owner")) {
+            this.ownerUuid = nbt.getUUID("Owner");
         }
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        if (nbt.contains("Particle", NbtElement.COMPOUND_TYPE)) {
-            ParticleTypes.TYPE_CODEC
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        if (nbt.contains("Particle", Tag.TAG_COMPOUND)) {
+            ParticleTypes.CODEC
                     .parse(registryOps, nbt.get("Particle"))
                     .resultOrPartial(string -> LOGGER.warn("Failed to parse area effect cloud particle options: '{}'", string))
                     .ifPresent(this::setParticleType);
         }
         if (nbt.contains("Effects", 9)) {
-            NbtList nbtList = nbt.getList("Effects", 10);
+            ListTag nbtList = nbt.getList("Effects", 10);
             this.effects.clear();
 
             for(int i = 0; i < nbtList.size(); ++i) {
-                StatusEffectInstance statusEffectInstance = StatusEffectInstance.fromNbt(nbtList.getCompound(i));
+                MobEffectInstance statusEffectInstance = MobEffectInstance.load(nbtList.getCompound(i));
                 if (statusEffectInstance != null) {
                     this.addEffect(statusEffectInstance);
                 }
@@ -322,8 +328,8 @@ public class AreaEffectSphere extends Entity implements Ownable {
         }
     }
 
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.putInt("Age", this.age);
+    protected void addAdditionalSaveData(CompoundTag nbt) {
+        nbt.putInt("Age", this.tickCount);
         nbt.putInt("Duration", this.duration);
         nbt.putInt("WaitTime", this.waitTime);
         nbt.putInt("ReapplicationDelay", this.reapplicationDelay);
@@ -332,32 +338,32 @@ public class AreaEffectSphere extends Entity implements Ownable {
         nbt.putFloat("RadiusPerTick", this.radiusGrowth);
         nbt.putFloat("Radius", this.getRadius());
         nbt.putFloat("ParticleAmountMod", this.getParticleAmountModifier());
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        nbt.put("Particle", ParticleTypes.TYPE_CODEC.encodeStart(registryOps, this.getParticleType()).getOrThrow());
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        nbt.put("Particle", ParticleTypes.CODEC.encodeStart(registryOps, this.getParticleType()).getOrThrow());
         if (this.ownerUuid != null) {
-            nbt.putUuid("Owner", this.ownerUuid);
+            nbt.putUUID("Owner", this.ownerUuid);
         }
         if (!this.effects.isEmpty()) {
-            NbtList nbtList = new NbtList();
-            for (StatusEffectInstance statusEffectInstance : this.effects) {
-                nbtList.add(statusEffectInstance.writeNbt());
+            ListTag nbtList = new ListTag();
+            for (MobEffectInstance statusEffectInstance : this.effects) {
+                nbtList.add(statusEffectInstance.save());
             }
             nbt.put("Effects", nbtList);
         }
     }
 
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void onSyncedDataUpdated(EntityDataAccessor<?> data) {
         if (RADIUS.equals(data)) {
-            this.calculateDimensions();
+            this.refreshDimensions();
         }
-        super.onTrackedDataSet(data);
+        super.onSyncedDataUpdated(data);
     }
 
-    public PistonBehavior getPistonBehavior() {
-        return PistonBehavior.IGNORE;
+    public PushReaction getPistonPushReaction() {
+        return PushReaction.IGNORE;
     }
 
-    public EntityDimensions getDimensions(EntityPose pose) {
-        return EntityDimensions.changing(this.getRadius() * 2.0F, this.getRadius() * 2.0F);
+    public EntityDimensions getDimensions(Pose pose) {
+        return EntityDimensions.scalable(this.getRadius() * 2.0F, this.getRadius() * 2.0F);
     }
 }

@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.katana;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.bonusdamage.DragonBonus;
@@ -17,7 +17,7 @@ public class Dragonbane extends ModdedSword {
             ConfigConstructor.dragonbane_dragons_scourge_base_bonus, ConfigConstructor.dragonbane_dragons_scourge_bonus_per_level
     );
 
-    public Dragonbane(ToolMaterial toolMaterial, Settings settings) {
+    public Dragonbane(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.dragonbane_damage, ConfigConstructor.dragonbane_attack_speed, settings);
         this.addAbility(DRAGON_BONUS, CHAIN_LIGHTNING_ABILITY);
     }

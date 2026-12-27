@@ -1,10 +1,10 @@
 package net.soulsweaponry.items.abilities.targetdamaged;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.posthit.LifeSteal;
 
 import java.util.List;
@@ -20,17 +20,17 @@ public class Omnivamp extends LifeSteal {
 
     @Override
     public boolean onTargetDamaged(DamageSource source, float amount, ItemStack stack, LivingEntity target) {
-        if (source.getAttacker() instanceof LivingEntity attacker) {
+        if (source.getEntity() instanceof LivingEntity attacker) {
             this.checkAndHeal(stack, attacker);
         }
         return true;
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.omnivamp").formatted(Formatting.DARK_RED),
-                Text.translatable("tooltip.soulsweapons.omnivamp.1").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.omnivamp").withStyle(ChatFormatting.DARK_RED),
+                Component.translatable("tooltip.soulsweapons.omnivamp.1").withStyle(ChatFormatting.GRAY)
         );
     }
 }

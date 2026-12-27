@@ -1,23 +1,23 @@
 package net.soulsweaponry.networking.S2C.packets;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 
-public record ParticleOutburstS2C(ParticleEffect effect, double x, double y, double z, int amount,
-                                  double dividerX, double dividerY, double dividerZ, float sizeMod) implements CustomPayload {
+public record ParticleOutburstS2C(ParticleOptions effect, double x, double y, double z, int amount,
+                                  double dividerX, double dividerY, double dividerZ, float sizeMod) implements CustomPacketPayload {
 
-    public static final Identifier ID = Identifier.of(SoulsWeaponry.ModId, "outburst_particles");
-    public static final CustomPayload.Id<ParticleOutburstS2C> TYPE = new CustomPayload.Id<>(ID);
-    public static final PacketCodec<RegistryByteBuf, ParticleOutburstS2C> CODEC =
-            PacketCodec.of(
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "outburst_particles");
+    public static final CustomPacketPayload.Type<ParticleOutburstS2C> TYPE = new CustomPacketPayload.Type<>(ID);
+    public static final StreamCodec<RegistryFriendlyByteBuf, ParticleOutburstS2C> CODEC =
+            StreamCodec.ofMember(
                     (pkt, buf) -> {
-                        PacketCodecs.registryCodec(ParticleTypes.TYPE_CODEC)
+                        ByteBufCodecs.fromCodecWithRegistries(ParticleTypes.CODEC)
                                 .encode(buf, pkt.effect());
                         buf.writeDouble(pkt.x());
                         buf.writeDouble(pkt.y());
@@ -29,8 +29,8 @@ public record ParticleOutburstS2C(ParticleEffect effect, double x, double y, dou
                         buf.writeFloat(pkt.sizeMod());
                     },
                     buf -> {
-                        ParticleEffect effect = PacketCodecs
-                                .registryCodec(ParticleTypes.TYPE_CODEC)
+                        ParticleOptions effect = ByteBufCodecs
+                                .fromCodecWithRegistries(ParticleTypes.CODEC)
                                 .decode(buf);
                         double x = buf.readDouble();
                         double y = buf.readDouble();
@@ -45,5 +45,5 @@ public record ParticleOutburstS2C(ParticleEffect effect, double x, double y, dou
             );
 
     @Override
-    public Id<? extends CustomPayload> getId() { return TYPE; }
+    public Type<? extends CustomPacketPayload> type() { return TYPE; }
 }

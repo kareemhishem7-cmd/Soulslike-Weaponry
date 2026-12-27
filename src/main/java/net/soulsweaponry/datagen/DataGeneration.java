@@ -2,8 +2,8 @@ package net.soulsweaponry.datagen;
 
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
-import net.minecraft.registry.RegistryBuilder;
-import net.minecraft.registry.RegistryKeys;
+import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.Registries;
 import net.soulsweaponry.datagen.advancements.AdvancementsProvider;
 import net.soulsweaponry.datagen.loot_tables.BlockLootTableProvider;
 import net.soulsweaponry.datagen.loot_tables.ChestLootTableProvider;
@@ -48,10 +48,10 @@ public class DataGeneration implements DataGeneratorEntrypoint {
     }
 
     @Override
-    public void buildRegistry(RegistryBuilder registryBuilder) {
-        registryBuilder.addRegistry(RegistryKeys.CONFIGURED_FEATURE, ConfiguredFeatures::bootstrap);
-        registryBuilder.addRegistry(RegistryKeys.PLACED_FEATURE, PlacedFeatures::bootstrap);
-        registryBuilder.addRegistry(RegistryKeys.ENCHANTMENT, EnchantRegistry::bootstrap);
-        registryBuilder.addRegistry(RegistryKeys.DAMAGE_TYPE, DamageSourceRegistry::bootstrap);
+    public void buildRegistry(RegistrySetBuilder registryBuilder) {
+        registryBuilder.add(Registries.CONFIGURED_FEATURE, ConfiguredFeatures::bootstrap);
+        registryBuilder.add(Registries.PLACED_FEATURE, PlacedFeatures::bootstrap);
+        registryBuilder.add(Registries.ENCHANTMENT, EnchantRegistry::bootstrap);
+        registryBuilder.add(Registries.DAMAGE_TYPE, DamageSourceRegistry::bootstrap);
     }
 }

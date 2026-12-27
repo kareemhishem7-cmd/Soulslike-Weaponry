@@ -1,29 +1,28 @@
 package net.soulsweaponry.entity.projectile;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.projectile.FireballEntity;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.LargeFireball;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
-public class UntargetableFireball extends FireballEntity {
+public class UntargetableFireball extends LargeFireball {
 
-    public UntargetableFireball(EntityType<? extends FireballEntity> entityType, World world) {
+    public UntargetableFireball(EntityType<? extends LargeFireball> entityType, Level world) {
         super(entityType, world);
     }
 
-    public UntargetableFireball(World world, LivingEntity owner, Vec3d velocity, int explosionPower) {
+    public UntargetableFireball(Level world, LivingEntity owner, Vec3 velocity, int explosionPower) {
         super(world, owner, velocity, explosionPower);
     }
 
     @Override
-    public boolean canHit() {
+    public boolean isPickable() {
         return false;
     }
 
-    public void setVelocityWithAcceleration(Vec3d velocity, double accelerationPower) {
-        this.setVelocity(velocity.normalize().multiply(accelerationPower));
-        this.velocityDirty = true;
+    public void assignDirectionalMovement(Vec3 velocity, double accelerationPower) {
+        this.setDeltaMovement(velocity.normalize().scale(accelerationPower));
+        this.hasImpulse = true;
     }
 }

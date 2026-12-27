@@ -1,8 +1,8 @@
 package net.soulsweaponry.client.renderer.entity.mobs;
 
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRendererFactory.Context;
-import net.minecraft.client.util.math.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.soulsweaponry.client.model.entity.mobs.ReturningKnightModel;
 import net.soulsweaponry.entity.mobs.ReturningKnight;
 import net.soulsweaponry.util.CustomDeathHandler;
@@ -27,8 +27,8 @@ public class ReturningKnightRenderer extends GeoEntityRenderer<ReturningKnight> 
     }
 
     @Override
-    public void render(ReturningKnight entity, float entityYaw, float partialTicks, MatrixStack stack,
-            VertexConsumerProvider bufferIn, int packedLightIn) {
+    public void render(ReturningKnight entity, float entityYaw, float partialTicks, PoseStack stack,
+            MultiBufferSource bufferIn, int packedLightIn) {
         super.render(entity, entityYaw, partialTicks, stack, bufferIn, packedLightIn);
         //TODO find other method
         CustomDeathHandler.renderDeathLight(entity, entityYaw, partialTicks, stack, this.translation, bufferIn, packedLightIn, 

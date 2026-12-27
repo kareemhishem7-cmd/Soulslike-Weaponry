@@ -1,18 +1,18 @@
 package net.soulsweaponry.entity.projectile;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.world.World;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.entity.AreaEffectSphere;
 import net.soulsweaponry.registry.EffectRegistry;
@@ -29,51 +29,51 @@ public class NightSkull extends ModPersistentProjectile implements GeoEntity {
 
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
 
-    public NightSkull(EntityType<? extends NightSkull> entityType, World world) {
+    public NightSkull(EntityType<? extends NightSkull> entityType, Level world) {
         super(entityType, world);
-        this.setDamage(10D);
+        this.setBaseDamage(10D);
         this.setAllowArrowSticking(false);
     }
 
     @Override
-    protected void onEntityHit(EntityHitResult entityHitResult) {
-        super.onEntityHit(entityHitResult);
+    protected void onHitEntity(EntityHitResult entityHitResult) {
+        super.onHitEntity(entityHitResult);
         if (entityHitResult.getEntity() instanceof LivingEntity living) {
-            living.addStatusEffect(new StatusEffectInstance(EffectRegistry.DECAY, 60, 0));
-            living.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 80, 0));
+            living.addEffect(new MobEffectInstance(EffectRegistry.DECAY, 60, 0));
+            living.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 0));
         }
         this.detonate();
     }
 
     @Override
-    protected void onBlockHit(BlockHitResult blockHitResult) {
-        super.onBlockHit(blockHitResult);
+    protected void onHitBlock(BlockHitResult blockHitResult) {
+        super.onHitBlock(blockHitResult);
         this.detonate();
     }
 
     @Override
-    protected SoundEvent getHitSound() {
+    protected SoundEvent getDefaultHitGroundSoundEvent() {
         return SoundRegistry.NIGHT_SKULL_DIE;
     }
 
     @Override
-    protected boolean canHit(Entity entity) {
-        if (entity instanceof ProjectileEntity || this.isOwner(entity)) {
+    protected boolean canHitEntity(Entity entity) {
+        if (entity instanceof Projectile || this.ownedBy(entity)) {
             return false;
         }
-        return super.canHit(entity);
+        return super.canHitEntity(entity);
     }
 
     @Override
-    public boolean isGlowing() {
+    public boolean isCurrentlyGlowing() {
         return BossConfig.night_prowler_eclipse_skulls_glow;
     }
 
     private void detonate() {
-        if (!this.getWorld().isClient) {
-            this.getWorld().createExplosion(this, this.getX(), this.getY(), this.getZ(), 2.0f, false, World.ExplosionSourceType.MOB);
-            List<LivingEntity> list = this.getWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox().expand(4.0, 2.0, 4.0));
-            AreaEffectSphere areaEffectCloudEntity = new AreaEffectSphere(this.getWorld(), this.getX(), this.getY(), this.getZ());
+        if (!this.level().isClientSide) {
+            this.level().explode(this, this.getX(), this.getY(), this.getZ(), 2.0f, false, Level.ExplosionInteraction.MOB);
+            List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0, 2.0, 4.0));
+            AreaEffectSphere areaEffectCloudEntity = new AreaEffectSphere(this.level(), this.getX(), this.getY(), this.getZ());
             Entity entity = this.getOwner();
             if (entity instanceof LivingEntity) {
                 areaEffectCloudEntity.setOwner((LivingEntity)entity);
@@ -83,41 +83,41 @@ public class NightSkull extends ModPersistentProjectile implements GeoEntity {
             areaEffectCloudEntity.setRadius(0.5f);
             areaEffectCloudEntity.setDuration(80);
             areaEffectCloudEntity.setRadiusGrowth((2.5f - areaEffectCloudEntity.getRadius()) / (float)areaEffectCloudEntity.getDuration());
-            areaEffectCloudEntity.addEffect(new StatusEffectInstance(EffectRegistry.DECAY, 60, 0));
-            areaEffectCloudEntity.addEffect(new StatusEffectInstance(StatusEffects.WITHER, 80, 0));
+            areaEffectCloudEntity.addEffect(new MobEffectInstance(EffectRegistry.DECAY, 60, 0));
+            areaEffectCloudEntity.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 0));
             if (!list.isEmpty()) {
                 for (LivingEntity livingEntity : list) {
-                    double d = this.squaredDistanceTo(livingEntity);
+                    double d = this.distanceToSqr(livingEntity);
                     if (!(d < 16.0)) continue;
-                    areaEffectCloudEntity.setPosition(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
+                    areaEffectCloudEntity.setPos(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
                     break;
                 }
             }
-            this.getWorld().spawnEntity(areaEffectCloudEntity);
+            this.level().addFreshEntity(areaEffectCloudEntity);
             this.discard();
         }
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         return false;
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (this.age > 100) {
+        if (this.tickCount > 100) {
             this.detonate();
         }
     }
 
     @Override
-    public boolean hasNoGravity() {
+    public boolean isNoGravity() {
         return true;
     }
 
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return true;
     }
 
@@ -137,13 +137,13 @@ public class NightSkull extends ModPersistentProjectile implements GeoEntity {
     }
 
     @Override
-    protected ItemStack asItemStack() {
-        return Items.WITHER_SKELETON_SKULL.getDefaultStack();
+    protected ItemStack getPickupItem() {
+        return Items.WITHER_SKELETON_SKULL.getDefaultInstance();
     }
 
     @Override
-    protected ItemStack getDefaultItemStack() {
-        return Items.WITHER_SKELETON_SKULL.getDefaultStack();
+    protected ItemStack getDefaultPickupItem() {
+        return Items.WITHER_SKELETON_SKULL.getDefaultInstance();
     }
 
     @Override

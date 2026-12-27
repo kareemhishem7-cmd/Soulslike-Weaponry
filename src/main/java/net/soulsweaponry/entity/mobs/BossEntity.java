@@ -1,34 +1,34 @@
 package net.soulsweaponry.entity.mobs;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.boss.BossBar.Color;
-import net.minecraft.entity.boss.BossBar.Style;
-import net.minecraft.entity.boss.ServerBossBar;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.GameRules;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
+import net.minecraft.world.BossEvent.BossBarColor;
+import net.minecraft.world.BossEvent.BossBarOverlay;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.networking.PacketHelper;
 import net.soulsweaponry.networking.S2C.packets.StopBossMusicS2C;
@@ -39,33 +39,33 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class BossEntity extends HostileEntity implements IAnimatedDeath {
+public abstract class BossEntity extends Monster implements IAnimatedDeath {
     
-    protected final ServerBossBar bossBar;
+    protected final ServerBossEvent bossBar;
     private boolean hasUpdatedHealth = false;
     private boolean playingMusic = false;
     private int blockBreakingCooldown;
 
-    protected BossEntity(EntityType<? extends HostileEntity> entityType, World world, Color barColor) {
+    protected BossEntity(EntityType<? extends Monster> entityType, Level world, BossBarColor barColor) {
         super(entityType, world);
-        this.bossBar = (ServerBossBar)(new ServerBossBar(this.getDisplayName(), barColor, Style.NOTCHED_10)).setDarkenSky(true);
-        this.experiencePoints = this.getXp();
+        this.bossBar = (ServerBossEvent)(new ServerBossEvent(this.getDisplayName(), barColor, BossBarOverlay.NOTCHED_10)).setDarkenScreen(true);
+        this.xpReward = this.getXp();
     }
 
     public abstract int getXp();
 
     @Override
-    protected void mobTick() {
+    protected void customServerAiStep() {
         if (!this.hasUpdatedHealth) {
             this.setHealth(this.getMaxHealth());
             this.hasUpdatedHealth = true;
         }
-        this.bossBar.setPercent(this.getHealth() / this.getMaxHealth());
+        this.bossBar.setProgress(this.getHealth() / this.getMaxHealth());
     }
     //TODO stop music if players are far enough away & stop minecraft music if playing
     public void tryToPlayBossMusic() {
-        if (this.hasBossMusic() && !this.getWorld().isClient && !playingMusic) {
-            this.getWorld().playSound(null, this.getBlockPos(), this.getBossMusic(), SoundCategory.MUSIC, 1f, 1f);
+        if (this.hasBossMusic() && !this.level().isClientSide && !playingMusic) {
+            this.level().playSound(null, this.blockPosition(), this.getBossMusic(), SoundSource.MUSIC, 1f, 1f);
             this.playingMusic = true;
         }
     }
@@ -81,14 +81,14 @@ public abstract class BossEntity extends HostileEntity implements IAnimatedDeath
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         if (this.getHealth() - amount > 0f) {
             this.tryToPlayBossMusic();
         }
         if (this.blockBreakingCooldown <= 0) {
             this.blockBreakingCooldown = 20;
         }
-        return super.damage(source, amount);
+        return super.hurt(source, amount);
     }
 
     public abstract boolean isSpawning();
@@ -114,7 +114,7 @@ public abstract class BossEntity extends HostileEntity implements IAnimatedDeath
         List<LivingEntity> attackers = this.getAttackers();
         int reduced = 0;
         for (LivingEntity entity : attackers) {
-            reduced += entity instanceof PlayerEntity ? 5 : 2;
+            reduced += entity instanceof Player ? 5 : 2;
         }
         return reduced;
     }
@@ -123,11 +123,11 @@ public abstract class BossEntity extends HostileEntity implements IAnimatedDeath
      * Get all the attacking entities within 10 blocks radius from the bounding box of the boss.
      */
     public List<LivingEntity> getAttackers() {
-        Box box = this.getBoundingBox().expand(10);
-        List<Entity> entities = this.getWorld().getOtherEntities(this, box);
+        AABB box = this.getBoundingBox().inflate(10);
+        List<Entity> entities = this.level().getEntities(this, box);
         ArrayList<LivingEntity> attackers = new ArrayList<>();
         for (Entity entity : entities) {
-            if (entity instanceof LivingEntity && ((LivingEntity)entity).getAttacking() == this) {
+            if (entity instanceof LivingEntity && ((LivingEntity)entity).getLastHurtMob() == this) {
                 attackers.add((LivingEntity) entity);
             }
         }
@@ -137,26 +137,26 @@ public abstract class BossEntity extends HostileEntity implements IAnimatedDeath
     /**
      * Returns a list of all attacking {@code players} only within 10 blocks radius of the boss' bounding box.
      */
-    public List<PlayerEntity> getAttackingPlayers() {
+    public List<Player> getAttackingPlayers() {
         List<LivingEntity> entities = this.getAttackers();
-        ArrayList<PlayerEntity> players = new ArrayList<>();
+        ArrayList<Player> players = new ArrayList<>();
         for (LivingEntity entity : entities) {
-            if (entity instanceof PlayerEntity) {
-                players.add((PlayerEntity) entity);
+            if (entity instanceof Player) {
+                players.add((Player) entity);
             }
         }
         return players;
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putBoolean("HasUpdatedHealth", this.hasUpdatedHealth);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (this.hasCustomName()) {
            this.bossBar.setName(this.getDisplayName());
         }
@@ -166,39 +166,39 @@ public abstract class BossEntity extends HostileEntity implements IAnimatedDeath
     }
 
     @Override
-    public void setCustomName(@Nullable Text name) {
+    public void setCustomName(@Nullable Component name) {
         super.setCustomName(name);
         this.bossBar.setName(this.getDisplayName());
     }
 
     @Override
-    public void onStartedTrackingBy(ServerPlayerEntity player) {
-        super.onStartedTrackingBy(player);
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
         this.bossBar.addPlayer(player);
     }
 
     @Override
-    public void onStoppedTrackingBy(ServerPlayerEntity player) {
-        super.onStoppedTrackingBy(player);
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
         this.bossBar.removePlayer(player);
     }
 
     @Override
-    public void onDeath(DamageSource source) {
-        super.onDeath(source);
+    public void die(DamageSource source) {
+        super.die(source);
         this.setDeath();
-        if (this.getBossMusic() != null && this.hasBossMusic() && this.getWorld() instanceof ServerWorld serverWorld) {
-            PacketHelper.sendToAllPlayersS2C(serverWorld, this.getBlockPos(), new StopBossMusicS2C(this.getBossMusic().getId()));
+        if (this.getBossMusic() != null && this.hasBossMusic() && this.level() instanceof ServerLevel serverWorld) {
+            PacketHelper.sendToAllPlayersS2C(serverWorld, this.blockPosition(), new StopBossMusicS2C(this.getBossMusic().getLocation()));
         }
     }
 
     @Override
-    protected boolean shouldAlwaysDropXp() {
+    protected boolean isAlwaysExperienceDropper() {
         return true;
     }
 
     @Override
-    public boolean cannotDespawn() {
+    public boolean requiresCustomPersistence() {
         return true;
     }
 
@@ -208,12 +208,12 @@ public abstract class BossEntity extends HostileEntity implements IAnimatedDeath
     }
 
     @Override
-    protected boolean canStartRiding(Entity entity) {
+    protected boolean canRide(Entity entity) {
         return false;
     }
 
     @Override
-    public abstract void updatePostDeath();
+    public abstract void tickDeath();
 
     @Override
     public abstract int getTicksUntilDeath();
@@ -225,21 +225,21 @@ public abstract class BossEntity extends HostileEntity implements IAnimatedDeath
     public abstract void setDeath();
 
     @Override
-    public abstract boolean isFireImmune();
+    public abstract boolean fireImmune();
 
     @Override
-    public abstract boolean hasInvertedHealingAndHarm();
+    public abstract boolean isInvertedHealAndHarm();
 
     @Override
-    public abstract boolean disablesShield();
+    public abstract boolean canDisableShield();
 
     /**
      * Should be called during damage method for bosses that are projectile immune to check whether the entity
      * should damage the boss or not.
      */
     public boolean isProjectileWhitelisted(DamageSource source) {
-        if (source.getSource() != null) {
-            return this.isProjectileWhitelisted(source.getSource());
+        if (source.getDirectEntity() != null) {
+            return this.isProjectileWhitelisted(source.getDirectEntity());
         }
         return false;
     }
@@ -249,7 +249,7 @@ public abstract class BossEntity extends HostileEntity implements IAnimatedDeath
      * should damage the boss or not.
      */
     public boolean isProjectileWhitelisted(Entity entity) {
-        Identifier projectileId = EntityType.getId(entity.getType());
+        ResourceLocation projectileId = EntityType.getKey(entity.getType());
         if (projectileId == null) {
             return false;
         }
@@ -264,20 +264,20 @@ public abstract class BossEntity extends HostileEntity implements IAnimatedDeath
             // Tag form, i.e: "#minecraft:arrows" or "#soulsweapons:something"
             if (s.startsWith("#")) {
                 String tagStr = s.substring(1); // drop '#'
-                Identifier tagId = tagStr.contains(":")
-                        ? Identifier.of(tagStr)
-                        : Identifier.of(projectileId.getNamespace(), tagStr);
-                TagKey<EntityType<?>> tagKey = TagKey.of(RegistryKeys.ENTITY_TYPE, tagId);
-                if (type.getRegistryEntry().isIn(tagKey)) {
+                ResourceLocation tagId = tagStr.contains(":")
+                        ? ResourceLocation.parse(tagStr)
+                        : ResourceLocation.fromNamespaceAndPath(projectileId.getNamespace(), tagStr);
+                TagKey<EntityType<?>> tagKey = TagKey.create(Registries.ENTITY_TYPE, tagId);
+                if (type.builtInRegistryHolder().is(tagKey)) {
                     return true;
                 }
                 continue;
             }
 
             // Normal ID form, i.e: "arrow", "minecraft:arrow", "big_moonlight_projectile", "soulsweapons:big_moonlight_projectile"
-            Identifier whitelistId = s.contains(":")
-                    ? Identifier.of(s) // full ID given
-                    : Identifier.of(projectileId.getNamespace(), s); // use projectile's namespace by default
+            ResourceLocation whitelistId = s.contains(":")
+                    ? ResourceLocation.parse(s) // full ID given
+                    : ResourceLocation.fromNamespaceAndPath(projectileId.getNamespace(), s); // use projectile's namespace by default
 
             if (whitelistId.equals(projectileId)) {
                 return true;
@@ -300,14 +300,14 @@ public abstract class BossEntity extends HostileEntity implements IAnimatedDeath
     public abstract String[] getBlacklistedStatusEffects();
 
     @Override
-    public boolean addStatusEffect(StatusEffectInstance effect, @Nullable Entity source) {
-        String effectId = Objects.requireNonNull(Registries.STATUS_EFFECT.getId(effect.getEffectType().value())).toString();
+    public boolean addEffect(MobEffectInstance effect, @Nullable Entity source) {
+        String effectId = Objects.requireNonNull(BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect().value())).toString();
         for (String blacklisted : this.getBlacklistedStatusEffects()) {
             if (blacklisted.equals(effectId)) {
                 return false;
             }
         }
-        return super.addStatusEffect(effect, source);
+        return super.addEffect(effect, source);
     }
 
     /**
@@ -317,18 +317,18 @@ public abstract class BossEntity extends HostileEntity implements IAnimatedDeath
         if (ConfigConstructor.can_bosses_break_blocks) {
             if (this.blockBreakingCooldown > 0) {
                 this.blockBreakingCooldown--;
-                if (this.blockBreakingCooldown == 0 && this.getWorld().getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+                if (this.blockBreakingCooldown == 0 && this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
                     boolean blockBroken = false;
-                    int j = MathHelper.floor(this.getWidth() / 2.0F + 1.0F);
-                    int k = MathHelper.floor(this.getHeight());
-                    for (BlockPos blockPos : BlockPos.iterate(this.getBlockX() - j, this.getBlockY(), this.getBlockZ() - j, this.getBlockX() + j, this.getBlockY() + k, this.getBlockZ() + j)) {
-                        BlockState blockState = this.getWorld().getBlockState(blockPos);
+                    int j = Mth.floor(this.getBbWidth() / 2.0F + 1.0F);
+                    int k = Mth.floor(this.getBbHeight());
+                    for (BlockPos blockPos : BlockPos.betweenClosed(this.getBlockX() - j, this.getBlockY(), this.getBlockZ() - j, this.getBlockX() + j, this.getBlockY() + k, this.getBlockZ() + j)) {
+                        BlockState blockState = this.level().getBlockState(blockPos);
                         if (canDestroy(blockState, blockPos)) {
-                            blockBroken = this.getWorld().breakBlock(blockPos, true, this) || blockBroken;
+                            blockBroken = this.level().destroyBlock(blockPos, true, this) || blockBroken;
                         }
                     }
                     if (blockBroken) {
-                        this.getWorld().syncWorldEvent(null, WorldEvents.WITHER_BREAKS_BLOCK, this.getBlockPos(), 0);
+                        this.level().levelEvent(null, LevelEvent.SOUND_WITHER_BLOCK_BREAK, this.blockPosition(), 0);
                     }
                 }
             }
@@ -336,6 +336,6 @@ public abstract class BossEntity extends HostileEntity implements IAnimatedDeath
     }
 
     public boolean canDestroy(BlockState block, BlockPos pos) {
-        return !block.isAir() && !(block.getBlock() instanceof BlockWithEntity) && block.getHardness(this.getWorld(), pos) >= 0.0F && !block.isIn(BlockTags.WITHER_IMMUNE);
+        return !block.isAir() && !(block.getBlock() instanceof BaseEntityBlock) && block.getDestroySpeed(this.level(), pos) >= 0.0F && !block.is(BlockTags.WITHER_IMMUNE);
     }
 }

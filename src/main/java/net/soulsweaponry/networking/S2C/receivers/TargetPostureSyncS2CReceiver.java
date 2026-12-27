@@ -1,7 +1,7 @@
 package net.soulsweaponry.networking.S2C.receivers;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import net.soulsweaponry.entitydata.IEntityDataSaver;
 import net.soulsweaponry.entitydata.TargetPostureData;
 import net.soulsweaponry.networking.S2C.packets.TargetPostureSyncS2C;
@@ -9,7 +9,7 @@ import net.soulsweaponry.networking.S2C.packets.TargetPostureSyncS2C;
 public class TargetPostureSyncS2CReceiver {
 
     public static void receive(TargetPostureSyncS2C payload, ClientPlayNetworking.Context context) {
-        MinecraftClient client = context.client();
+        Minecraft client = context.client();
         if (client == null || client.player == null) {
             return;
         }

@@ -2,19 +2,19 @@ package net.soulsweaponry.datagen.loot_tables;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider;
-import net.minecraft.item.Items;
-import net.minecraft.loot.LootPool;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.context.LootContextTypes;
-import net.minecraft.loot.entry.ItemEntry;
-import net.minecraft.loot.function.EnchantRandomlyLootFunction;
-import net.minecraft.loot.function.SetCountLootFunction;
-import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
-import net.minecraft.loot.provider.number.UniformLootNumberProvider;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction;
+import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.registry.ItemRegistry;
 
@@ -23,75 +23,75 @@ import java.util.function.BiConsumer;
 
 public class ChestLootTableProvider extends SimpleFabricLootTableProvider {
 
-    private final RegistryWrapper.WrapperLookup registryLookup;
+    private final HolderLookup.Provider registryLookup;
 
-    public ChestLootTableProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
-        super(output, registryLookup, LootContextTypes.CHEST);
+    public ChestLootTableProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
+        super(output, registryLookup, LootContextParamSets.CHEST);
         this.registryLookup = registryLookup.join();
     }
 
     @Override
-    public void accept(BiConsumer<RegistryKey<LootTable>, LootTable.Builder> lootTableBiConsumer) {
-        RegistryKey<LootTable> cathedralGoodLoot = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(SoulsWeaponry.ModId, "chests/cathedral_good_loot"));
-        LootPool.Builder pool = LootPool.builder()
-                .rolls(UniformLootNumberProvider.create(2.0f, 5.0f))
-                .with(ItemEntry.builder(Items.DIAMOND).weight(4)
-                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 3.0f))))
-                .with(ItemEntry.builder(Items.IRON_INGOT).weight(15)
-                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 5.0f))))
-                .with(ItemEntry.builder(Items.IRON_NUGGET).weight(25)
-                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 5.0f))))
-                .with(ItemEntry.builder(Items.GOLD_INGOT).weight(15)
-                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0f, 7.0f))))
-                .with(ItemEntry.builder(ItemRegistry.LOST_SOUL).weight(15)
-                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 3.0f))))
-                .with(ItemEntry.builder(Items.BONE).weight(25)
-                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(4.0f, 6.0f))))
-                .with(ItemEntry.builder(Items.CHAINMAIL_HELMET).weight(15))
-                .with(ItemEntry.builder(Items.CHAINMAIL_CHESTPLATE).weight(10))
-                .with(ItemEntry.builder(Items.CHAINMAIL_LEGGINGS).weight(10))
-                .with(ItemEntry.builder(Items.CHAINMAIL_BOOTS).weight(15))
-                .with(ItemEntry.builder(Items.BOOK).weight(20)
-                        .apply(EnchantRandomlyLootFunction.builder(this.registryLookup)))
-                .with(ItemEntry.builder(Items.GOLDEN_APPLE).weight(15))
-                .with(ItemEntry.builder(Items.ENCHANTED_GOLDEN_APPLE).weight(2));
-        lootTableBiConsumer.accept(cathedralGoodLoot, LootTable.builder().pool(pool));
+    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> lootTableBiConsumer) {
+        ResourceKey<LootTable> cathedralGoodLoot = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "chests/cathedral_good_loot"));
+        LootPool.Builder pool = LootPool.lootPool()
+                .setRolls(UniformGenerator.between(2.0f, 5.0f))
+                .add(LootItem.lootTableItem(Items.DIAMOND).setWeight(4)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 3.0f))))
+                .add(LootItem.lootTableItem(Items.IRON_INGOT).setWeight(15)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 5.0f))))
+                .add(LootItem.lootTableItem(Items.IRON_NUGGET).setWeight(25)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 5.0f))))
+                .add(LootItem.lootTableItem(Items.GOLD_INGOT).setWeight(15)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0f, 7.0f))))
+                .add(LootItem.lootTableItem(ItemRegistry.LOST_SOUL).setWeight(15)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 3.0f))))
+                .add(LootItem.lootTableItem(Items.BONE).setWeight(25)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0f, 6.0f))))
+                .add(LootItem.lootTableItem(Items.CHAINMAIL_HELMET).setWeight(15))
+                .add(LootItem.lootTableItem(Items.CHAINMAIL_CHESTPLATE).setWeight(10))
+                .add(LootItem.lootTableItem(Items.CHAINMAIL_LEGGINGS).setWeight(10))
+                .add(LootItem.lootTableItem(Items.CHAINMAIL_BOOTS).setWeight(15))
+                .add(LootItem.lootTableItem(Items.BOOK).setWeight(20)
+                        .apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.registryLookup)))
+                .add(LootItem.lootTableItem(Items.GOLDEN_APPLE).setWeight(15))
+                .add(LootItem.lootTableItem(Items.ENCHANTED_GOLDEN_APPLE).setWeight(2));
+        lootTableBiConsumer.accept(cathedralGoodLoot, LootTable.lootTable().withPool(pool));
 
-        RegistryKey<LootTable> cathedralLoot = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(SoulsWeaponry.ModId, "chests/cathedral_loot"));
-        LootPool.Builder p1 = LootPool.builder()
-                .rolls(UniformLootNumberProvider.create(1.0f, 3.0f))
-                .with(ItemEntry.builder(Items.GOLDEN_APPLE).weight(15))
-                .with(ItemEntry.builder(Items.ENCHANTED_GOLDEN_APPLE).weight(1))
-                .with(ItemEntry.builder(ItemRegistry.CHUNGUS_EMERALD).weight(15))
-                .with(ItemEntry.builder(Items.MUSIC_DISC_STAL).weight(10))
-                .with(ItemEntry.builder(Items.NAME_TAG).weight(20))
-                .with(ItemEntry.builder(Items.IRON_CHESTPLATE).weight(10))
-                .with(ItemEntry.builder(Items.IRON_HELMET).weight(15))
-                .with(ItemEntry.builder(Items.IRON_LEGGINGS).weight(5))
-                .with(ItemEntry.builder(Items.IRON_BOOTS).weight(5))
-                .with(ItemEntry.builder(Items.BOOK).weight(10)
-                        .apply(EnchantRandomlyLootFunction.builder(this.registryLookup)));
-        LootPool.Builder p2 = LootPool.builder()
-                .rolls(UniformLootNumberProvider.create(1.0f, 4.0f))
-                .with(ItemEntry.builder(Items.IRON_INGOT).weight(10)
-                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 4.0f))))
-                .with(ItemEntry.builder(Items.GOLD_INGOT).weight(5)
-                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 4.0f))))
-                .with(ItemEntry.builder(Items.DEEPSLATE_TILES).weight(20))
-                .with(ItemEntry.builder(ItemRegistry.LOST_SOUL).weight(20)
-                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 4.0f))))
-                .with(ItemEntry.builder(Items.COAL).weight(15)
-                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 4.0f))))
-                .with(ItemEntry.builder(Items.IRON_BLOCK).weight(4)
-                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 2.0f))));
-        LootPool.Builder p3 = LootPool.builder()
-                .rolls(ConstantLootNumberProvider.create(3.0f))
-                .with(ItemEntry.builder(Items.BONE).weight(10)
-                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 8.0f))))
-                .with(ItemEntry.builder(Items.IRON_NUGGET).weight(15)
-                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 7.0f))))
-                .with(ItemEntry.builder(Items.STRING).weight(10)
-                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 8.0f))));
-        lootTableBiConsumer.accept(cathedralLoot, LootTable.builder().pool(p1).pool(p2).pool(p3));
+        ResourceKey<LootTable> cathedralLoot = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "chests/cathedral_loot"));
+        LootPool.Builder p1 = LootPool.lootPool()
+                .setRolls(UniformGenerator.between(1.0f, 3.0f))
+                .add(LootItem.lootTableItem(Items.GOLDEN_APPLE).setWeight(15))
+                .add(LootItem.lootTableItem(Items.ENCHANTED_GOLDEN_APPLE).setWeight(1))
+                .add(LootItem.lootTableItem(ItemRegistry.CHUNGUS_EMERALD).setWeight(15))
+                .add(LootItem.lootTableItem(Items.MUSIC_DISC_STAL).setWeight(10))
+                .add(LootItem.lootTableItem(Items.NAME_TAG).setWeight(20))
+                .add(LootItem.lootTableItem(Items.IRON_CHESTPLATE).setWeight(10))
+                .add(LootItem.lootTableItem(Items.IRON_HELMET).setWeight(15))
+                .add(LootItem.lootTableItem(Items.IRON_LEGGINGS).setWeight(5))
+                .add(LootItem.lootTableItem(Items.IRON_BOOTS).setWeight(5))
+                .add(LootItem.lootTableItem(Items.BOOK).setWeight(10)
+                        .apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.registryLookup)));
+        LootPool.Builder p2 = LootPool.lootPool()
+                .setRolls(UniformGenerator.between(1.0f, 4.0f))
+                .add(LootItem.lootTableItem(Items.IRON_INGOT).setWeight(10)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 4.0f))))
+                .add(LootItem.lootTableItem(Items.GOLD_INGOT).setWeight(5)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 4.0f))))
+                .add(LootItem.lootTableItem(Items.DEEPSLATE_TILES).setWeight(20))
+                .add(LootItem.lootTableItem(ItemRegistry.LOST_SOUL).setWeight(20)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 4.0f))))
+                .add(LootItem.lootTableItem(Items.COAL).setWeight(15)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 4.0f))))
+                .add(LootItem.lootTableItem(Items.IRON_BLOCK).setWeight(4)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 2.0f))));
+        LootPool.Builder p3 = LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(3.0f))
+                .add(LootItem.lootTableItem(Items.BONE).setWeight(10)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 8.0f))))
+                .add(LootItem.lootTableItem(Items.IRON_NUGGET).setWeight(15)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 7.0f))))
+                .add(LootItem.lootTableItem(Items.STRING).setWeight(10)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0f, 8.0f))));
+        lootTableBiConsumer.accept(cathedralLoot, LootTable.lootTable().withPool(p1).withPool(p2).withPool(p3));
     }
 }

@@ -1,10 +1,10 @@
 package net.soulsweaponry.entity.projectile.noclip;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.world.World;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.particles.ParticleEvents;
 import net.soulsweaponry.particles.ParticleHandler;
 import net.soulsweaponry.registry.EntityRegistry;
@@ -17,23 +17,23 @@ public class BlackflameExplosionEntity extends DamagingWarmupEntity implements G
 
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
 
-    public BlackflameExplosionEntity(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
+    public BlackflameExplosionEntity(EntityType<? extends AbstractArrow> entityType, Level world) {
         super(entityType, world);
     }
 
     @Override
     public void handleSoundStatus(byte status) {
-        this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), this.getSoundCategory(), 1f, 1f, true);
+        this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.GENERIC_EXPLODE.value(), this.getSoundSource(), 1f, 1f, true);
     }
 
-    public BlackflameExplosionEntity(World world) {
+    public BlackflameExplosionEntity(Level world) {
         super(EntityRegistry.BLACKFLAME_EXPLOSION_ENTITY, world);
     }
 
     @Override
     public void applyDamageEffects(boolean wasHit, LivingEntity target) {
         if (wasHit) {
-            target.addVelocity(0, 1f, 0);
+            target.push(0, 1f, 0);
         }
     }
 
@@ -41,7 +41,7 @@ public class BlackflameExplosionEntity extends DamagingWarmupEntity implements G
     public void onTrigger() {
         super.onTrigger();
         if (this.getParticleAmountMod() > 0) {
-            ParticleHandler.particleOutburstMap(this.getWorld(), Math.min(20 * (int) this.getParticleAmountMod(), 100), this.getX(), this.getY(), this.getZ(), ParticleEvents.BLACKFLAME_SNAKE_PARTICLE_MAP, 1f);
+            ParticleHandler.particleOutburstMap(this.level(), Math.min(20 * (int) this.getParticleAmountMod(), 100), this.getX(), this.getY(), this.getZ(), ParticleEvents.BLACKFLAME_SNAKE_PARTICLE_MAP, 1f);
         }
     }
 

@@ -1,16 +1,16 @@
 package net.soulsweaponry.items.abilities.usagetick;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.stat.Stats;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.UseAction;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.use.ShootSilverBullet;
 import net.soulsweaponry.registry.EnchantRegistry;
 import net.soulsweaponry.registry.SoundRegistry;
@@ -48,22 +48,22 @@ public class GatlingSilverBullets extends ShootSilverBullet implements IChargeUs
     }
 
     @Override
-    public void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
+    public void usageTick(Level world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
         if (remainingUseTicks > 0) {
             if (remainingUseTicks == this.getMaxUseTime(stack, user)) {
-                world.playSound(user, user.getBlockPos(), SoundRegistry.GATLING_GUN_STARTUP_EVENT, SoundCategory.PLAYERS, 1f, 1f);
+                world.playSound(user, user.blockPosition(), SoundRegistry.GATLING_GUN_STARTUP_EVENT, SoundSource.PLAYERS, 1f, 1f);
             }
-            if (remainingUseTicks < this.getMaxUseTime(stack, user) - 15 && remainingUseTicks % this.updateTick == 0 && user instanceof PlayerEntity playerEntity) {
+            if (remainingUseTicks < this.getMaxUseTime(stack, user) - 15 && remainingUseTicks % this.updateTick == 0 && user instanceof Player playerEntity) {
                 ItemStack itemStack = this.canShoot(playerEntity, stack);
                 if (itemStack != null) {
                     this.shootProjectiles(world, playerEntity, stack);
                     this.spawnShotParticles(world, playerEntity, this.particleAmount + WeaponUtil.getLevel(stack, EnchantRegistry.FAST_HANDS), this.particleSpread);
-                    world.playSound(playerEntity, user.getBlockPos(), SoundRegistry.GATLING_GUN_BARRAGE_EVENT, SoundCategory.PLAYERS, 1f, 1f);
-                    playerEntity.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));
+                    world.playSound(playerEntity, user.blockPosition(), SoundRegistry.GATLING_GUN_BARRAGE_EVENT, SoundSource.PLAYERS, 1f, 1f);
+                    playerEntity.awardStat(Stats.ITEM_USED.get(stack.getItem()));
                 }
             }
         } else {
-            user.stopUsingItem();
+            user.releaseUsingItem();
         }
     }
 
@@ -79,25 +79,25 @@ public class GatlingSilverBullets extends ShootSilverBullet implements IChargeUs
     }
 
     @Override
-    public UseAction getUseAction() {
-        return UseAction.BOW;
+    public UseAnim getUseAction() {
+        return UseAnim.BOW;
     }
 
     @Override
     public void stop(LivingEntity user, ItemStack stack, int ticksUsed) {
         IChargeUsageTicks.super.stop(user, stack, ticksUsed);
-        user.getWorld().playSound(null, user.getBlockPos(), SoundRegistry.GATLING_GUN_STOP_EVENT, SoundCategory.PLAYERS, 1f, 1f);
+        user.level().playSound(null, user.blockPosition(), SoundRegistry.GATLING_GUN_STOP_EVENT, SoundSource.PLAYERS, 1f, 1f);
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand, ItemStack stack) {
-        return TypedActionResult.pass(user.getStackInHand(hand));
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+        return InteractionResultHolder.pass(user.getItemInHand(hand));
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
-        List<Text> tooltip = super.getTooltipAbilities(stack);
-        tooltip.add(Text.translatable("tooltip.soulsweapons.gun_max_use_time").append(Text.literal(String.valueOf(this.getMaxUseTime(stack, null)))).formatted(Formatting.GRAY));
+    public List<Component> getTooltipAbilities(ItemStack stack) {
+        List<Component> tooltip = super.getTooltipAbilities(stack);
+        tooltip.add(Component.translatable("tooltip.soulsweapons.gun_max_use_time").append(Component.literal(String.valueOf(this.getMaxUseTime(stack, null)))).withStyle(ChatFormatting.GRAY));
         return tooltip;
     }
 }

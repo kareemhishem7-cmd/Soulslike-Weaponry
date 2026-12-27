@@ -1,34 +1,40 @@
 package net.soulsweaponry.entity.mobs;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.entity.*;
-import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.ai.goal.AttackWithOwnerGoal;
-import net.minecraft.entity.ai.goal.TrackOwnerAttackerGoal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.mob.PathAwareEntity;
-import net.minecraft.entity.mob.SlimeEntity;
-import net.minecraft.entity.passive.PassiveEntity;
-import net.minecraft.entity.passive.TameableEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entity.ai.goal.FreyrSwordGoal;
 import net.soulsweaponry.entitydata.FreyrSwordSummonData;
@@ -38,30 +44,29 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 
-public class FreyrSwordEntity extends TameableEntity implements GeoEntity {
+public class FreyrSwordEntity extends TamableAnimal implements GeoEntity {
 
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
     private ItemStack stack;
-    public static final BlockPos NULLISH_POS = BlockPos.ORIGIN;
-    private static final TrackedData<Boolean> ATTACKING = DataTracker.registerData(FreyrSwordEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<BlockPos> STATIONARY = DataTracker.registerData(FreyrSwordEntity.class, TrackedDataHandlerRegistry.BLOCK_POS);
-    private static final TrackedData<Boolean> IS_STATIONARY = DataTracker.registerData(FreyrSwordEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    public static final BlockPos NULLISH_POS = BlockPos.ZERO;
+    private static final EntityDataAccessor<Boolean> ATTACKING = SynchedEntityData.defineId(FreyrSwordEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<BlockPos> STATIONARY = SynchedEntityData.defineId(FreyrSwordEntity.class, EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<Boolean> IS_STATIONARY = SynchedEntityData.defineId(FreyrSwordEntity.class, EntityDataSerializers.BOOLEAN);
 
-    public FreyrSwordEntity(EntityType<? extends FreyrSwordEntity> entityType, World world) {
+    public FreyrSwordEntity(EntityType<? extends FreyrSwordEntity> entityType, Level world) {
         super(entityType, world);
         this.stack = new ItemStack(WeaponRegistry.FREYR_SWORD);
     }
 
-    public FreyrSwordEntity(World world, PlayerEntity owner, ItemStack stack) {
+    public FreyrSwordEntity(Level world, Player owner, ItemStack stack) {
         super(EntityRegistry.FREYR_SWORD_ENTITY_TYPE, world);
         this.stack = stack.copy();
-        this.setTamed(true, false);
-        this.setOwner(owner);
+        this.setTame(true, false);
+        this.tame(owner);
     }
 
     public PlayState attack(AnimationState<?> state) {
@@ -91,56 +96,56 @@ public class FreyrSwordEntity extends TameableEntity implements GeoEntity {
     }
 
     @Override
-    protected void initGoals() {
-        this.goalSelector.add(1, new FreyrSwordGoal(this));
-        this.targetSelector.add(1, new TrackOwnerAttackerGoal(this));
-        this.targetSelector.add(2, new AttackWithOwnerGoal(this));
-        this.targetSelector.add(3, new ActiveTargetGoal<>(this, HostileEntity.class, true));
-        this.targetSelector.add(4, new ActiveTargetGoal<>(this, SlimeEntity.class, true));
-        super.initGoals();
+    protected void registerGoals() {
+        this.goalSelector.addGoal(1, new FreyrSwordGoal(this));
+        this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Monster.class, true));
+        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Slime.class, true));
+        super.registerGoals();
     }
 
     @Override
-    public boolean isTeammate(Entity other) {
+    public boolean isAlliedTo(Entity other) {
         // Don't attack players if friendly fire is off
-        if (!ConfigConstructor.sword_of_freyr_entity_friendly_fire && other instanceof PlayerEntity) {
+        if (!ConfigConstructor.sword_of_freyr_entity_friendly_fire && other instanceof Player) {
             return true;
         }
-        if (other instanceof Tameable tameableOther) {
+        if (other instanceof OwnableEntity tameableOther) {
             if (tameableOther.getOwner() != null && this.getOwner() != null) {
                 if (tameableOther.getOwner().equals(this.getOwner())) {
                     return true;
                 }
             }
         }
-        return super.isTeammate(other);
+        return super.isAlliedTo(other);
     }
 
     @Override
     public void tick() {
-        this.noClip = true;
+        this.noPhysics = true;
         super.tick();
-        this.noClip = false;
+        this.noPhysics = false;
     }
 
     @Override
-    public void mobTick() {
-        super.mobTick();
+    public void customServerAiStep() {
+        super.customServerAiStep();
         if (this.getOwner() != null) {
             if (!this.isBlockPosNullish(this.getStationaryPos()) /* != null */) {
-                if (this.getTarget() == null || this.squaredDistanceTo(this.stationaryAsVec3d()) > this.getFollowRange()) {
-                    this.updatePosition(this.getStationaryPos().getX(), this.getStationaryPos().getY(), this.getStationaryPos().getZ());
+                if (this.getTarget() == null || this.distanceToSqr(this.stationaryAsVec3d()) > this.getFollowRange()) {
+                    this.absMoveTo(this.getStationaryPos().getX(), this.getStationaryPos().getY(), this.getStationaryPos().getZ());
                     this.setAnimationAttacking(false);
                 }
             } else {
-                if (this.getTarget() == null || this.squaredDistanceTo(this.getOwner()) > this.getFollowRange()) {
-                    Vec3d vecOwner = this.getOwner().getRotationVector();
+                if (this.getTarget() == null || this.distanceToSqr(this.getOwner()) > this.getFollowRange()) {
+                    Vec3 vecOwner = this.getOwner().getLookAngle();
                     double xAdd = 0;                    
-                    if (this.getOwner().getPitch() < -50 || this.getOwner().getPitch() > 50) {
-                        xAdd = vecOwner.getX() > 0 ? -1 : 1;
+                    if (this.getOwner().getXRot() < -50 || this.getOwner().getXRot() > 50) {
+                        xAdd = vecOwner.x() > 0 ? -1 : 1;
                     }
-                    Vec3d vecEdited = vecOwner.multiply(-1.5).add(this.getOwner().getPos()).add(xAdd, 0, 0);
-                    this.updatePositionAndAngles(vecEdited.getX(), this.getOwner().getY(), vecEdited.getZ(), this.getOwner().getYaw() / 2, this.getOwner().getPitch());
+                    Vec3 vecEdited = vecOwner.scale(-1.5).add(this.getOwner().position()).add(xAdd, 0, 0);
+                    this.absMoveTo(vecEdited.x(), this.getOwner().getY(), vecEdited.z(), this.getOwner().getYRot() / 2, this.getOwner().getXRot());
                     this.setAnimationAttacking(false);
                 }
             }
@@ -148,7 +153,7 @@ public class FreyrSwordEntity extends TameableEntity implements GeoEntity {
     }
 
     @Override
-    public int getAir() {
+    public int getAirSupply() {
         return 300;
     }
 
@@ -156,11 +161,11 @@ public class FreyrSwordEntity extends TameableEntity implements GeoEntity {
     @Override
     public LivingEntity getOwner() {
         try {
-            UUID uUID = this.getOwnerUuid();
-            LivingEntity owner = uUID == null ? null : this.getWorld().getPlayerByUuid(uUID);
-            if (owner instanceof PlayerEntity player) {
+            UUID uUID = this.getOwnerUUID();
+            LivingEntity owner = uUID == null ? null : this.level().getPlayerByUUID(uUID);
+            if (owner instanceof Player player) {
                 UUID swordUuid = FreyrSwordSummonData.getSummonUuid(player);
-                if (swordUuid != null && swordUuid.equals(this.getUuid())) {
+                if (swordUuid != null && swordUuid.equals(this.getUUID())) {
                     return owner;
                 } else {
                     return null;
@@ -173,40 +178,40 @@ public class FreyrSwordEntity extends TameableEntity implements GeoEntity {
     }
 
     @Override
-    public ActionResult interactMob(PlayerEntity player, Hand hand) {
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (this.getOwner() == null || (this.getOwner() != null && this.getOwner().equals(player))) {
             if (!this.insertStack(player)) {
-                this.setPos(player.getX(), player.getEyeY(), player.getZ());
+                this.setPosRaw(player.getX(), player.getEyeY(), player.getZ());
                 this.dropStack();
             }
             this.discard();
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-        return ActionResult.FAIL;
+        return InteractionResult.FAIL;
     }
 
-    public boolean insertStack(PlayerEntity player) {
-        int slot = player.getInventory().selectedSlot;
-        if (!player.getInventory().getMainHandStack().isEmpty()) {
+    public boolean insertStack(Player player) {
+        int slot = player.getInventory().selected;
+        if (!player.getInventory().getSelected().isEmpty()) {
             slot = -1;
         }
-        return player.getInventory().insertStack(slot, this.getStack());
+        return player.getInventory().add(slot, this.getStack());
     }
 
     public void dropStack() {
-        ItemEntity entity = this.dropStack(this.stack);
-        if (entity != null) entity.setCovetedItem();
+        ItemEntity entity = this.spawnAtLocation(this.stack);
+        if (entity != null) entity.setExtendedLifetime();
     }
 
     @Override
-    public void onDeath(DamageSource damageSource) {
-        if (!getWorld().isClient && this.getBlockPos() != null) {
-            this.getWorld().playSound(null, this.getBlockPos(), SoundEvents.ENTITY_ITEM_BREAK, SoundCategory.PLAYERS, 1f, 1f);
-            this.stack.damage(10, this, EquipmentSlot.BODY);
-            if (!((this.stack.getMaxDamage() - this.stack.getDamage()) <= 0)) {
-                if (this.getOwner() != null && this.getOwner() instanceof PlayerEntity player) {
+    public void die(DamageSource damageSource) {
+        if (!level().isClientSide && this.blockPosition() != null) {
+            this.level().playSound(null, this.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1f, 1f);
+            this.stack.hurtAndBreak(10, this, EquipmentSlot.BODY);
+            if (!((this.stack.getMaxDamage() - this.stack.getDamageValue()) <= 0)) {
+                if (this.getOwner() != null && this.getOwner() instanceof Player player) {
                     if (!this.insertStack(player)) {
-                        this.setPos(player.getX(), player.getEyeY(), player.getZ());
+                        this.setPosRaw(player.getX(), player.getEyeY(), player.getZ());
                         this.dropStack();
                     }
                 } else {
@@ -214,11 +219,11 @@ public class FreyrSwordEntity extends TameableEntity implements GeoEntity {
                 }
             }
         }
-        super.onDeath(damageSource);
+        super.die(damageSource);
     }
 
     @Override
-    public boolean canUsePortals(boolean allowVehicles) {
+    public boolean canUsePortal(boolean allowVehicles) {
         return false;
     }
 
@@ -233,23 +238,23 @@ public class FreyrSwordEntity extends TameableEntity implements GeoEntity {
     }
 
     @Override
-    public void tickMovement() {
-        super.tickMovement();
-        if (this.age % 4 == 0) {
+    public void aiStep() {
+        super.aiStep();
+        if (this.tickCount % 4 == 0) {
             double random = this.getRandom().nextDouble();
-            this.getWorld().addParticle(ParticleTypes.GLOW, false,
+            this.level().addParticle(ParticleTypes.GLOW, false,
                 this.getX() + random/4 - random/8, this.getEyeY() - random*6 + random*6/2, this.getZ() + random/4 - random/8, 
                 random/16 - random/32, random - random/2, random/16 - random/32);
         }
     }
 
     @Override
-    public boolean cannotDespawn() {
+    public boolean requiresCustomPersistence() {
         return true;
     }
 
     @Override
-    public boolean hasNoGravity() {
+    public boolean isNoGravity() {
         return true;
     }
 
@@ -261,16 +266,16 @@ public class FreyrSwordEntity extends TameableEntity implements GeoEntity {
         return 60; //1200
     }
 
-    public static DefaultAttributeContainer.Builder createEntityAttributes() {
-        return PathAwareEntity.createLivingAttributes()
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 100)
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, ConfigConstructor.sword_of_freyr_entity_health)
-                .add(EntityAttributes.GENERIC_ARMOR, ConfigConstructor.sword_of_freyr_entity_armor)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, ConfigConstructor.sword_of_freyr_damage);
+    public static AttributeSupplier.Builder createEntityAttributes() {
+        return PathfinderMob.createLivingAttributes()
+                .add(Attributes.FOLLOW_RANGE, 100)
+                .add(Attributes.MAX_HEALTH, ConfigConstructor.sword_of_freyr_entity_health)
+                .add(Attributes.ARMOR, ConfigConstructor.sword_of_freyr_entity_armor)
+                .add(Attributes.ATTACK_DAMAGE, ConfigConstructor.sword_of_freyr_damage);
     }
 
     public double getFollowRange() {
-        return this.getAttributeValue(EntityAttributes.GENERIC_FOLLOW_RANGE);
+        return this.getAttributeValue(Attributes.FOLLOW_RANGE);
     }
 
     public ItemStack getStack() {
@@ -286,7 +291,7 @@ public class FreyrSwordEntity extends TameableEntity implements GeoEntity {
     }
 
     public ItemStack getDefaultItemStack() {
-        return WeaponRegistry.FREYR_SWORD.getDefaultStack();
+        return WeaponRegistry.FREYR_SWORD.getDefaultInstance();
     }
 
     @Override
@@ -295,59 +300,59 @@ public class FreyrSwordEntity extends TameableEntity implements GeoEntity {
     }
 
     public void setAnimationAttacking(boolean bl) {
-        this.dataTracker.set(ATTACKING, bl);
+        this.entityData.set(ATTACKING, bl);
     }
 
     private boolean getAnimationAttacking() {
-        return this.dataTracker.get(ATTACKING);
+        return this.entityData.get(ATTACKING);
     }
 
     public BlockPos getStationaryPos() {
-        return this.dataTracker.get(STATIONARY);
+        return this.entityData.get(STATIONARY);
     }
 
     public void setStationaryPos(BlockPos pos) {
-        if (this.dataTracker.get(IS_STATIONARY)) {
-            this.dataTracker.set(STATIONARY, NULLISH_POS);
-            this.dataTracker.set(IS_STATIONARY, false);
+        if (this.entityData.get(IS_STATIONARY)) {
+            this.entityData.set(STATIONARY, NULLISH_POS);
+            this.entityData.set(IS_STATIONARY, false);
         } else {
-            this.dataTracker.set(STATIONARY, pos);
-            this.dataTracker.set(IS_STATIONARY, true);
+            this.entityData.set(STATIONARY, pos);
+            this.entityData.set(IS_STATIONARY, true);
         }
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
-        if (source.getAttacker() != null && this.getOwner() != null && source.getAttacker().equals(this.getOwner())) {
+    public boolean hurt(DamageSource source, float amount) {
+        if (source.getEntity() != null && this.getOwner() != null && source.getEntity().equals(this.getOwner())) {
             return false;
         }
-        return super.damage(source, amount);
+        return super.hurt(source, amount);
     }
 
-    public Vec3d stationaryAsVec3d() {
-        return new Vec3d(this.getStationaryPos().getX(), this.getStationaryPos().getY(), this.getStationaryPos().getZ());
+    public Vec3 stationaryAsVec3d() {
+        return new Vec3(this.getStationaryPos().getX(), this.getStationaryPos().getY(), this.getStationaryPos().getZ());
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(ATTACKING, false);
-        builder.add(STATIONARY, NULLISH_POS);
-        builder.add(IS_STATIONARY, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ATTACKING, false);
+        builder.define(STATIONARY, NULLISH_POS);
+        builder.define(IS_STATIONARY, false);
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENTITY_ZOMBIE_ATTACK_IRON_DOOR;
+        return SoundEvents.ZOMBIE_ATTACK_IRON_DOOR;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR;
+        return SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR;
     }
 
     @Override
-    public PassiveEntity createChild(ServerWorld var1, PassiveEntity var2) {
+    public AgeableMob getBreedOffspring(ServerLevel var1, AgeableMob var2) {
         return null;
     }
 
@@ -357,28 +362,28 @@ public class FreyrSwordEntity extends TameableEntity implements GeoEntity {
     }
 
     @Override
-    protected boolean canStartRiding(Entity entity) {
+    protected boolean canRide(Entity entity) {
         return false;
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.put("item", this.stack.encode(this.getRegistryManager()));
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
+        nbt.put("item", this.stack.save(this.registryAccess()));
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("item", NbtElement.COMPOUND_TYPE)) {
-            this.setStack(ItemStack.fromNbt(this.getRegistryManager(), nbt.getCompound("item")).orElse(this.getDefaultItemStack()));
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
+        if (nbt.contains("item", Tag.TAG_COMPOUND)) {
+            this.setStack(ItemStack.parse(this.registryAccess(), nbt.getCompound("item")).orElse(this.getDefaultItemStack()));
         } else {
             this.setStack(this.getDefaultItemStack());
         }
     }
 
     @Override
-    public boolean isBreedingItem(ItemStack stack) {
+    public boolean isFood(ItemStack stack) {
         return false;
     }
 }

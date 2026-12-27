@@ -1,52 +1,52 @@
 package net.soulsweaponry.entity.projectile.arrow;
 
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Unit;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.mixin.PersistentProjectileEntityAccessor;
 import net.soulsweaponry.mixin.PersistentProjectileEntityInvoker;
 import org.jetbrains.annotations.Nullable;
 
-public abstract class ModArrow extends ArrowEntity {
+public abstract class ModArrow extends Arrow {
 
-    public ModArrow(EntityType<? extends ArrowEntity> entityType, World world) {
+    public ModArrow(EntityType<? extends Arrow> entityType, Level world) {
         super(entityType, world);
     }
 
-    public ModArrow(EntityType<? extends ArrowEntity> type, double x, double y, double z, World world, ItemStack arrowStack, ItemStack weapon) {
+    public ModArrow(EntityType<? extends Arrow> type, double x, double y, double z, Level world, ItemStack arrowStack, ItemStack weapon) {
         this(type, world);
-        this.setPosition(x, y, z);
-        this.setStack(arrowStack.copy());
-        this.setCustomName(arrowStack.get(DataComponentTypes.CUSTOM_NAME));
-        Unit unit = arrowStack.remove(DataComponentTypes.INTANGIBLE_PROJECTILE);
+        this.setPos(x, y, z);
+        this.setPickupItemStack(arrowStack.copy());
+        this.setCustomName(arrowStack.get(DataComponents.CUSTOM_NAME));
+        Unit unit = arrowStack.remove(DataComponents.INTANGIBLE_PROJECTILE);
         if (unit != null) {
-            this.pickupType = PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY;
+            this.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
         }
-        if (weapon != null && world instanceof ServerWorld serverWorld) {
+        if (weapon != null && world instanceof ServerLevel serverWorld) {
             if (weapon.isEmpty()) {
                 throw new IllegalArgumentException("Invalid weapon firing an arrow");
             }
             ((PersistentProjectileEntityAccessor)this).setWeaponStack(weapon.copy());
-            int i = EnchantmentHelper.getProjectilePiercing(serverWorld, weapon, this.getItemStack());
+            int i = EnchantmentHelper.getPiercingCount(serverWorld, weapon, this.getPickupItemStackOrigin());
             if (i > 0) {
                 ((PersistentProjectileEntityInvoker)this).invokeSetPierceLevel((byte) i);
             }
             EnchantmentHelper.onProjectileSpawned(serverWorld, weapon, this, item -> ((PersistentProjectileEntityAccessor) this).setWeaponStack(null));
         }
         if (!this.canHaveArrowEffects()) {
-            this.setStack(Items.ARROW.getDefaultStack());
+            this.setPickupItemStack(Items.ARROW.getDefaultInstance());
         }
     }
 
-    public ModArrow(EntityType<? extends ArrowEntity> type, LivingEntity owner, World world, ItemStack stack, @Nullable ItemStack shotFrom) {
+    public ModArrow(EntityType<? extends Arrow> type, LivingEntity owner, Level world, ItemStack stack, @Nullable ItemStack shotFrom) {
         this(type, owner.getX(), owner.getEyeY() - 0.1F, owner.getZ(), world, stack, shotFrom);
         this.setOwner(owner);
     }

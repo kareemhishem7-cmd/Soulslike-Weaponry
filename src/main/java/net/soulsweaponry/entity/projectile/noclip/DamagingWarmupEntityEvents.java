@@ -1,13 +1,13 @@
 package net.soulsweaponry.entity.projectile.noclip;
 
-import net.minecraft.block.Blocks;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LightningEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.particles.ParticleHandler;
 import net.soulsweaponry.registry.ParticleRegistry;
 
@@ -25,30 +25,30 @@ public class DamagingWarmupEntityEvents {
 
     static {
         EVENTS.put(SPAWN_FIRE, (entity, otherAttributes) -> {
-            World world = entity.getEntityWorld();
-            if (world.getBlockState(entity.getBlockPos()).isAir()) {
-                world.setBlockState(entity.getBlockPos(), Blocks.FIRE.getDefaultState());
+            Level world = entity.getCommandSenderWorld();
+            if (world.getBlockState(entity.blockPosition()).isAir()) {
+                world.setBlockAndUpdate(entity.blockPosition(), Blocks.FIRE.defaultBlockState());
             }
             if (entity.getParticleAmountMod() > 0) {
-                Map<ParticleEffect, Vec3d> map = Map.of(ParticleTypes.WAX_ON, entity.getParticleVec(), ParticleTypes.FLAME, entity.getParticleVec(), ParticleRegistry.SUN_PARTICLE, entity.getParticleVec());
+                Map<ParticleOptions, Vec3> map = Map.of(ParticleTypes.WAX_ON, entity.getParticleVec(), ParticleTypes.FLAME, entity.getParticleVec(), ParticleRegistry.SUN_PARTICLE, entity.getParticleVec());
                 ParticleHandler.particleOutburstMap(world, Math.min(30 * (int) entity.getParticleAmountMod(), 100), entity.getX(), entity.getY(), entity.getZ(), map, 0.4f);
             }
         });
         EVENTS.put(SPAWN_MOLTEN_METAL, (entity, otherAttributes) -> {
-            World world = entity.getEntityWorld();
+            Level world = entity.getCommandSenderWorld();
             MoltenMetal crack = new MoltenMetal(world, otherAttributes.newEntityRadius);
-            crack.setDamage(otherAttributes.newEntityDamage);
+            crack.setBaseDamage(otherAttributes.newEntityDamage);
             crack.setOwner(entity.getOwner());
-            crack.setYaw(entity.getYaw());
-            crack.setPos(entity.getX(), entity.getY(), entity.getZ());
-            world.spawnEntity(crack);
+            crack.setYRot(entity.getYRot());
+            crack.setPosRaw(entity.getX(), entity.getY(), entity.getZ());
+            world.addFreshEntity(crack);
         });
         EVENTS.put(SPAWN_LIGHTNING, (entity, otherAttributes) -> {
-            World world = entity.getEntityWorld();
-            if (world.isSkyVisible(entity.getBlockPos())) {
-                LightningEntity lightningEntity = new LightningEntity(EntityType.LIGHTNING_BOLT, world);
-                lightningEntity.setPos(entity.getX(), entity.getY(), entity.getZ());
-                world.spawnEntity(lightningEntity);
+            Level world = entity.getCommandSenderWorld();
+            if (world.canSeeSky(entity.blockPosition())) {
+                LightningBolt lightningEntity = new LightningBolt(EntityType.LIGHTNING_BOLT, world);
+                lightningEntity.setPosRaw(entity.getX(), entity.getY(), entity.getZ());
+                world.addFreshEntity(lightningEntity);
             }
         });
     }
@@ -68,11 +68,11 @@ public class DamagingWarmupEntityEvents {
             this(0f, 0f);
         }
 
-        public static OtherAttributes getInstanceFromNbt(NbtCompound nbt) {
+        public static OtherAttributes getInstanceFromNbt(CompoundTag nbt) {
             return new OtherAttributes(nbt.getFloat("NewEntityDamage"), nbt.getFloat("NewEntityRadius"));
         }
 
-        public void writeCustomDataToNbt(NbtCompound nbt) {
+        public void writeCustomDataToNbt(CompoundTag nbt) {
             nbt.putFloat("NewEntityDamage", this.newEntityDamage);
             nbt.putFloat("NewEntityRadius", this.newEntityRadius);
         }

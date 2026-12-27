@@ -1,10 +1,10 @@
 package net.soulsweaponry.items.sword;
 
-import net.minecraft.client.render.item.BuiltinModelItemRenderer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.client.renderer.item.DarkinBladeRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.UltraHeavyWeapon;
@@ -32,7 +32,7 @@ public class DarkinBlade extends UltraHeavyWeapon implements GeoItem {
             ConfigConstructor.darkin_blade_calculated_fall_max_damage,
             ConfigConstructor.darkin_blade_calculated_fall_height_increase_damage_modifier,
             ConfigConstructor.darkin_blade_calculated_fall_heal_from_damage_modifier,
-            Map.of(ParticleTypes.FLAME, new Vec3d(1, 6, 1)),
+            Map.of(ParticleTypes.FLAME, new Vec3(1, 6, 1)),
             (target, user, fallDistance) -> {},
             (user, fallDistance, stack) -> {}
     );
@@ -55,7 +55,7 @@ public class DarkinBlade extends UltraHeavyWeapon implements GeoItem {
             (int) ConfigConstructor.darkin_blade_omnivamp_reduced_cooldown_per_level
     );
 
-    public DarkinBlade(ToolMaterial toolMaterial, Settings settings) {
+    public DarkinBlade(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.darkin_blade_damage, ConfigConstructor.darkin_blade_attack_speed, settings, (int) ConfigConstructor.darkin_blade_posture_loss, ATTRIBUTES);
         this.addAbility(SWORD_LEAP, OMNIVAMP);
     }
@@ -81,7 +81,7 @@ public class DarkinBlade extends UltraHeavyWeapon implements GeoItem {
             private DarkinBladeRenderer renderer;
 
             @Override
-            public BuiltinModelItemRenderer getGeoItemRenderer() {
+            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
                 if (this.renderer == null)
                     this.renderer = new DarkinBladeRenderer();
 

@@ -2,23 +2,27 @@ package net.soulsweaponry.datagen.loot_tables;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.Enchantments;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ItemConvertible;
-import net.minecraft.item.Items;
-import net.minecraft.loot.LootPool;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.context.LootContextTypes;
-import net.minecraft.loot.entry.ItemEntry;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.loot.function.*;
-import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
-import net.minecraft.loot.provider.number.UniformLootNumberProvider;
-import net.minecraft.potion.Potions;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.SetEnchantmentsFunction;
+import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.functions.SetPotionFunction;
+import net.minecraft.world.level.storage.loot.functions.SetStewEffectFunction;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.registry.BlockRegistry;
 import net.soulsweaponry.registry.EffectRegistry;
@@ -30,106 +34,106 @@ import java.util.function.BiConsumer;
 
 public class ChungusBarterLootTableProvider extends SimpleFabricLootTableProvider {
 
-    private final RegistryWrapper.WrapperLookup registryLookup;
+    private final HolderLookup.Provider registryLookup;
 
-    public ChungusBarterLootTableProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
-        super(output, registryLookup, LootContextTypes.BARTER);
+    public ChungusBarterLootTableProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
+        super(output, registryLookup, LootContextParamSets.PIGLIN_BARTER);
         this.registryLookup = registryLookup.join();
     }
 
     @Override
-    public void accept(BiConsumer<RegistryKey<LootTable>, LootTable.Builder> lootTableBiConsumer) {
-        RegistryWrapper.Impl<Enchantment> impl = this.registryLookup.getWrapperOrThrow(RegistryKeys.ENCHANTMENT);
+    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> lootTableBiConsumer) {
+        HolderLookup.RegistryLookup<Enchantment> impl = this.registryLookup.lookupOrThrow(Registries.ENCHANTMENT);
 
-        RegistryKey<LootTable> key = RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(SoulsWeaponry.ModId, "gameplay/chungus_bartering"));
-        LootPool.Builder pool = LootPool.builder().rolls(ConstantLootNumberProvider.create(1));
+        ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "gameplay/chungus_bartering"));
+        LootPool.Builder pool = LootPool.lootPool().setRolls(ConstantValue.exactly(1));
 
         // troll drops
-        pool.with(ItemEntry.builder(Items.CARVED_PUMPKIN).weight(70)
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.BINDING_CURSE), ConstantLootNumberProvider.create(1))));
-        pool.with(ItemEntry.builder(Items.BOOK).weight(50)
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.VANISHING_CURSE), ConstantLootNumberProvider.create(1))));
-        pool.with(ItemEntry.builder(Items.BOOK).weight(50)
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.BINDING_CURSE), ConstantLootNumberProvider.create(1))));
-        pool.with(ItemEntry.builder(Items.SPONGE).weight(60)
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.SWIFT_SNEAK), UniformLootNumberProvider.create(1.0F, 10f)))
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.SOUL_SPEED), UniformLootNumberProvider.create(1.0F, 10f)))
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.UNBREAKING), UniformLootNumberProvider.create(1.0F, 10f))));
-        pool.with(ItemEntry.builder(Items.INFESTED_DEEPSLATE).weight(90).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(5, 32))));
-        pool.with(ItemEntry.builder(Items.INFESTED_COBBLESTONE).weight(90).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(5, 32))));
-        pool.with(ItemEntry.builder(Items.INFESTED_STONE).weight(90).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(5, 32))));
-        pool.with(ItemEntry.builder(Items.GOLDEN_HOE).weight(80)
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.LOYALTY), ConstantLootNumberProvider.create(3))));
-        pool.with(ItemEntry.builder(Items.SHIELD).weight(80)
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.SHARPNESS), ConstantLootNumberProvider.create(5))));
-        pool.with(ItemEntry.builder(Items.CHAINMAIL_BOOTS).weight(50)
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.AQUA_AFFINITY), UniformLootNumberProvider.create(1.0F, 10f))));
-        pool.with(ItemEntry.builder(Items.ENDERMITE_SPAWN_EGG).weight(30).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1, 64))));
-        pool.with(ItemEntry.builder(Items.LEATHER_HORSE_ARMOR).weight(30).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(32))));
-        pool.with(it(Items.RABBIT_SPAWN_EGG, 25));
-        pool.with(ItemEntry.builder(Items.REINFORCED_DEEPSLATE).weight(8).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1, 8))));
-        pool.with(ItemEntry.builder(Items.END_ROD).weight(40)
-                .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1, 4)))
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.PROTECTION), UniformLootNumberProvider.create(1.0F, 10f))));
-        pool.with(ItemEntry.builder(Items.CAKE).weight(50).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(16))));
-        pool.with(ItemEntry.builder(Items.FLINT_AND_STEEL).weight(40)
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.FIRE_ASPECT), UniformLootNumberProvider.create(5.0F, 10f))));
-        pool.with(ItemEntry.builder(Items.POISONOUS_POTATO).weight(80)
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.BANE_OF_ARTHROPODS), UniformLootNumberProvider.create(3.0F, 10f))));
-        pool.with(ItemEntry.builder(Items.SUSPICIOUS_STEW).weight(80).apply(SetStewEffectLootFunction.builder()
-                        .withEffect(StatusEffects.BAD_OMEN, ConstantLootNumberProvider.create(6969))
-                        .withEffect(StatusEffects.MINING_FATIGUE, ConstantLootNumberProvider.create(6969))));
+        pool.add(LootItem.lootTableItem(Items.CARVED_PUMPKIN).setWeight(70)
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.BINDING_CURSE), ConstantValue.exactly(1))));
+        pool.add(LootItem.lootTableItem(Items.BOOK).setWeight(50)
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.VANISHING_CURSE), ConstantValue.exactly(1))));
+        pool.add(LootItem.lootTableItem(Items.BOOK).setWeight(50)
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.BINDING_CURSE), ConstantValue.exactly(1))));
+        pool.add(LootItem.lootTableItem(Items.SPONGE).setWeight(60)
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.SWIFT_SNEAK), UniformGenerator.between(1.0F, 10f)))
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.SOUL_SPEED), UniformGenerator.between(1.0F, 10f)))
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.UNBREAKING), UniformGenerator.between(1.0F, 10f))));
+        pool.add(LootItem.lootTableItem(Items.INFESTED_DEEPSLATE).setWeight(90).apply(SetItemCountFunction.setCount(UniformGenerator.between(5, 32))));
+        pool.add(LootItem.lootTableItem(Items.INFESTED_COBBLESTONE).setWeight(90).apply(SetItemCountFunction.setCount(UniformGenerator.between(5, 32))));
+        pool.add(LootItem.lootTableItem(Items.INFESTED_STONE).setWeight(90).apply(SetItemCountFunction.setCount(UniformGenerator.between(5, 32))));
+        pool.add(LootItem.lootTableItem(Items.GOLDEN_HOE).setWeight(80)
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.LOYALTY), ConstantValue.exactly(3))));
+        pool.add(LootItem.lootTableItem(Items.SHIELD).setWeight(80)
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.SHARPNESS), ConstantValue.exactly(5))));
+        pool.add(LootItem.lootTableItem(Items.CHAINMAIL_BOOTS).setWeight(50)
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.AQUA_AFFINITY), UniformGenerator.between(1.0F, 10f))));
+        pool.add(LootItem.lootTableItem(Items.ENDERMITE_SPAWN_EGG).setWeight(30).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 64))));
+        pool.add(LootItem.lootTableItem(Items.LEATHER_HORSE_ARMOR).setWeight(30).apply(SetItemCountFunction.setCount(ConstantValue.exactly(32))));
+        pool.add(it(Items.RABBIT_SPAWN_EGG, 25));
+        pool.add(LootItem.lootTableItem(Items.REINFORCED_DEEPSLATE).setWeight(8).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 8))));
+        pool.add(LootItem.lootTableItem(Items.END_ROD).setWeight(40)
+                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 4)))
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.PROTECTION), UniformGenerator.between(1.0F, 10f))));
+        pool.add(LootItem.lootTableItem(Items.CAKE).setWeight(50).apply(SetItemCountFunction.setCount(ConstantValue.exactly(16))));
+        pool.add(LootItem.lootTableItem(Items.FLINT_AND_STEEL).setWeight(40)
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.FIRE_ASPECT), UniformGenerator.between(5.0F, 10f))));
+        pool.add(LootItem.lootTableItem(Items.POISONOUS_POTATO).setWeight(80)
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.BANE_OF_ARTHROPODS), UniformGenerator.between(3.0F, 10f))));
+        pool.add(LootItem.lootTableItem(Items.SUSPICIOUS_STEW).setWeight(80).apply(SetStewEffectFunction.stewEffect()
+                        .withEffect(MobEffects.BAD_OMEN, ConstantValue.exactly(6969))
+                        .withEffect(MobEffects.DIG_SLOWDOWN, ConstantValue.exactly(6969))));
 
         // mid drops
-        pool.with(ItemEntry.builder(Items.IRON_NUGGET).weight(100).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(10, 36))));
-        pool.with(ItemEntry.builder(Items.LEATHER).weight(100).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2, 4))));
-        pool.with(ItemEntry.builder(Items.STRING).weight(100).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(3, 9))));
-        pool.with(ItemEntry.builder(Items.WHEAT_SEEDS).weight(120).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2, 8))));
-        pool.with(it(Items.BAMBOO, 100));
-        pool.with(ItemEntry.builder(Items.POTION).weight(70).apply(SetPotionLootFunction.builder(Potions.HARMING)));
-        pool.with(ItemEntry.builder(Items.POTION).weight(70).apply(SetPotionLootFunction.builder(Potions.WATER)));
-        pool.with(it(Items.BUCKET, 80));
-        pool.with(ItemEntry.builder(Items.YELLOW_DYE).weight(100).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(3, 19))));
-        pool.with(ItemEntry.builder(Items.RED_DYE).weight(100).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(5, 14))));
-        pool.with(ItemEntry.builder(Items.WHITE_DYE).weight(100).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(5, 10))));
-        pool.with(ItemEntry.builder(Items.GOLDEN_CARROT).weight(60).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1, 5))));
-        pool.with(ItemEntry.builder(Items.CARROT).weight(100).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2, 14))));
-        pool.with(ItemEntry.builder(Items.LEATHER_BOOTS).weight(50)
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.SWIFT_SNEAK), UniformLootNumberProvider.create(1.0F, 5f))));
-        pool.with(it(Items.MUSIC_DISC_STAL, 40));
-        pool.with(it(Items.JUKEBOX, 100));
-        pool.with(ItemEntry.builder(Items.POTION).weight(50).apply(SetPotionLootFunction.builder(Potions.LUCK)));
-        pool.with(it(Items.STICKY_PISTON, 50));
+        pool.add(LootItem.lootTableItem(Items.IRON_NUGGET).setWeight(100).apply(SetItemCountFunction.setCount(UniformGenerator.between(10, 36))));
+        pool.add(LootItem.lootTableItem(Items.LEATHER).setWeight(100).apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 4))));
+        pool.add(LootItem.lootTableItem(Items.STRING).setWeight(100).apply(SetItemCountFunction.setCount(UniformGenerator.between(3, 9))));
+        pool.add(LootItem.lootTableItem(Items.WHEAT_SEEDS).setWeight(120).apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 8))));
+        pool.add(it(Items.BAMBOO, 100));
+        pool.add(LootItem.lootTableItem(Items.POTION).setWeight(70).apply(SetPotionFunction.setPotion(Potions.HARMING)));
+        pool.add(LootItem.lootTableItem(Items.POTION).setWeight(70).apply(SetPotionFunction.setPotion(Potions.WATER)));
+        pool.add(it(Items.BUCKET, 80));
+        pool.add(LootItem.lootTableItem(Items.YELLOW_DYE).setWeight(100).apply(SetItemCountFunction.setCount(UniformGenerator.between(3, 19))));
+        pool.add(LootItem.lootTableItem(Items.RED_DYE).setWeight(100).apply(SetItemCountFunction.setCount(UniformGenerator.between(5, 14))));
+        pool.add(LootItem.lootTableItem(Items.WHITE_DYE).setWeight(100).apply(SetItemCountFunction.setCount(UniformGenerator.between(5, 10))));
+        pool.add(LootItem.lootTableItem(Items.GOLDEN_CARROT).setWeight(60).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 5))));
+        pool.add(LootItem.lootTableItem(Items.CARROT).setWeight(100).apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 14))));
+        pool.add(LootItem.lootTableItem(Items.LEATHER_BOOTS).setWeight(50)
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.SWIFT_SNEAK), UniformGenerator.between(1.0F, 5f))));
+        pool.add(it(Items.MUSIC_DISC_STAL, 40));
+        pool.add(it(Items.JUKEBOX, 100));
+        pool.add(LootItem.lootTableItem(Items.POTION).setWeight(50).apply(SetPotionFunction.setPotion(Potions.LUCK)));
+        pool.add(it(Items.STICKY_PISTON, 50));
 
         // good drops
-        pool.with(it(Items.TOTEM_OF_UNDYING, 5));
-        pool.with(it(Items.ELYTRA, 4));
-        pool.with(it(ItemRegistry.LORD_SOUL_RED, 3));
-        pool.with(ItemEntry.builder(Items.GOLDEN_APPLE).weight(50).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1, 10))));
-        pool.with(ItemEntry.builder(Items.ENCHANTED_GOLDEN_APPLE).weight(10).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1, 3))));
+        pool.add(it(Items.TOTEM_OF_UNDYING, 5));
+        pool.add(it(Items.ELYTRA, 4));
+        pool.add(it(ItemRegistry.LORD_SOUL_RED, 3));
+        pool.add(LootItem.lootTableItem(Items.GOLDEN_APPLE).setWeight(50).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 10))));
+        pool.add(LootItem.lootTableItem(Items.ENCHANTED_GOLDEN_APPLE).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3))));
 
-        pool.with(ItemEntry.builder(Items.WOODEN_SWORD).weight(60)
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.FIRE_ASPECT), UniformLootNumberProvider.create(1.0F, 5f)))
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.SHARPNESS), UniformLootNumberProvider.create(1.0F, 8f)))
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.SWEEPING_EDGE), UniformLootNumberProvider.create(1.0F, 5f))));
-        pool.with(ItemEntry.builder(Items.IRON_CHESTPLATE).weight(40)
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.BLAST_PROTECTION), UniformLootNumberProvider.create(1.0F, 6f)))
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.BINDING_CURSE), ConstantLootNumberProvider.create(1)))
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.FIRE_PROTECTION), UniformLootNumberProvider.create(1.0F, 6f)))
-                .apply(new SetEnchantmentsLootFunction.Builder().enchantment(impl.getOrThrow(Enchantments.PROJECTILE_PROTECTION), UniformLootNumberProvider.create(1.0F, 6f))));
+        pool.add(LootItem.lootTableItem(Items.WOODEN_SWORD).setWeight(60)
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.FIRE_ASPECT), UniformGenerator.between(1.0F, 5f)))
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.SHARPNESS), UniformGenerator.between(1.0F, 8f)))
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.SWEEPING_EDGE), UniformGenerator.between(1.0F, 5f))));
+        pool.add(LootItem.lootTableItem(Items.IRON_CHESTPLATE).setWeight(40)
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.BLAST_PROTECTION), UniformGenerator.between(1.0F, 6f)))
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.BINDING_CURSE), ConstantValue.exactly(1)))
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.FIRE_PROTECTION), UniformGenerator.between(1.0F, 6f)))
+                .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.PROJECTILE_PROTECTION), UniformGenerator.between(1.0F, 6f))));
 
         // chungus drops
-        pool.with(ItemEntry.builder(Items.POTION).weight(15).apply(SetPotionLootFunction.builder(EffectRegistry.CHUNGUS_TONIC_POTION)));
-        pool.with(ItemEntry.builder(Items.SPLASH_POTION).weight(3).apply(SetPotionLootFunction.builder(EffectRegistry.CHUNGUS_TONIC_POTION)));
-        pool.with(it(ItemRegistry.CHUNGUS_DISC, 20));
-        pool.with(it(BlockRegistry.CHUNGUS_MONOLITH, 60));
-        pool.with(ItemEntry.builder(ItemRegistry.CHUNGUS_EMERALD).weight(100).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1, 10))));
-        pool.with(it(WeaponRegistry.CHUNGUS_STAFF, 20));
+        pool.add(LootItem.lootTableItem(Items.POTION).setWeight(15).apply(SetPotionFunction.setPotion(EffectRegistry.CHUNGUS_TONIC_POTION)));
+        pool.add(LootItem.lootTableItem(Items.SPLASH_POTION).setWeight(3).apply(SetPotionFunction.setPotion(EffectRegistry.CHUNGUS_TONIC_POTION)));
+        pool.add(it(ItemRegistry.CHUNGUS_DISC, 20));
+        pool.add(it(BlockRegistry.CHUNGUS_MONOLITH, 60));
+        pool.add(LootItem.lootTableItem(ItemRegistry.CHUNGUS_EMERALD).setWeight(100).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 10))));
+        pool.add(it(WeaponRegistry.CHUNGUS_STAFF, 20));
 
-        lootTableBiConsumer.accept(key, LootTable.builder().pool(pool));
+        lootTableBiConsumer.accept(key, LootTable.lootTable().withPool(pool));
     }
 
-    private static ItemEntry.Builder<?> it(ItemConvertible item, int weight) {
-        return ItemEntry.builder(item).weight(weight);
+    private static LootItem.Builder<?> it(ItemLike item, int weight) {
+        return LootItem.lootTableItem(item).setWeight(weight);
     }
 }

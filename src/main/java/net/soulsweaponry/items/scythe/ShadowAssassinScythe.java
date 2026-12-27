@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.scythe;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.statboost.ShadowStep;
@@ -32,7 +32,7 @@ public class ShadowAssassinScythe extends ModdedSword {
             (int) ConfigConstructor.shadow_assassin_scythe_shadow_step_reduced_cooldown_per_level
     );
 
-    public ShadowAssassinScythe(ToolMaterial toolMaterial, Settings settings) {
+    public ShadowAssassinScythe(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) (ConfigConstructor.darkin_scythe_damage + ConfigConstructor.darkin_scythe_bonus_damage), ConfigConstructor.shadow_assassin_scythe_attack_speed, settings);
         this.addAbility(UMBRAL_TRESPASS, SHADOW_STEP);
     }

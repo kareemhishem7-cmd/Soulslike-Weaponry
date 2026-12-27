@@ -1,12 +1,12 @@
 package net.soulsweaponry.items.abilities.armorattributes;
 
-import net.minecraft.component.type.AttributeModifierSlot;
-import net.minecraft.component.type.AttributeModifiersComponent;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.util.WeaponUtil;
 
@@ -15,13 +15,13 @@ import java.util.List;
 public record Luck(float luck) implements IAbility {
 
     @Override
-    public void addArmorAttributeModifiers(AttributeModifiersComponent.Builder builder, EquipmentSlot equipmentSlot, AttributeModifierSlot attributeModifierSlot) {
-        EntityAttributeModifier luckMod = WeaponUtil.makeAttribute(EntityAttributes.GENERIC_LUCK, equipmentSlot, this.luck);
-        builder.add(EntityAttributes.GENERIC_LUCK, luckMod, attributeModifierSlot);
+    public void addArmorAttributeModifiers(ItemAttributeModifiers.Builder builder, EquipmentSlot equipmentSlot, EquipmentSlotGroup attributeModifierSlot) {
+        AttributeModifier luckMod = WeaponUtil.makeAttribute(Attributes.LUCK, equipmentSlot, this.luck);
+        builder.add(Attributes.LUCK, luckMod, attributeModifierSlot);
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of();
     }
 }

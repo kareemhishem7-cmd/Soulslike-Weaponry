@@ -1,9 +1,9 @@
 package net.soulsweaponry.entitydata;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.soulsweaponry.api.entitystats.EntityPosture;
 import net.soulsweaponry.networking.S2C.packets.TargetPostureSyncS2C;
 
@@ -56,29 +56,29 @@ public class TargetPostureData {
      * Saves the name and posture of the target to the main entity
      */
     public static void updateTargetPosture(IEntityDataSaver mainEntity, LivingEntity target) {
-        NbtCompound nbt = mainEntity.getPersistentData();
+        CompoundTag nbt = mainEntity.getPersistentData();
         int amount = PostureData.getPosture(target);
         String name = target.getName().getString();
         int max = EntityPosture.getMaxPostureLoss(target);
         nbt.putInt(POSTURE_ID, amount);
         nbt.putString(NAME_ID, name);
         nbt.putInt(MAX_POSTURE_ID, max);
-        if (mainEntity instanceof ServerPlayerEntity) {
-            syncData(amount, name, max, (ServerPlayerEntity) mainEntity);
+        if (mainEntity instanceof ServerPlayer) {
+            syncData(amount, name, max, (ServerPlayer) mainEntity);
         }
     }
 
     public static void resetValues(IEntityDataSaver mainEntity) {
-        NbtCompound nbt = mainEntity.getPersistentData();
+        CompoundTag nbt = mainEntity.getPersistentData();
         nbt.putInt(POSTURE_ID, 0);
         nbt.putString(NAME_ID, "");
         nbt.putInt(MAX_POSTURE_ID, 200);
-        if (mainEntity instanceof ServerPlayerEntity) {
-            syncData(0, "", 200, (ServerPlayerEntity) mainEntity);
+        if (mainEntity instanceof ServerPlayer) {
+            syncData(0, "", 200, (ServerPlayer) mainEntity);
         }
     }
 
-    public static void syncData(int data, String name, int maxPosture, ServerPlayerEntity entity) {
+    public static void syncData(int data, String name, int maxPosture, ServerPlayer entity) {
         ServerPlayNetworking.send(entity, new TargetPostureSyncS2C(data, name, maxPosture));
     }
 }

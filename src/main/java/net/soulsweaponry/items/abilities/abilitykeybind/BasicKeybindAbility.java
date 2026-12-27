@@ -1,12 +1,12 @@
 package net.soulsweaponry.items.abilities.abilitykeybind;
 
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.Hand;
-import net.minecraft.world.World;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.util.WeaponUtil;
 import org.apache.logging.log4j.util.TriConsumer;
 import org.jetbrains.annotations.Nullable;
@@ -25,26 +25,26 @@ import java.util.List;
  * @param reducedCooldownPerLvl
  */
 public record BasicKeybindAbility(
-        TriConsumer<ServerWorld, ItemStack, PlayerEntity> serverEffects,
-        TriConsumer<World, ItemStack, PlayerEntity> clientEffects,
-        List<Text> tooltips, int stackDamage, int minCooldown, int cooldown, int reducedCooldownPerLvl
+        TriConsumer<ServerLevel, ItemStack, Player> serverEffects,
+        TriConsumer<Level, ItemStack, Player> clientEffects,
+        List<Component> tooltips, int stackDamage, int minCooldown, int cooldown, int reducedCooldownPerLvl
 ) implements IKeybindAbility {
 
     @Override
-    public void useKeybindAbilityServer(ServerWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {
+    public void useKeybindAbilityServer(ServerLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {
         if (this.hasCooldownEffect(player)) {
             this.notifyCooldown(player);
             return;
         }
         this.serverEffects.accept(world, stack, player);
         if (!player.isCreative()) {
-            stack.damage(this.stackDamage, player, WeaponUtil.getActiveHandSlot(player));
+            stack.hurtAndBreak(this.stackDamage, player, WeaponUtil.getActiveHandSlot(player));
             this.applyEffectCooldown(player, Math.max(this.minCooldown, this.cooldown - WeaponUtil.getUpgradeLevel(stack) * this.reducedCooldownPerLvl));
         }
     }
 
     @Override
-    public void useKeybindAbilityClient(ClientWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {
+    public void useKeybindAbilityClient(ClientLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {
         if (this.hasCooldownEffect(player)) {
             return;
         }
@@ -52,7 +52,7 @@ public record BasicKeybindAbility(
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return this.tooltips;
     }
 }

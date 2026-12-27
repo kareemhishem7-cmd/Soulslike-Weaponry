@@ -1,16 +1,16 @@
 package net.soulsweaponry.entity.ai.goal;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.entity.mobs.DarkSorcerer;
 import net.soulsweaponry.entity.mobs.Remnant;
@@ -41,13 +41,13 @@ public class ReturningKnightGoal extends Goal {
 
     public ReturningKnightGoal(ReturningKnight boss) {
         this.boss = boss;
-        this.setControls(EnumSet.of(Control.MOVE, Control.LOOK));
+        this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
     @Override
-    public boolean canStart() {
+    public boolean canUse() {
         LivingEntity target = this.boss.getTarget();
-        return target != null && target.isAlive() && this.boss.canTarget(target);
+        return target != null && target.isAlive() && this.boss.canAttack(target);
     }
 
     public void resetAttackCooldown(float cooldownModifier) {
@@ -69,7 +69,7 @@ public class ReturningKnightGoal extends Goal {
     @Override
     public void stop() {
         super.stop();
-        this.boss.setAttacking(false);
+        this.boss.setAggressive(false);
         this.boss.setObliterate(false);
         this.boss.setBlind(false);
         this.boss.setRupture(false);
@@ -88,11 +88,11 @@ public class ReturningKnightGoal extends Goal {
         LivingEntity target = this.boss.getTarget();
 
         if (target != null && !this.boss.isSpawning()) {
-            this.boss.setAttacking(true);                
-            this.boss.getLookControl().lookAt(target.getX(), target.getEyeY(), target.getZ());
+            this.boss.setAggressive(true);                
+            this.boss.getLookControl().setLookAt(target.getX(), target.getEyeY(), target.getZ());
 
-            boolean entityInSight = this.boss.getVisibilityCache().canSee(target);
-            double distanceToEntity = this.boss.squaredDistanceTo(target);
+            boolean entityInSight = this.boss.getSensing().hasLineOfSight(target);
+            double distanceToEntity = this.boss.distanceToSqr(target);
 
             if (entityInSight) {
                 this.targetNotVisibleTicks = 0;
@@ -105,9 +105,9 @@ public class ReturningKnightGoal extends Goal {
                 this.hasUsedUnbreakable = true;
                 this.unbreakableTimer = 38;
                 this.boss.setUnbreakable(true);
-                this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 40));
+                this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 40));
             } else if (this.unbreakableTimer == 19) {
-                this.boss.getWorld().playSound(null, this.boss.getBlockPos(), SoundRegistry.NIGHTFALL_SHIELD_EVENT, SoundCategory.HOSTILE, .75f, 1f);
+                this.boss.level().playSound(null, this.boss.blockPosition(), SoundRegistry.NIGHTFALL_SHIELD_EVENT, SoundSource.HOSTILE, .75f, 1f);
             }
             if (this.unbreakableTimer < 0) {
                 this.boss.setUnbreakable(false);
@@ -120,7 +120,7 @@ public class ReturningKnightGoal extends Goal {
             }
             if (this.boss.getSummon()) {
                 this.attackStatus++;
-                this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 20));
+                this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
                 if (this.attackStatus == 30) { //58,4 ticks
                     int enemyNumber = this.boss.getRandom().nextInt(5 - 2) + 2;
                     int healerNumber = this.boss.getRandom().nextInt(3 - 1) + 1;
@@ -128,15 +128,15 @@ public class ReturningKnightGoal extends Goal {
                         enemyNumber += healerNumber;
                         healerNumber = 0;
                     }
-                    RandomSummonPos remnants = new RandomSummonPos(this.boss.getWorld(), this.boss.getRandom(), enemyNumber, 10, this.boss.getBlockPos(), 10, 8, 5, (pos) -> this.summonAllies(pos, false));
-                    RandomSummonPos healers = new RandomSummonPos(this.boss.getWorld(), this.boss.getRandom(), healerNumber, 10, this.boss.getBlockPos(), 10, 8, 5, (pos) -> this.summonAllies(pos, true));
+                    RandomSummonPos remnants = new RandomSummonPos(this.boss.level(), this.boss.getRandom(), enemyNumber, 10, this.boss.blockPosition(), 10, 8, 5, (pos) -> this.summonAllies(pos, false));
+                    RandomSummonPos healers = new RandomSummonPos(this.boss.level(), this.boss.getRandom(), healerNumber, 10, this.boss.blockPosition(), 10, 8, 5, (pos) -> this.summonAllies(pos, true));
                     remnants.applySummonSpawns();
                     healers.applySummonSpawns();
-                    if (!this.boss.getWorld().isClient) {
-                        ParticleHandler.particleOutburstMap(this.boss.getWorld(), 300, target.getX(), target.getY(), target.getZ(), ParticleEvents.GROUND_RUPTURE_MAP, 1f);
+                    if (!this.boss.level().isClientSide) {
+                        ParticleHandler.particleOutburstMap(this.boss.level(), 300, target.getX(), target.getY(), target.getZ(), ParticleEvents.GROUND_RUPTURE_MAP, 1f);
                     }
-                    target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 80, 1));
-                    this.boss.getWorld().playSound(null, target.getBlockPos(), SoundRegistry.NIGHTFALL_SPAWN_EVENT, SoundCategory.HOSTILE, 0.7f, 1f);
+                    target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
+                    this.boss.level().playSound(null, target.blockPosition(), SoundRegistry.NIGHTFALL_SPAWN_EVENT, SoundSource.HOSTILE, 0.7f, 1f);
                 }
                 if (this.attackStatus >= 48) { //96,6 ticks
                     this.boss.setSummon(false);
@@ -149,42 +149,42 @@ public class ReturningKnightGoal extends Goal {
             }
             
             //Mace of Spades
-            if (this.attackCooldown < 0 && !this.cordsRegistered && distanceToEntity < 50D && this.randomAttack == 5 && target.getBlockPos() != null) {
-                this.targetPos = target.getBlockPos();
+            if (this.attackCooldown < 0 && !this.cordsRegistered && distanceToEntity < 50D && this.randomAttack == 5 && target.blockPosition() != null) {
+                this.targetPos = target.blockPosition();
                 this.boss.setMaceOfSpades(true);
                 this.cordsRegistered = true;
             }
             if (this.boss.getMaceOfSpades() && this.targetPos != null) {
                 this.attackStatus++;
-                this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 20));
-                this.boss.getLookControl().lookAt(this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ());
-                this.boss.getNavigation().startMovingTo(this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ(), 0.0D);
+                this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
+                this.boss.getLookControl().setLookAt(this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ());
+                this.boss.getNavigation().moveTo(this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ(), 0.0D);
                 
-                Box aoe = new Box(targetPos.getX() - 5, targetPos.getY() - 2, targetPos.getZ() - 5, targetPos.getX() + 5, targetPos.getY() + 2, targetPos.getZ() + 5);
-                List<Entity> entities = this.boss.getWorld().getOtherEntities(this.boss, aoe);
+                AABB aoe = new AABB(targetPos.getX() - 5, targetPos.getY() - 2, targetPos.getZ() - 5, targetPos.getX() + 5, targetPos.getY() + 2, targetPos.getZ() + 5);
+                List<Entity> entities = this.boss.level().getEntities(this.boss, aoe);
                 if (this.attackStatus == 7) {
                     for (Entity entity : entities) {
                         if (entity instanceof LivingEntity livingEntity) {
-                            livingEntity.takeKnockback(2f, -(livingEntity.getX() - this.boss.getX()), -(livingEntity.getZ() - this.boss.getZ()));
-                            livingEntity.damage(this.boss.getWorld().getDamageSources().mobAttack(this.boss), this.getModifiedDamage(20f));
+                            livingEntity.knockback(2f, -(livingEntity.getX() - this.boss.getX()), -(livingEntity.getZ() - this.boss.getZ()));
+                            livingEntity.hurt(this.boss.level().damageSources().mobAttack(this.boss), this.getModifiedDamage(20f));
                         }
                     }
-                    this.boss.getWorld().playSound(null, this.targetPos, SoundRegistry.KNIGHT_SWIPE_EVENT, SoundCategory.HOSTILE, 1f, 1f);
+                    this.boss.level().playSound(null, this.targetPos, SoundRegistry.KNIGHT_SWIPE_EVENT, SoundSource.HOSTILE, 1f, 1f);
                 }
-                if (this.attackStatus == 13 && target.getBlockPos() != null) {
-                    this.targetPos = target.getBlockPos();
+                if (this.attackStatus == 13 && target.blockPosition() != null) {
+                    this.targetPos = target.blockPosition();
                 }
                 if (this.attackStatus == 21 && this.targetPos != null) {
-                    entities = this.boss.getWorld().getOtherEntities(this.boss, new Box(this.targetPos).expand(3D));
+                    entities = this.boss.level().getEntities(this.boss, new AABB(this.targetPos).inflate(3D));
                     for (Entity entity : entities) {
                         if (entity instanceof LivingEntity livingEntity) {
-                            livingEntity.addVelocity(0, 1, 0);
-                            livingEntity.damage(this.boss.getWorld().getDamageSources().mobAttack(this.boss), this.getModifiedDamage(25f));
+                            livingEntity.push(0, 1, 0);
+                            livingEntity.hurt(this.boss.level().damageSources().mobAttack(this.boss), this.getModifiedDamage(25f));
                         }
                     }
-                    this.boss.getWorld().playSound(null, this.targetPos, SoundRegistry.NIGHTFALL_BONK_EVENT, SoundCategory.HOSTILE, 1f, 1f);
-                    if (!this.boss.getWorld().isClient) {
-                        ParticleHandler.particleOutburstMap(this.boss.getWorld(), 300, this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ(), ParticleEvents.OBLITERATE_MAP, 1f);
+                    this.boss.level().playSound(null, this.targetPos, SoundRegistry.NIGHTFALL_BONK_EVENT, SoundSource.HOSTILE, 1f, 1f);
+                    if (!this.boss.level().isClientSide) {
+                        ParticleHandler.particleOutburstMap(this.boss.level(), 300, this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ(), ParticleEvents.OBLITERATE_MAP, 1f);
                     }
                 }
                 if (this.attackStatus >= 36) { //38
@@ -198,36 +198,36 @@ public class ReturningKnightGoal extends Goal {
             }
 
             //Obliterate
-            if (this.attackCooldown < 0 && !this.cordsRegistered && distanceToEntity < 75D && this.randomAttack == 0 && target.getBlockPos() != null) {
-                this.targetPos = target.getBlockPos();
+            if (this.attackCooldown < 0 && !this.cordsRegistered && distanceToEntity < 75D && this.randomAttack == 0 && target.blockPosition() != null) {
+                this.targetPos = target.blockPosition();
                 this.boss.setObliterate(true);
                 this.cordsRegistered = true;
             }
             if (this.boss.getObliterate() && this.targetPos != null) {  //46,6 ticks
                 this.attackStatus++;
-                this.boss.getLookControl().lookAt(this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ());
-                this.boss.getNavigation().startMovingTo(this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ(), 0.0D);
-                this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 20));
-                Box aoe = new Box(targetPos).expand(3D);
-                List<Entity> entities = this.boss.getWorld().getOtherEntities(this.boss, aoe);
+                this.boss.getLookControl().setLookAt(this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ());
+                this.boss.getNavigation().moveTo(this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ(), 0.0D);
+                this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
+                AABB aoe = new AABB(targetPos).inflate(3D);
+                List<Entity> entities = this.boss.level().getEntities(this.boss, aoe);
                 
                 if (this.attackStatus == 18) { //23
                     for (Entity entity : entities) {
                         if (entity instanceof LivingEntity living) {
-                            entity.damage(DamageSourceRegistry.create(this.boss.getWorld(), DamageSourceRegistry.OBLITERATED, this.boss), this.getModifiedDamage(60f));
-                            entity.setVelocity(entity.getVelocity().x, 1, entity.getVelocity().z);
-                            if (living.isDead() && this.isValidSpawn(living.getBlockPos())) {
-                                this.summonAllies(living.getPos(), false);
+                            entity.hurt(DamageSourceRegistry.create(this.boss.level(), DamageSourceRegistry.OBLITERATED, this.boss), this.getModifiedDamage(60f));
+                            entity.setDeltaMovement(entity.getDeltaMovement().x, 1, entity.getDeltaMovement().z);
+                            if (living.isDeadOrDying() && this.isValidSpawn(living.blockPosition())) {
+                                this.summonAllies(living.position(), false);
                                 // Summon two if under 50% health
                                 if (this.boss.getHealth() <= this.boss.getMaxHealth() / 2.0F) {
-                                    this.summonAllies(living.getPos(), false);
+                                    this.summonAllies(living.position(), false);
                                 }
                             }
                         }
                     }
-                    this.boss.getWorld().playSound(null, this.targetPos, SoundRegistry.NIGHTFALL_BONK_EVENT, SoundCategory.HOSTILE, 1f, 1f);
-                    if (!this.boss.getWorld().isClient) {
-                        ParticleHandler.particleOutburstMap(this.boss.getWorld(), 300, this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ(), ParticleEvents.OBLITERATE_MAP, 1f);
+                    this.boss.level().playSound(null, this.targetPos, SoundRegistry.NIGHTFALL_BONK_EVENT, SoundSource.HOSTILE, 1f, 1f);
+                    if (!this.boss.level().isClientSide) {
+                        ParticleHandler.particleOutburstMap(this.boss.level(), 300, this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ(), ParticleEvents.OBLITERATE_MAP, 1f);
                     }
                 }
                 if (this.attackStatus >= 32) { //38
@@ -246,17 +246,17 @@ public class ReturningKnightGoal extends Goal {
             }
             if (this.boss.getBlind()) { //22,6 ticks
                 this.attackStatus++;
-                this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 20));
+                this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
                 double x = target.getX() - this.boss.getX();
                 double z = target.getZ() - this.boss.getZ();
                 if (attackStatus == 12 && distanceToEntity < 25f) {
-                    target.damage(this.boss.getWorld().getDamageSources().mobAttack(this.boss), this.getModifiedDamage(10f));
-                    target.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 60, 0));
-                    target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 0));
-                    target.takeKnockback(2f, -x, -z);
-                    this.boss.getWorld().playSound(null, target.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_FALL, SoundCategory.HOSTILE, 1f, 1f);
-                    if (!this.boss.getWorld().isClient) {
-                        ParticleHandler.particleOutburstMap(this.boss.getWorld(), 150, target.getX(), target.getEyeY(), target.getZ(), ParticleEvents.BLINDING_LIGHT_MAP, 1f);
+                    target.hurt(this.boss.level().damageSources().mobAttack(this.boss), this.getModifiedDamage(10f));
+                    target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0));
+                    target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
+                    target.knockback(2f, -x, -z);
+                    this.boss.level().playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_FALL, SoundSource.HOSTILE, 1f, 1f);
+                    if (!this.boss.level().isClientSide) {
+                        ParticleHandler.particleOutburstMap(this.boss.level(), 150, target.getX(), target.getEyeY(), target.getZ(), ParticleEvents.BLINDING_LIGHT_MAP, 1f);
                     }
                 }
                 if (this.attackStatus >= 19) {
@@ -273,22 +273,22 @@ public class ReturningKnightGoal extends Goal {
             }
             if (this.boss.getRupture()) { //101,6 ticks
                 this.attackStatus++;
-                this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 20));
-                Box aoe = new Box(this.boss.getX() - 18, this.boss.getY() - 8, this.boss.getZ() - 18, this.boss.getX() + 18, this.boss.getY() + 8, this.boss.getZ() + 18);
-                List<Entity> entities = this.boss.getWorld().getOtherEntities(this.boss, aoe);
+                this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
+                AABB aoe = new AABB(this.boss.getX() - 18, this.boss.getY() - 8, this.boss.getZ() - 18, this.boss.getX() + 18, this.boss.getY() + 8, this.boss.getZ() + 18);
+                List<Entity> entities = this.boss.level().getEntities(this.boss, aoe);
                 if (attackStatus == 21 || attackStatus == 33) {
-                    for (Entity entity : this.boss.getWorld().getOtherEntities(this.boss, this.boss.getBoundingBox().expand(12))) {
-                        this.boss.getWorld().playSound(null, entity.getBlockPos(), SoundEvents.ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR, SoundCategory.HOSTILE, 1f, 1f);
+                    for (Entity entity : this.boss.level().getEntities(this.boss, this.boss.getBoundingBox().inflate(12))) {
+                        this.boss.level().playSound(null, entity.blockPosition(), SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundSource.HOSTILE, 1f, 1f);
                     }
                 }
                 if (this.attackStatus == 52) {
                     for (Entity entity : entities) {
                         if (entity instanceof LivingEntity) {
-                            entity.damage(this.boss.getWorld().getDamageSources().mobAttack(this.boss), this.getModifiedDamage(30f));
-                            entity.setVelocity(entity.getVelocity().x, 1.5f, entity.getVelocity().z);
-                            this.boss.getWorld().playSound(null, entity.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 1f, 1f);
-                            if (!this.boss.getWorld().isClient) {
-                                ParticleHandler.particleOutburstMap(this.boss.getWorld(), 300, entity.getX(), entity.getY(), entity.getZ(), ParticleEvents.GROUND_RUPTURE_MAP, 1f);
+                            entity.hurt(this.boss.level().damageSources().mobAttack(this.boss), this.getModifiedDamage(30f));
+                            entity.setDeltaMovement(entity.getDeltaMovement().x, 1.5f, entity.getDeltaMovement().z);
+                            this.boss.level().playSound(null, entity.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1f, 1f);
+                            if (!this.boss.level().isClientSide) {
+                                ParticleHandler.particleOutburstMap(this.boss.level(), 300, entity.getX(), entity.getY(), entity.getZ(), ParticleEvents.GROUND_RUPTURE_MAP, 1f);
                             }
                         }
                     }
@@ -316,25 +316,25 @@ public class ReturningKnightGoal extends Goal {
             }
 
             if (this.targetNotVisibleTicks < 5) {
-                this.boss.getMoveControl().moveTo(target.getX(), target.getY(), target.getZ(), 1.0D);
+                this.boss.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1.0D);
             }
 
             super.tick();
         }
     }
 
-    private void summonAllies(Vec3d pos, boolean healer) {
-        MobEntity entity = healer ? new DarkSorcerer(EntityRegistry.DARK_SORCERER, this.boss.getWorld()) : new Remnant(EntityRegistry.REMNANT, this.boss.getWorld());
-        entity.setPosition(pos);
-        this.boss.getWorld().playSound(null, entity.getBlockPos(), SoundRegistry.NIGHTFALL_SPAWN_EVENT, SoundCategory.HOSTILE, 1f, 1f);
-        this.boss.getWorld().spawnEntity(entity);
-        if (healer) this.boss.addHealer(entity.getUuid());
-        if (!this.boss.getWorld().isClient) {
-            ParticleHandler.particleOutburstMap(this.boss.getWorld(), 100, pos.getX(), pos.getY(), pos.getZ(), ParticleEvents.SOUL_RUPTURE_MAP, 1f);
+    private void summonAllies(Vec3 pos, boolean healer) {
+        Mob entity = healer ? new DarkSorcerer(EntityRegistry.DARK_SORCERER, this.boss.level()) : new Remnant(EntityRegistry.REMNANT, this.boss.level());
+        entity.setPos(pos);
+        this.boss.level().playSound(null, entity.blockPosition(), SoundRegistry.NIGHTFALL_SPAWN_EVENT, SoundSource.HOSTILE, 1f, 1f);
+        this.boss.level().addFreshEntity(entity);
+        if (healer) this.boss.addHealer(entity.getUUID());
+        if (!this.boss.level().isClientSide) {
+            ParticleHandler.particleOutburstMap(this.boss.level(), 100, pos.x(), pos.y(), pos.z(), ParticleEvents.SOUL_RUPTURE_MAP, 1f);
         }
     }
 
     private boolean isValidSpawn(BlockPos pos) {
-        return this.boss.getWorld().getBlockState(pos).isAir() && !this.boss.getWorld().getBlockState(pos.down()).isAir();
+        return this.boss.level().getBlockState(pos).isAir() && !this.boss.level().getBlockState(pos.below()).isAir();
     }
 }

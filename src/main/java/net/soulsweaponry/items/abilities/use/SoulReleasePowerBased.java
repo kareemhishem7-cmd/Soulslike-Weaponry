@@ -1,18 +1,18 @@
 package net.soulsweaponry.items.abilities.use;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.passive.TameableEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.items.abilities.ISummonAlliesAbility;
 import net.soulsweaponry.items.abilities.targetdeath.ISoulHarvest;
 import net.soulsweaponry.particles.ParticleEvents;
@@ -49,36 +49,36 @@ public record SoulReleasePowerBased(int maxSummons, String summonListId, Navigab
 ) implements ISoulHarvest, ISummonAlliesAbility {
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand, ItemStack stack) {
+    public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand, ItemStack stack) {
         int power = player.isCreative() ? this.entityPowerMap.lastKey() : this.getSouls(stack);
         if (entityPowerMap.isEmpty() || power < entityPowerMap.firstKey()) {
-            return TypedActionResult.fail(stack);
+            return InteractionResultHolder.fail(stack);
         }
-        boolean sneaking = player.isSneaking();
+        boolean sneaking = player.isShiftKeyDown();
         Map.Entry<Integer, EntityType<?>> chosen = sneaking ? secondBestEntry(power) : bestEntry(power);
         if (chosen == null) {
-            return TypedActionResult.fail(stack);
+            return InteractionResultHolder.fail(stack);
         }
         EntityType<?> type = chosen.getValue();
         int cost = chosen.getKey();
-        Vec3d vecBlocksAway = player.getRotationVector().multiply(3).add(player.getPos());
-        ParticleHandler.particleOutburstMap(world, 50, vecBlocksAway.getX(), vecBlocksAway.getY(), vecBlocksAway.getZ(), ParticleEvents.CONJURE_ENTITY_MAP, 1f);
-        world.playSound(null, player.getBlockPos(), SoundRegistry.NIGHTFALL_SPAWN_EVENT, SoundCategory.PLAYERS, 0.8f, 1f);
+        Vec3 vecBlocksAway = player.getLookAngle().scale(3).add(player.position());
+        ParticleHandler.particleOutburstMap(world, 50, vecBlocksAway.x(), vecBlocksAway.y(), vecBlocksAway.z(), ParticleEvents.CONJURE_ENTITY_MAP, 1f);
+        world.playSound(null, player.blockPosition(), SoundRegistry.NIGHTFALL_SPAWN_EVENT, SoundSource.PLAYERS, 0.8f, 1f);
         Entity e = type.create(world);
         if (e != null) {
-            e.setPos(vecBlocksAway.x, player.getY() + .1f, vecBlocksAway.z);
-            if (e instanceof TameableEntity t) {
-                t.setOwner(player);
+            e.setPosRaw(vecBlocksAway.x, player.getY() + .1f, vecBlocksAway.z);
+            if (e instanceof TamableAnimal t) {
+                t.tame(player);
             }
             this.updateStats(e, power, stack, this.bonusHealthPerPower, this.bonusHealthIncreasePerLvl, this.maxBonusHealth, this.bonusAttackPerPower, this.bonusAttackIncreasePerLvl, this.maxBonusAttack);
-            world.spawnEntity(e);
-            this.saveSummonUuid(player, e.getUuid());
+            world.addFreshEntity(e);
+            this.saveSummonUuid(player, e.getUUID());
             if (!player.isCreative()) {
                 this.addAmount(stack, - cost);
             }
         }
-        stack.damage(3, player, LivingEntity.getSlotForHand(hand));
-        return TypedActionResult.success(stack, true);
+        stack.hurtAndBreak(3, player, LivingEntity.getSlotForHand(hand));
+        return InteractionResultHolder.sidedSuccess(stack, true);
     }
 
     /**
@@ -101,11 +101,11 @@ public record SoulReleasePowerBased(int maxSummons, String summonListId, Navigab
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.soul_release").formatted(Formatting.DARK_BLUE),
-                Text.translatable("tooltip.soulsweapons.soul_release.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.soul_release.2").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.soul_release").withStyle(ChatFormatting.DARK_BLUE),
+                Component.translatable("tooltip.soulsweapons.soul_release.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.soul_release.2").withStyle(ChatFormatting.GRAY)
         );
     }
 

@@ -1,25 +1,25 @@
 package net.soulsweaponry.networking.S2C.packets;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 
 import java.util.UUID;
 
-public record FreyrSwordSummonDataSyncS2C(UUID freyrSwordUuid) implements CustomPayload {
+public record FreyrSwordSummonDataSyncS2C(UUID freyrSwordUuid) implements CustomPacketPayload {
 
-    public static final Identifier ID = Identifier.of(SoulsWeaponry.ModId, "freyr_sword_summon_uuid_sync");
-    public static final Id<FreyrSwordSummonDataSyncS2C> TYPE = new Id<>(ID);
-    public static final PacketCodec<RegistryByteBuf, FreyrSwordSummonDataSyncS2C> CODEC =
-            PacketCodec.of(
-                    (pkt, buf) -> buf.writeUuid(pkt.freyrSwordUuid()),
-                    buf -> new FreyrSwordSummonDataSyncS2C(buf.readUuid())
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "freyr_sword_summon_uuid_sync");
+    public static final Type<FreyrSwordSummonDataSyncS2C> TYPE = new Type<>(ID);
+    public static final StreamCodec<RegistryFriendlyByteBuf, FreyrSwordSummonDataSyncS2C> CODEC =
+            StreamCodec.ofMember(
+                    (pkt, buf) -> buf.writeUUID(pkt.freyrSwordUuid()),
+                    buf -> new FreyrSwordSummonDataSyncS2C(buf.readUUID())
             );
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
 }

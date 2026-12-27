@@ -1,11 +1,11 @@
 package net.soulsweaponry.items.abilities.posthit;
 
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.enchantment.Enchantments;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.soulsweaponry.compat.PrometheusCompat;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.util.WeaponUtil;
@@ -18,7 +18,7 @@ public record BlazingBlade(float baseFireSeconds, float bonusSecondsPerLvl, floa
     public void postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         int time = (int) (this.baseFireSeconds + this.bonusSecondsPerLvl * WeaponUtil.getUpgradeLevel(stack));
         if (FabricLoader.getInstance().isModLoaded("soul_fire_d")) {
-            int soulFireLvl = PrometheusCompat.getSoulFireAspect(stack, attacker.getRegistryManager());
+            int soulFireLvl = PrometheusCompat.getSoulFireAspect(stack, attacker.registryAccess());
             if (soulFireLvl > 0) {
                 time += (int) (this.fireAspectLvlBonus * soulFireLvl);
                 PrometheusCompat.igniteSoulFire(target, time);
@@ -26,15 +26,15 @@ public record BlazingBlade(float baseFireSeconds, float bonusSecondsPerLvl, floa
             }
         }
         time += (int) (this.fireAspectLvlBonus * WeaponUtil.getLevel(stack, Enchantments.FIRE_ASPECT));
-        target.setOnFireFor(time);
+        target.igniteForSeconds(time);
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.blazing_blade").formatted(Formatting.GOLD),
-                Text.translatable("tooltip.soulsweapons.blazing_blade.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.blazing_blade.2").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.blazing_blade").withStyle(ChatFormatting.GOLD),
+                Component.translatable("tooltip.soulsweapons.blazing_blade.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.blazing_blade.2").withStyle(ChatFormatting.GRAY)
         );
     }
 }

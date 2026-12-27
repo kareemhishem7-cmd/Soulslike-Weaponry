@@ -1,30 +1,34 @@
 package net.soulsweaponry.entity.mobs;
 
-import net.minecraft.block.Blocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.entity.*;
-import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.ai.goal.LookAroundGoal;
-import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.RevengeGoal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.boss.BossBar;
-import net.minecraft.entity.boss.WitherEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.mob.WitherSkeletonEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.WitherSkeleton;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.entity.ai.goal.AccursedLordGoal;
 import net.soulsweaponry.registry.SoundRegistry;
@@ -48,20 +52,20 @@ public class AccursedLordBoss extends BossEntity implements GeoEntity {
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
     public int deathTicks;
     private int spawnTicks;
-    private static final TrackedData<Integer> ATTACKS = DataTracker.registerData(AccursedLordBoss.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Integer> ATTACKS = SynchedEntityData.defineId(AccursedLordBoss.class, EntityDataSerializers.INT);
     public ArrayList<BlockPos> lavaPos = new ArrayList<>();
 
-    public AccursedLordBoss(EntityType<? extends AccursedLordBoss> entityType, World world) {
-        super(entityType, world, BossBar.Color.RED);
+    public AccursedLordBoss(EntityType<? extends AccursedLordBoss> entityType, Level world) {
+        super(entityType, world, BossEvent.BossBarColor.RED);
     }
 
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return BossConfig.decaying_king_is_fire_immune;
     }
 
     @Override
-    public boolean hasInvertedHealingAndHarm() {
+    public boolean isInvertedHealAndHarm() {
         return BossConfig.decaying_king_has_inverted_heal_and_harm;
     }
 
@@ -115,43 +119,43 @@ public class AccursedLordBoss extends BossEntity implements GeoEntity {
     }
 
     @Override
-    public void updatePostDeath() {
+    public void tickDeath() {
         this.deathTicks++;
-        if (this.deathTicks >= this.getTicksUntilDeath() && !this.getWorld().isClient) {
-            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_DEATH_PARTICLES);
-            CustomDeathHandler.deathExplosionEvent(this.getWorld(), this.getPos(), SoundRegistry.DAWNBREAKER_EVENT, ParticleTypes.LARGE_SMOKE, ParticleTypes.FLAME);
+        if (this.deathTicks >= this.getTicksUntilDeath() && !this.level().isClientSide) {
+            this.level().broadcastEntityEvent(this, EntityEvent.POOF);
+            CustomDeathHandler.deathExplosionEvent(this.level(), this.position(), SoundRegistry.DAWNBREAKER_EVENT, ParticleTypes.LARGE_SMOKE, ParticleTypes.FLAME);
             this.remove(RemovalReason.KILLED);
         }
     }
 
     @Override
-	protected void initGoals() {
-        this.goalSelector.add(1, new AccursedLordGoal(this));
-        this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
-        this.goalSelector.add(8, new LookAroundGoal(this));
-        this.targetSelector.add(1, new ActiveTargetGoal<>(this, ChaosMonarch.class, true));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-        this.targetSelector.add(3, new ActiveTargetGoal<>(this, WitherSkeletonEntity.class, true));
-        this.targetSelector.add(4, new ActiveTargetGoal<>(this, WitherEntity.class, true));
-        this.targetSelector.add(5, (new RevengeGoal(this)).setGroupRevenge());
-		super.initGoals();
+	protected void registerGoals() {
+        this.goalSelector.addGoal(1, new AccursedLordGoal(this));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, ChaosMonarch.class, true));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, WitherSkeleton.class, true));
+        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, WitherBoss.class, true));
+        this.targetSelector.addGoal(5, (new HurtByTargetGoal(this)).setAlertOthers());
+		super.registerGoals();
 	}
 
-    public static DefaultAttributeContainer.Builder createDemonAttributes() {
-        return HostileEntity.createHostileAttributes()
-            .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 60D)
-            .add(EntityAttributes.GENERIC_MAX_HEALTH, BossConfig.decaying_king_health)
-            .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.15D)
-            .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 20.0D)
-            .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0D)
-            .add(EntityAttributes.GENERIC_ARMOR, BossConfig.decaying_king_armor)
-            .add(EntityAttributes.GENERIC_ATTACK_KNOCKBACK, 2.0D);
+    public static AttributeSupplier.Builder createDemonAttributes() {
+        return Monster.createMonsterAttributes()
+            .add(Attributes.FOLLOW_RANGE, 60D)
+            .add(Attributes.MAX_HEALTH, BossConfig.decaying_king_health)
+            .add(Attributes.MOVEMENT_SPEED, 0.15D)
+            .add(Attributes.ATTACK_DAMAGE, 20.0D)
+            .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
+            .add(Attributes.ARMOR, BossConfig.decaying_king_armor)
+            .add(Attributes.ATTACK_KNOCKBACK, 2.0D);
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(ATTACKS, 9);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ATTACKS, 9);
     }
 
     /**
@@ -160,7 +164,7 @@ public class AccursedLordBoss extends BossEntity implements GeoEntity {
     public void setAttackAnimation(AccursedLordAnimations attack) {
         for (int i = 0; i < AccursedLordAnimations.values().length; i++) {
             if (AccursedLordAnimations.values()[i].equals(attack)) {
-                this.dataTracker.set(ATTACKS, i);
+                this.entityData.set(ATTACKS, i);
             }
         }
     }
@@ -169,45 +173,45 @@ public class AccursedLordBoss extends BossEntity implements GeoEntity {
      * Set attack with an integer to easily set the data tracker value
      */
     public void setAttackAnimation(int random) {
-        this.dataTracker.set(ATTACKS, random);
+        this.entityData.set(ATTACKS, random);
     }
 
-    public void tickMovement() {
-        super.tickMovement();
+    public void aiStep() {
+        super.aiStep();
 
         if (this.isSpawning()) {
             this.spawnTicks++;
             
             for(int i = 0; i < 50; ++i) {
-                Random random = this.getRandom();
-                BlockPos pos = this.getBlockPos();
+                RandomSource random = this.getRandom();
+                BlockPos pos = this.blockPosition();
                 double d = random.nextGaussian() * 0.05D;
                 double e = random.nextGaussian() * 0.05D;
                 double newX = random.nextDouble() - 0.5D + random.nextGaussian() * 0.15D + d;
                 double newZ = random.nextDouble() - 0.5D + random.nextGaussian() * 0.15D + e;
                 double newY = random.nextDouble() - 0.5D + random.nextDouble() * 0.5D;
-                getWorld().addParticle(ParticleTypes.FLAME, pos.getX(), pos.getY(), pos.getZ(), newX/2, newY/6, newZ/2);
-                getWorld().addParticle(ParticleTypes.LARGE_SMOKE, pos.getX(), pos.getY(), pos.getZ(), newX/2, newY/6, newZ/2);
+                level().addParticle(ParticleTypes.FLAME, pos.getX(), pos.getY(), pos.getZ(), newX/2, newY/6, newZ/2);
+                level().addParticle(ParticleTypes.LARGE_SMOKE, pos.getX(), pos.getY(), pos.getZ(), newX/2, newY/6, newZ/2);
             }
             
             if (this.spawnTicks % 10 == 0 && this.spawnTicks < 70) {
-                this.getWorld().playSound(null, this.getBlockPos(), SoundEvents.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, SoundCategory.HOSTILE, 1f, 1f);
+                this.level().playSound(null, this.blockPosition(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 1f, 1f);
             }
             if (this.spawnTicks == 111) {
-                this.getWorld().playSound(null, this.getBlockPos(), SoundRegistry.DAWNBREAKER_EVENT, SoundCategory.HOSTILE, 1f, 1f);
-                Box chunkBox = new Box(this.getBlockPos()).expand(5);
-                List<Entity> nearbyEntities = this.getWorld().getOtherEntities(this, chunkBox);
+                this.level().playSound(null, this.blockPosition(), SoundRegistry.DAWNBREAKER_EVENT, SoundSource.HOSTILE, 1f, 1f);
+                AABB chunkBox = new AABB(this.blockPosition()).inflate(5);
+                List<Entity> nearbyEntities = this.level().getEntities(this, chunkBox);
                 for (Entity nearbyEntity : nearbyEntities) {
                     if (nearbyEntity instanceof LivingEntity closestTarget) {
                         double x = closestTarget.getX() - (this.getX());
                         double z = closestTarget.getZ() - this.getZ();
-                        closestTarget.takeKnockback(10F, -x, -z);
-                        closestTarget.damage(this.getWorld().getDamageSources().mobAttack(this), 50f * BossConfig.decaying_king_damage_modifier);
+                        closestTarget.knockback(10F, -x, -z);
+                        closestTarget.hurt(this.level().damageSources().mobAttack(this), 50f * BossConfig.decaying_king_damage_modifier);
                     }
                 }
-                if (!this.getWorld().isClient) {
-                    ParticleHandler.particleSphere(this.getWorld(), 1000, this.getX(), this.getY() + 1f, this.getZ(), ParticleTypes.FLAME, 1f);
-                    ParticleHandler.particleOutburstMap(this.getWorld(), 200, this.getX(), this.getY() + .1f, this.getZ(), ParticleEvents.DAWNBREAKER_MAP, 1f);
+                if (!this.level().isClientSide) {
+                    ParticleHandler.particleSphere(this.level(), 1000, this.getX(), this.getY() + 1f, this.getZ(), ParticleTypes.FLAME, 1f);
+                    ParticleHandler.particleOutburstMap(this.level(), 200, this.getX(), this.getY() + .1f, this.getZ(), ParticleEvents.DAWNBREAKER_MAP, 1f);
                 }
             }
             if (this.spawnTicks >= 125) {
@@ -218,15 +222,15 @@ public class AccursedLordBoss extends BossEntity implements GeoEntity {
 
     public void removePlacedLava() {
         for (BlockPos pos : this.lavaPos) {
-            if (this.getWorld().getBlockState(pos).isOf(Blocks.LAVA)) {
-                this.getWorld().setBlockState(pos, Blocks.AIR.getDefaultState());
+            if (this.level().getBlockState(pos).is(Blocks.LAVA)) {
+                this.level().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
             }
         }
         this.lavaPos.clear();
     }
 
     public AccursedLordAnimations getAttackAnimation() {
-        return AccursedLordAnimations.values()[this.dataTracker.get(ATTACKS)];
+        return AccursedLordAnimations.values()[this.entityData.get(ATTACKS)];
     }
 
     @Override
@@ -241,7 +245,7 @@ public class AccursedLordBoss extends BossEntity implements GeoEntity {
     }
 
     @Override
-    public boolean disablesShield() {
+    public boolean canDisableShield() {
         return BossConfig.decaying_king_disables_shields;
     }
 

@@ -1,47 +1,46 @@
 package net.soulsweaponry.entity.projectile;
 
-import net.minecraft.server.world.ServerWorld;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LightningEntity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.registry.EntityRegistry;
 import net.soulsweaponry.registry.WeaponRegistry;
 
 public class DragonslayerSwordspearEntity extends ModPersistentProjectile {
     
-    private static final TrackedData<Boolean> ENCHANTED = DataTracker.registerData(DragonslayerSwordspearEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> ENCHANTED = SynchedEntityData.defineId(DragonslayerSwordspearEntity.class, EntityDataSerializers.BOOLEAN);
     private boolean dealtDamage;
 
-    public DragonslayerSwordspearEntity(EntityType<? extends DragonslayerSwordspearEntity> entityType, World world) {
+    public DragonslayerSwordspearEntity(EntityType<? extends DragonslayerSwordspearEntity> entityType, Level world) {
         super(entityType, world);
     }
 
-    public DragonslayerSwordspearEntity(World world, LivingEntity owner, ItemStack stack) {
+    public DragonslayerSwordspearEntity(Level world, LivingEntity owner, ItemStack stack) {
         super(EntityRegistry.SWORDSPEAR_ENTITY_TYPE, owner, world, stack, stack);
-        this.dataTracker.set(ENCHANTED, stack.hasGlint());
+        this.entityData.set(ENCHANTED, stack.hasFoil());
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(ENCHANTED, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ENCHANTED, false);
     }
 
     @Override
@@ -49,62 +48,62 @@ public class DragonslayerSwordspearEntity extends ModPersistentProjectile {
         if (this.inGroundTime > 4) {
             this.dealtDamage = true;
         }
-        if (this.age > 60) {
+        if (this.tickCount > 60) {
             this.remove(RemovalReason.DISCARDED);
         }
         super.tick();
     }
 
     public boolean isEnchanted() {
-        return this.dataTracker.get(ENCHANTED);
+        return this.entityData.get(ENCHANTED);
     }
 
     @Nullable
-    protected EntityHitResult getEntityCollision(Vec3d currentPosition, Vec3d nextPosition) {
-        return this.dealtDamage ? null : super.getEntityCollision(currentPosition, nextPosition);
+    protected EntityHitResult findHitEntity(Vec3 currentPosition, Vec3 nextPosition) {
+        return this.dealtDamage ? null : super.findHitEntity(currentPosition, nextPosition);
     }
 
     @Override
-    protected ItemStack getDefaultItemStack() {
-        return WeaponRegistry.DRAGONSLAYER_SWORDSPEAR.getDefaultStack();
+    protected ItemStack getDefaultPickupItem() {
+        return WeaponRegistry.DRAGONSLAYER_SWORDSPEAR.getDefaultInstance();
     }
 
-    protected void onEntityHit(EntityHitResult entityHitResult) {
+    protected void onHitEntity(EntityHitResult entityHitResult) {
         Entity entity = entityHitResult.getEntity();
         float f = ConfigConstructor.dragonslayer_swordspear_projectile_damage;
         if (this.getOwner() == null || entity == null) {
             return;
         }
-        DamageSource damageSource = this.getWorld().getDamageSources().lightningBolt();
-        if (entity instanceof LivingEntity && this.getWorld() instanceof ServerWorld serverWorld) {
-            f = EnchantmentHelper.getDamage(serverWorld, this.getItemStack(), entity, damageSource, f);
+        DamageSource damageSource = this.level().damageSources().lightningBolt();
+        if (entity instanceof LivingEntity && this.level() instanceof ServerLevel serverWorld) {
+            f = EnchantmentHelper.modifyDamage(serverWorld, this.getPickupItemStackOrigin(), entity, damageSource, f);
         }
         Entity entity2 = this.getOwner();
         this.dealtDamage = true;
-        SoundEvent soundEvent = SoundEvents.ITEM_TRIDENT_HIT;
-        if (entity.damage(damageSource, f)) {
+        SoundEvent soundEvent = SoundEvents.TRIDENT_HIT;
+        if (entity.hurt(damageSource, f)) {
             if (entity.getType() == EntityType.ENDERMAN) {
                 return;
             }
-            if (this.getWorld() instanceof ServerWorld serverWorld) {
-                EnchantmentHelper.onTargetDamaged(serverWorld, entity, damageSource, this.getWeaponStack());
+            if (this.level() instanceof ServerLevel serverWorld) {
+                EnchantmentHelper.doPostAttackEffectsWithItemSource(serverWorld, entity, damageSource, this.getWeaponItem());
             }
             if (entity instanceof LivingEntity livingEntity) {
-                this.knockback(livingEntity, damageSource);
-                this.onHit(livingEntity);
+                this.doKnockback(livingEntity, damageSource);
+                this.doPostHurtEffects(livingEntity);
             }
         }
-        this.setVelocity(this.getVelocity().multiply(-0.01D, -0.1D, -0.01D));
+        this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
         float g = 1.0F;
-        if (!getWorld().isClient) {
-            BlockPos blockPos = entity.getBlockPos();
-            if (this.getWorld().isSkyVisible(blockPos)) {
+        if (!level().isClientSide) {
+            BlockPos blockPos = entity.blockPosition();
+            if (this.level().canSeeSky(blockPos)) {
                 for (int i = 0; i < ConfigConstructor.dragonslayer_swordspear_lightning_call_lightning_amount; i++) {
-                    LightningEntity lightningEntity = EntityType.LIGHTNING_BOLT.create(this.getWorld());
-                    lightningEntity.refreshPositionAfterTeleport(Vec3d.ofBottomCenter(blockPos));
-                    lightningEntity.setChanneler(entity2 instanceof ServerPlayerEntity ? (ServerPlayerEntity)entity2 : null);
-                    this.getWorld().spawnEntity(lightningEntity);
-                    soundEvent = SoundEvents.ITEM_TRIDENT_THUNDER.value();
+                    LightningBolt lightningEntity = EntityType.LIGHTNING_BOLT.create(this.level());
+                    lightningEntity.moveTo(Vec3.atBottomCenterOf(blockPos));
+                    lightningEntity.setCause(entity2 instanceof ServerPlayer ? (ServerPlayer)entity2 : null);
+                    this.level().addFreshEntity(lightningEntity);
+                    soundEvent = SoundEvents.TRIDENT_THUNDER.value();
                     g = 5.0F;
                 }
             }
@@ -113,17 +112,17 @@ public class DragonslayerSwordspearEntity extends ModPersistentProjectile {
     }
 
     @Override
-    protected SoundEvent getHitSound() {
-        return SoundEvents.ITEM_TRIDENT_HIT_GROUND;
+    protected SoundEvent getDefaultHitGroundSoundEvent() {
+        return SoundEvents.TRIDENT_HIT_GROUND;
     }
 
     @Override
-    protected float getDragInWater() {
+    protected float getWaterInertia() {
         return 0.99F;
     }
     
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return true;
     }
 

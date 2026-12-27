@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.dagger;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.posthit.FinalWounds;
 
@@ -19,7 +19,7 @@ public class MehrunesRazor extends ModdedDagger {
             ConfigConstructor.mehrunes_razor_missing_health_max_bonus_damage
     );
 
-    public MehrunesRazor(ToolMaterial toolMaterial, Settings settings) {
+    public MehrunesRazor(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.mehrunes_razor_damage, ConfigConstructor.mehrunes_razor_attack_speed, settings, ConfigConstructor.mehrunes_razor_posture_break_crit_hit_percent_bonus);
         this.addAbility(FINAL_WOUNDS);
     }

@@ -1,23 +1,23 @@
 package net.soulsweaponry.networking.C2S.packets;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 
-public record GiveResistanceC2S() implements CustomPayload {
+public record GiveResistanceC2S() implements CustomPacketPayload {
 
-    public static final Identifier ID = Identifier.of(SoulsWeaponry.ModId, "give_or_clear_resistance");
-    public static final CustomPayload.Id<GiveResistanceC2S> TYPE = new CustomPayload.Id<>(ID);
-    public static final PacketCodec<RegistryByteBuf, GiveResistanceC2S> CODEC =
-            PacketCodec.of(
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "give_or_clear_resistance");
+    public static final CustomPacketPayload.Type<GiveResistanceC2S> TYPE = new CustomPacketPayload.Type<>(ID);
+    public static final StreamCodec<RegistryFriendlyByteBuf, GiveResistanceC2S> CODEC =
+            StreamCodec.ofMember(
                     (pkt, buf) -> { },
                     buf -> new GiveResistanceC2S()
             );
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
 }

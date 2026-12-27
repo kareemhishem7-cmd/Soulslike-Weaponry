@@ -1,14 +1,14 @@
 package net.soulsweaponry.items.armor;
 
-import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ArmorMaterial;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.client.renderer.armor.WitheredArmorRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.abilitykeybind.LifeLeach;
@@ -30,7 +30,7 @@ import java.util.function.Consumer;
 public class Hallowheart extends ModdedArmor implements GeoItem {
 
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
-    private static final EffectImmunity WITHER_IMMUNITY = new EffectImmunity(Set.of(StatusEffects.WITHER));
+    private static final EffectImmunity WITHER_IMMUNITY = new EffectImmunity(Set.of(MobEffects.WITHER));
     private static final LifeLeach LIFE_LEACH = new LifeLeach(
             (int) ConfigConstructor.withered_chest_unceasing_life_leach_duration,
             ConfigConstructor.withered_chest_unceasing_life_leach_duration_per_level,
@@ -45,7 +45,7 @@ public class Hallowheart extends ModdedArmor implements GeoItem {
             ConfigConstructor.withered_chest_infectious_damage_per_level,
             ConfigConstructor.withered_chest_infectious_knockback,
             ConfigConstructor.withered_chest_infectious_knockback_per_level,
-            List.of(StatusEffects.WITHER),
+            List.of(MobEffects.WITHER),
             (int) ConfigConstructor.withered_chest_infectious_apply_wither_duration,
             ConfigConstructor.withered_chest_infectious_apply_wither_duration_per_level,
             (int) ConfigConstructor.withered_chest_infectious_apply_wither_amplifier,
@@ -54,18 +54,18 @@ public class Hallowheart extends ModdedArmor implements GeoItem {
             (int) ConfigConstructor.withered_chest_infectious_apply_fire_seconds_per_level
     );
 
-    public Hallowheart(RegistryEntry<ArmorMaterial> material, Type type, Settings settings) {
+    public Hallowheart(Holder<ArmorMaterial> material, Type type, Properties settings) {
         super(material, type, settings);
         this.addAbility(Equipped.CHEST_SLOT, WITHER_IMMUNITY, LIFE_LEACH, INFECTIOUS);
     }
 
     @Override
-    public List<Text> getItemLore() {
+    public List<Component> getItemLore() {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.withered_chest.lore.1").formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.withered_chest.lore.2").formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.withered_chest.lore.3").formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.withered_chest.lore.4").formatted(Formatting.DARK_GRAY)
+                Component.translatable("tooltip.soulsweapons.withered_chest.lore.1").withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.withered_chest.lore.2").withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.withered_chest.lore.3").withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.withered_chest.lore.4").withStyle(ChatFormatting.DARK_GRAY)
         );
     }
 
@@ -85,7 +85,7 @@ public class Hallowheart extends ModdedArmor implements GeoItem {
             private GeoArmorRenderer<?> renderer;
 
             @Override
-            public <T extends LivingEntity> BipedEntityModel<?> getGeoArmorRenderer(@Nullable T livingEntity, ItemStack itemStack, @Nullable EquipmentSlot equipmentSlot, @Nullable BipedEntityModel<T> original) {
+            public <T extends LivingEntity> HumanoidModel<?> getGeoArmorRenderer(@Nullable T livingEntity, ItemStack itemStack, @Nullable EquipmentSlot equipmentSlot, @Nullable HumanoidModel<T> original) {
                 if (this.renderer == null) {
                     this.renderer = new WitheredArmorRenderer<Hallowheart>();
                 }

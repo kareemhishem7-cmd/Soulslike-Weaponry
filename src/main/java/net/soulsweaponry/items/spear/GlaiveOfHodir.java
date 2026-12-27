@@ -1,9 +1,9 @@
 package net.soulsweaponry.items.spear;
 
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.posthit.BladeDance;
@@ -16,11 +16,11 @@ public class GlaiveOfHodir extends ModdedSword {
             ConfigConstructor.glaive_of_hodir_blade_dance_bonus_attack_speed_per_amp,
             (int) ConfigConstructor.glaive_of_hodir_blade_dance_max_amp,
             (user, itemStack) -> {
-                user.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,
+                user.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,
                         (int) ConfigConstructor.glaive_of_hodir_blade_dance_resistance_duration,
                         (int) (ConfigConstructor.glaive_of_hodir_blade_dance_resistance_amplifier)
                 ));
-                user.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION,
+                user.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,
                         (int) ConfigConstructor.glaive_of_hodir_blade_dance_absorption_duration,
                         (int) (ConfigConstructor.glaive_of_hodir_blade_dance_absorption_amplifier)
                 ));
@@ -40,7 +40,7 @@ public class GlaiveOfHodir extends ModdedSword {
             (int) ConfigConstructor.glaive_of_hodir_projectile_reduced_cooldown_per_level
     );
 
-    public GlaiveOfHodir(ToolMaterial toolMaterial, Settings settings) {
+    public GlaiveOfHodir(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.glaive_of_hodir_damage, ConfigConstructor.glaive_of_hodir_attack_speed, settings);
         this.addAbility(BLADE_DANCE, THROW_GHOST_GLAIVE);
     }

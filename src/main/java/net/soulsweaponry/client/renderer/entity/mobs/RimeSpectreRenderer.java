@@ -1,16 +1,16 @@
 package net.soulsweaponry.client.renderer.entity.mobs;
 
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.client.model.entity.mobs.RimeSpectreModel;
 import net.soulsweaponry.entity.mobs.RimeSpectre;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class RimeSpectreRenderer extends GeoEntityRenderer<RimeSpectre> {
 
-    public RimeSpectreRenderer(EntityRendererFactory.Context ctx) {
+    public RimeSpectreRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new RimeSpectreModel());
         this.shadowRadius = 0.7F;
     }
@@ -21,7 +21,7 @@ public class RimeSpectreRenderer extends GeoEntityRenderer<RimeSpectre> {
     }
 
     @Override
-    public RenderLayer getRenderType(RimeSpectre animatable, Identifier texture, VertexConsumerProvider bufferSource, float partialTick) {
-        return RenderLayer.getEntityTranslucent(this.getTexture(animatable));
+    public RenderType getRenderType(RimeSpectre animatable, ResourceLocation texture, MultiBufferSource bufferSource, float partialTick) {
+        return RenderType.entityTranslucent(this.getTextureLocation(animatable));
     }
 }

@@ -1,16 +1,16 @@
 package net.soulsweaponry.items.abilities.immunity;
 
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectCategory;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IAbility;
 import org.apache.logging.log4j.util.TriConsumer;
 
@@ -22,68 +22,68 @@ import java.util.*;
  */
 public class EffectImmunity implements IAbility {
 
-    private final List<StatusEffectCategory> categoriesImmuneTo;
-    private final Set<RegistryEntry<StatusEffect>> statusEffectsImmuneTo;
-    private final TriConsumer<LivingEntity, StatusEffectInstance, ItemStack> onEffectDeclined;
+    private final List<MobEffectCategory> categoriesImmuneTo;
+    private final Set<Holder<MobEffect>> statusEffectsImmuneTo;
+    private final TriConsumer<LivingEntity, MobEffectInstance, ItemStack> onEffectDeclined;
     private boolean hasPositiveEffects = true;
 
-    public EffectImmunity(List<StatusEffectCategory> categoriesImmuneTo, Set<RegistryEntry<StatusEffect>> statusEffectsImmuneTo, TriConsumer<LivingEntity, StatusEffectInstance, ItemStack> onEffectDeclined) {
+    public EffectImmunity(List<MobEffectCategory> categoriesImmuneTo, Set<Holder<MobEffect>> statusEffectsImmuneTo, TriConsumer<LivingEntity, MobEffectInstance, ItemStack> onEffectDeclined) {
         this.categoriesImmuneTo = categoriesImmuneTo;
         this.statusEffectsImmuneTo = statusEffectsImmuneTo;
         this.onEffectDeclined = onEffectDeclined;
     }
 
-    public EffectImmunity(Set<RegistryEntry<StatusEffect>> statusEffectsImmuneTo, TriConsumer<LivingEntity, StatusEffectInstance, ItemStack> onEffectDeclined) {
+    public EffectImmunity(Set<Holder<MobEffect>> statusEffectsImmuneTo, TriConsumer<LivingEntity, MobEffectInstance, ItemStack> onEffectDeclined) {
         this(List.of(), statusEffectsImmuneTo, onEffectDeclined);
     }
 
-    public EffectImmunity(Set<RegistryEntry<StatusEffect>> statusEffectsImmuneTo) {
+    public EffectImmunity(Set<Holder<MobEffect>> statusEffectsImmuneTo) {
         this(List.of(), statusEffectsImmuneTo, (entity, effect, stack) -> {});
         this.hasPositiveEffects = false;
     }
 
-    public EffectImmunity(List<StatusEffectCategory> categoriesImmuneTo) {
+    public EffectImmunity(List<MobEffectCategory> categoriesImmuneTo) {
         this(categoriesImmuneTo, Set.of(), (entity, effect, stack) -> {});
         this.hasPositiveEffects = false;
     }
 
     @Override
-    public Set<RegistryEntry<StatusEffect>> getStatusEffectsImmuneTo() {
+    public Set<Holder<MobEffect>> getStatusEffectsImmuneTo() {
         if (this.categoriesImmuneTo.isEmpty()) {
             return this.statusEffectsImmuneTo;
         }
         // Immunity to all effects with the categories inside categoriesImmuneTo
-        Set<RegistryEntry<StatusEffect>> out = new LinkedHashSet<>(this.statusEffectsImmuneTo);
-        Registries.STATUS_EFFECT.streamEntries()
+        Set<Holder<MobEffect>> out = new LinkedHashSet<>(this.statusEffectsImmuneTo);
+        BuiltInRegistries.MOB_EFFECT.holders()
                 .filter(entry -> this.categoriesImmuneTo.contains(entry.value().getCategory()))
                 .forEach(out::add);
         return out;
     }
 
     @Override
-    public void onMainHandEquip(PlayerEntity player, ItemStack stack) {
+    public void onMainHandEquip(Player player, ItemStack stack) {
         // onEquipStack already handles removing effects and then calling onStatusEffectDeclined
         this.onEquipStack(player, EquipmentSlot.MAINHAND, stack, stack);
     }
 
     @Override
-    public void onStatusEffectDeclined(LivingEntity entity, StatusEffectInstance declinedEffectInstance, ItemStack stack) {
+    public void onStatusEffectDeclined(LivingEntity entity, MobEffectInstance declinedEffectInstance, ItemStack stack) {
         this.onEffectDeclined.accept(entity, declinedEffectInstance, stack);
     }
 
     @Override
     public void onEquipStack(LivingEntity entity, EquipmentSlot slot, ItemStack oldStack, ItemStack newStack) {
         // Catch the effect with the highest amp so it can be passed to onStatusEffectDeclined
-        List<StatusEffectInstance> effects = new ArrayList<>();
-        for (StatusEffectInstance effectInstance : entity.getStatusEffects()) {
-            if (this.getStatusEffectsImmuneTo().contains(effectInstance.getEffectType())) {
+        List<MobEffectInstance> effects = new ArrayList<>();
+        for (MobEffectInstance effectInstance : entity.getActiveEffects()) {
+            if (this.getStatusEffectsImmuneTo().contains(effectInstance.getEffect())) {
                 effects.add(effectInstance);
             }
         }
-        StatusEffectInstance highest = effects.stream()
-                .max(Comparator.comparingInt(StatusEffectInstance::getAmplifier))
+        MobEffectInstance highest = effects.stream()
+                .max(Comparator.comparingInt(MobEffectInstance::getAmplifier))
                 .orElse(null);
-        effects.forEach(effectInstance -> entity.removeStatusEffect(effectInstance.getEffectType()));
+        effects.forEach(effectInstance -> entity.removeEffect(effectInstance.getEffect()));
         if (highest != null) {
             this.onStatusEffectDeclined(entity, highest, newStack);
         }
@@ -94,12 +94,12 @@ public class EffectImmunity implements IAbility {
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
-        List<Text> tooltip = new ArrayList<>();
-        tooltip.add(Text.translatable("tooltip.soulsweapons.cleansing_artifact").formatted(Formatting.DARK_RED));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.cleansing_artifact.1", this.getLocalizedEffectNames(this.statusEffectsImmuneTo)).formatted(Formatting.GRAY));
+    public List<Component> getTooltipAbilities(ItemStack stack) {
+        List<Component> tooltip = new ArrayList<>();
+        tooltip.add(Component.translatable("tooltip.soulsweapons.cleansing_artifact").withStyle(ChatFormatting.DARK_RED));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.cleansing_artifact.1", this.getLocalizedEffectNames(this.statusEffectsImmuneTo)).withStyle(ChatFormatting.GRAY));
         if (this.hasPositiveEffects) {
-            tooltip.add(Text.translatable("tooltip.soulsweapons.cleansing_artifact.2").formatted(Formatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.soulsweapons.cleansing_artifact.2").withStyle(ChatFormatting.GRAY));
         }
         return tooltip;
     }

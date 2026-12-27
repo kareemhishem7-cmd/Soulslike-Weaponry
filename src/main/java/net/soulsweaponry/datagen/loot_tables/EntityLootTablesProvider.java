@@ -2,22 +2,22 @@ package net.soulsweaponry.datagen.loot_tables;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider;
-import net.minecraft.entity.EntityType;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
-import net.minecraft.loot.LootPool;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.condition.KilledByPlayerLootCondition;
-import net.minecraft.loot.context.LootContextTypes;
-import net.minecraft.loot.entry.ItemEntry;
-import net.minecraft.loot.function.EnchantedCountIncreaseLootFunction;
-import net.minecraft.loot.function.SetCountLootFunction;
-import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
-import net.minecraft.loot.provider.number.UniformLootNumberProvider;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.EnchantedCountIncreaseFunction;
+import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.predicates.LootItemKilledByPlayerCondition;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.registry.EntityRegistry;
 import net.soulsweaponry.registry.ItemRegistry;
@@ -31,162 +31,162 @@ public class EntityLootTablesProvider extends SimpleFabricLootTableProvider {
 
     public static final HashMap<String, ArrayList<Item>> BOSS_DROPS = new HashMap<>();
 
-    private final RegistryWrapper.WrapperLookup registryLookup;
+    private final HolderLookup.Provider registryLookup;
 
-    public EntityLootTablesProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
-        super(output, registryLookup, LootContextTypes.ENTITY);
+    public EntityLootTablesProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
+        super(output, registryLookup, LootContextParamSets.ENTITY);
         this.registryLookup = registryLookup.join();
     }
 
     @Override
-    public void accept(BiConsumer<RegistryKey<LootTable>, LootTable.Builder> lootTableBiConsumer) {
+    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> lootTableBiConsumer) {
         for (String id : BOSS_DROPS.keySet()) {
-            LootTable.Builder builder = LootTable.builder();
+            LootTable.Builder builder = LootTable.lootTable();
             for (Item item : BOSS_DROPS.get(id)) {
-                LootPool.Builder lootPoolBuilder = LootPool.builder().rolls(ConstantLootNumberProvider.create(1));
-                lootPoolBuilder.with(ItemEntry.builder(item).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1))));
-                builder.pool(lootPoolBuilder);
+                LootPool.Builder lootPoolBuilder = LootPool.lootPool().setRolls(ConstantValue.exactly(1));
+                lootPoolBuilder.add(LootItem.lootTableItem(item).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1))));
+                builder.withPool(lootPoolBuilder);
             }
-            Identifier lootId = Identifier.of(SoulsWeaponry.ModId, "entities/" + id);
-            RegistryKey<LootTable> lootKey = RegistryKey.of(RegistryKeys.LOOT_TABLE, lootId);
+            ResourceLocation lootId = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "entities/" + id);
+            ResourceKey<LootTable> lootKey = ResourceKey.create(Registries.LOOT_TABLE, lootId);
             lootTableBiConsumer.accept(lootKey, builder);
         }
 
-        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.BIG_CHUNGUS, LootTable.builder()
-                .pool(LootPool.builder()
-                        .rolls(ConstantLootNumberProvider.create(1.0f))
-                        .bonusRolls(ConstantLootNumberProvider.create(0.0f))
-                        .conditionally(KilledByPlayerLootCondition.builder())
-                        .with(
-                                ItemEntry.builder(ItemRegistry.CHUNGUS_EMERALD)
-                                        .apply(SetCountLootFunction.builder(
-                                                UniformLootNumberProvider.create(0.0f, 1.0f)
+        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.BIG_CHUNGUS, LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0f))
+                        .setBonusRolls(ConstantValue.exactly(0.0f))
+                        .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                        .add(
+                                LootItem.lootTableItem(ItemRegistry.CHUNGUS_EMERALD)
+                                        .apply(SetItemCountFunction.setCount(
+                                                UniformGenerator.between(0.0f, 1.0f)
                                         ))
-                                        .apply(EnchantedCountIncreaseLootFunction.builder(
+                                        .apply(EnchantedCountIncreaseFunction.lootingMultiplier(
                                                 registryLookup,
-                                                UniformLootNumberProvider.create(0.0f, 1.0f)
+                                                UniformGenerator.between(0.0f, 1.0f)
                                         ))
                         )
                 ));
 
-        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.DARK_SORCERER, LootTable.builder()
-                .pool(
-                        LootPool.builder()
-                                .rolls(ConstantLootNumberProvider.create(1.0f))
-                                .bonusRolls(ConstantLootNumberProvider.create(0.0f))
-                                .conditionally(KilledByPlayerLootCondition.builder())
-                                .with(
-                                        ItemEntry.builder(ItemRegistry.LOST_SOUL)
-                                                .apply(SetCountLootFunction.builder(
-                                                        UniformLootNumberProvider.create(0.0f, 1.0f))
+        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.DARK_SORCERER, LootTable.lootTable()
+                .withPool(
+                        LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0f))
+                                .setBonusRolls(ConstantValue.exactly(0.0f))
+                                .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                                .add(
+                                        LootItem.lootTableItem(ItemRegistry.LOST_SOUL)
+                                                .apply(SetItemCountFunction.setCount(
+                                                        UniformGenerator.between(0.0f, 1.0f))
                                                 )
-                                                .apply(EnchantedCountIncreaseLootFunction.builder(
+                                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(
                                                         registryLookup,
-                                                        UniformLootNumberProvider.create(0.0f, 1.0f)
+                                                        UniformGenerator.between(0.0f, 1.0f)
                                                 ))
                                 )
                 )
         );
 
-        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.REMNANT, LootTable.builder()
-                .pool(
-                        LootPool.builder()
-                                .rolls(ConstantLootNumberProvider.create(1.0f))
-                                .bonusRolls(ConstantLootNumberProvider.create(0.0f))
-                                .conditionally(KilledByPlayerLootCondition.builder())
-                                .with(
-                                        ItemEntry.builder(ItemRegistry.SOUL_INGOT)
-                                                .apply(SetCountLootFunction.builder(
-                                                        UniformLootNumberProvider.create(0.0f, 1.0f)
+        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.REMNANT, LootTable.lootTable()
+                .withPool(
+                        LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0f))
+                                .setBonusRolls(ConstantValue.exactly(0.0f))
+                                .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                                .add(
+                                        LootItem.lootTableItem(ItemRegistry.SOUL_INGOT)
+                                                .apply(SetItemCountFunction.setCount(
+                                                        UniformGenerator.between(0.0f, 1.0f)
                                                 ))
-                                                .apply(EnchantedCountIncreaseLootFunction.builder(
+                                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(
                                                         registryLookup,
-                                                        UniformLootNumberProvider.create(0.0f, 1.0f)
+                                                        UniformGenerator.between(0.0f, 1.0f)
                                                 ))
                                 )
                 )
         );
 
-        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.SOULMASS, LootTable.builder()
-                .pool(
-                        LootPool.builder()
-                                .rolls(ConstantLootNumberProvider.create(1.0f))
-                                .bonusRolls(ConstantLootNumberProvider.create(0.0f))
-                                .conditionally(KilledByPlayerLootCondition.builder())
-                                .with(
-                                        ItemEntry.builder(ItemRegistry.LOST_SOUL)
-                                                .apply(SetCountLootFunction.builder(
-                                                        UniformLootNumberProvider.create(2f, 5f)
+        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.SOULMASS, LootTable.lootTable()
+                .withPool(
+                        LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0f))
+                                .setBonusRolls(ConstantValue.exactly(0.0f))
+                                .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                                .add(
+                                        LootItem.lootTableItem(ItemRegistry.LOST_SOUL)
+                                                .apply(SetItemCountFunction.setCount(
+                                                        UniformGenerator.between(2f, 5f)
                                                 ))
-                                                .apply(EnchantedCountIncreaseLootFunction.builder(
+                                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(
                                                         registryLookup,
-                                                        UniformLootNumberProvider.create(0.0f, 1.0f)
+                                                        UniformGenerator.between(0.0f, 1.0f)
                                                 ))
                                 )
                 )
         );
 
-        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.WARMTH_ENTITY, LootTable.builder()
-                .pool(
-                        LootPool.builder()
-                                .rolls(ConstantLootNumberProvider.create(1.0f))
-                                .bonusRolls(ConstantLootNumberProvider.create(0.0f))
-                                .conditionally(KilledByPlayerLootCondition.builder())
-                                .with(
-                                        ItemEntry.builder(Items.BLAZE_POWDER)
-                                                .apply(SetCountLootFunction.builder(
-                                                        UniformLootNumberProvider.create(0.0f, 1.0f)
+        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.WARMTH_ENTITY, LootTable.lootTable()
+                .withPool(
+                        LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0f))
+                                .setBonusRolls(ConstantValue.exactly(0.0f))
+                                .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                                .add(
+                                        LootItem.lootTableItem(Items.BLAZE_POWDER)
+                                                .apply(SetItemCountFunction.setCount(
+                                                        UniformGenerator.between(0.0f, 1.0f)
                                                 ))
-                                                .apply(EnchantedCountIncreaseLootFunction.builder(
+                                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(
                                                         registryLookup,
-                                                        UniformLootNumberProvider.create(0.0f, 1.0f)
+                                                        UniformGenerator.between(0.0f, 1.0f)
                                                 ))
                                 )
                 )
         );
 
-        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.WITHERED_DEMON, LootTable.builder()
-                .pool(
-                        LootPool.builder()
-                                .rolls(ConstantLootNumberProvider.create(1.0f))
-                                .bonusRolls(ConstantLootNumberProvider.create(0.0f))
-                                .conditionally(KilledByPlayerLootCondition.builder())
-                                .with(
-                                        ItemEntry.builder(ItemRegistry.DEMON_HEART)
-                                                .apply(SetCountLootFunction.builder(
-                                                        UniformLootNumberProvider.create(0.0f, 1.0f)
+        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.WITHERED_DEMON, LootTable.lootTable()
+                .withPool(
+                        LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0f))
+                                .setBonusRolls(ConstantValue.exactly(0.0f))
+                                .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                                .add(
+                                        LootItem.lootTableItem(ItemRegistry.DEMON_HEART)
+                                                .apply(SetItemCountFunction.setCount(
+                                                        UniformGenerator.between(0.0f, 1.0f)
                                                 ))
-                                                .apply(EnchantedCountIncreaseLootFunction.builder(
+                                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(
                                                         registryLookup,
-                                                        UniformLootNumberProvider.create(0.0f, 1.0f)
+                                                        UniformGenerator.between(0.0f, 1.0f)
                                                 ))
                                 )
                 )
         );
 
-        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.FROST_GIANT, LootTable.builder()
-                .pool(LootPool.builder()
-                        .rolls(UniformLootNumberProvider.create(1.0f, 3.0f))
-                        .with(ItemEntry.builder(ItemRegistry.SOUL_INGOT))
+        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.FROST_GIANT, LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(UniformGenerator.between(1.0f, 3.0f))
+                        .add(LootItem.lootTableItem(ItemRegistry.SOUL_INGOT))
                 )
-                .pool(LootPool.builder()
-                        .rolls(UniformLootNumberProvider.create(1.0f, 4.0f))
-                        .with(ItemEntry.builder(Items.ICE))
+                .withPool(LootPool.lootPool()
+                        .setRolls(UniformGenerator.between(1.0f, 4.0f))
+                        .add(LootItem.lootTableItem(Items.ICE))
                 )
         );
 
-        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.RIME_SPECTRE, LootTable.builder()
-                .pool(
-                        LootPool.builder()
-                                .rolls(UniformLootNumberProvider.create(1.0f, 4.0f))
-                                .with(ItemEntry.builder(Items.BLUE_ICE))
+        registerEntityLootTable(lootTableBiConsumer, EntityRegistry.RIME_SPECTRE, LootTable.lootTable()
+                .withPool(
+                        LootPool.lootPool()
+                                .setRolls(UniformGenerator.between(1.0f, 4.0f))
+                                .add(LootItem.lootTableItem(Items.BLUE_ICE))
                 )
         );
     }
 
-    public static void registerEntityLootTable(BiConsumer<RegistryKey<LootTable>, LootTable.Builder> lootTableBiConsumer, EntityType<?> entityType, LootTable.Builder lootTable) {
-        Identifier lootId = entityType.getLootTableId().getValue();
-        RegistryKey<LootTable> lootKey = RegistryKey.of(RegistryKeys.LOOT_TABLE, lootId);
+    public static void registerEntityLootTable(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> lootTableBiConsumer, EntityType<?> entityType, LootTable.Builder lootTable) {
+        ResourceLocation lootId = entityType.getDefaultLootTable().location();
+        ResourceKey<LootTable> lootKey = ResourceKey.create(Registries.LOOT_TABLE, lootId);
         lootTableBiConsumer.accept(lootKey, lootTable);
     }
 }

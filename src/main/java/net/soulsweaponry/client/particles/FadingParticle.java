@@ -2,37 +2,37 @@ package net.soulsweaponry.client.particles;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.particle.ParticleTextureSheet;
-import net.minecraft.client.particle.SpriteBillboardParticle;
-import net.minecraft.client.particle.SpriteProvider;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class FadingParticle extends SpriteBillboardParticle {
+public class FadingParticle extends TextureSheetParticle {
 
-    private final SpriteProvider spriteProvider;
+    private final SpriteSet spriteProvider;
 
-    public FadingParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {
+    public FadingParticle(ClientLevel world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteSet spriteProvider) {
         super(world, x, y, z, velocityX, velocityY, velocityZ);
-        this.velocityMultiplier = 0.96F;
-        this.ascending = true;
+        this.friction = 0.96F;
+        this.speedUpWhenYMotionIsBlocked = true;
         this.spriteProvider = spriteProvider;
-        this.scale *= 0.75F;
-        this.collidesWithWorld = false;
-        this.setSpriteForAge(spriteProvider);
+        this.quadSize *= 0.75F;
+        this.hasPhysics = false;
+        this.setSpriteFromAge(spriteProvider);
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT;
+    public ParticleRenderType getRenderType() {
+        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
 
     @Override
-    public int getBrightness(float tint) {
-        float f = ((float)this.age + tint) / (float)this.maxAge;
-        f = MathHelper.clamp(f, 0.0F, 1.0F);
-        int i = super.getBrightness(tint);
+    public int getLightColor(float tint) {
+        float f = ((float)this.age + tint) / (float)this.lifetime;
+        f = Mth.clamp(f, 0.0F, 1.0F);
+        int i = super.getLightColor(tint);
         int j = i & 0xFF;
         int k = i >> 16 & 0xFF;
         j += (int)(f * 15.0F * 16.0F);
@@ -46,9 +46,9 @@ public class FadingParticle extends SpriteBillboardParticle {
     @Override
     public void tick() {
         super.tick();
-        this.setSpriteForAge(this.spriteProvider);
-        if (this.age > this.maxAge * 0.6f) {
-            float progress = (this.age - this.maxAge * 0.6f) / (this.maxAge * 0.4f);
+        this.setSpriteFromAge(this.spriteProvider);
+        if (this.age > this.lifetime * 0.6f) {
+            float progress = (this.age - this.lifetime * 0.6f) / (this.lifetime * 0.4f);
             this.setAlpha(1.0f - progress);
         }
     }

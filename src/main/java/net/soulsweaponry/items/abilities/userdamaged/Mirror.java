@@ -1,15 +1,15 @@
 package net.soulsweaponry.items.abilities.userdamaged;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.tag.DamageTypeTags;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.util.WeaponUtil;
 
@@ -22,24 +22,24 @@ public record Mirror(
     @Override
     public boolean onUserDamaged(DamageSource source, float amount, ItemStack stack, LivingEntity user) {
         if (user.getHealth() <= user.getMaxHealth() * this.getThreshold(WeaponUtil.getUpgradeLevel(stack))
-                && (source.isIn(DamageTypeTags.IS_PROJECTILE) || source.getSource() instanceof ProjectileEntity)) {
-            Entity entity = source.getSource();
+                && (source.is(DamageTypeTags.IS_PROJECTILE) || source.getDirectEntity() instanceof Projectile)) {
+            Entity entity = source.getDirectEntity();
             if (entity != null) {
-                Vec3d playerPos = user.getPos();
-                Vec3d projectilePos = entity.getPos();
-                Vec3d projectileMotion = entity.getVelocity();
-                Vec3d reflectionVector = this.calculateReflectionVector(playerPos, projectilePos, projectileMotion);
+                Vec3 playerPos = user.position();
+                Vec3 projectilePos = entity.position();
+                Vec3 projectileMotion = entity.getDeltaMovement();
+                Vec3 reflectionVector = this.calculateReflectionVector(playerPos, projectilePos, projectileMotion);
                 // Reflect the projectile back
-                entity.setVelocity(reflectionVector);
+                entity.setDeltaMovement(reflectionVector);
             }
             return false;
         }
         return true;
     }
 
-    private Vec3d calculateReflectionVector(Vec3d playerPos, Vec3d projectilePos, Vec3d projectileMotion) {
-        Vec3d vectorToPlayer = playerPos.subtract(projectilePos).normalize();
-        return projectileMotion.subtract(vectorToPlayer.multiply(projectileMotion.dotProduct(vectorToPlayer) * 2.0D));
+    private Vec3 calculateReflectionVector(Vec3 playerPos, Vec3 projectilePos, Vec3 projectileMotion) {
+        Vec3 vectorToPlayer = playerPos.subtract(projectilePos).normalize();
+        return projectileMotion.subtract(vectorToPlayer.scale(projectileMotion.dot(vectorToPlayer) * 2.0D));
     }
 
     public float getThreshold(int lvl) {
@@ -47,11 +47,11 @@ public record Mirror(
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
-        MutableText trigger = Text.of(String.format("%.0f", this.getThreshold(WeaponUtil.getUpgradeLevel(stack)) * 100) + "%").copy().formatted(Formatting.RED);
+    public List<Component> getTooltipAbilities(ItemStack stack) {
+        MutableComponent trigger = Component.nullToEmpty(String.format("%.0f", this.getThreshold(WeaponUtil.getUpgradeLevel(stack)) * 100) + "%").copy().withStyle(ChatFormatting.RED);
         return List.of(
-                Text.translatable("tooltip.soulsweapons.mirror").formatted(Formatting.DARK_PURPLE),
-                Text.translatable("tooltip.soulsweapons.mirror.1", trigger).formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.mirror").withStyle(ChatFormatting.DARK_PURPLE),
+                Component.translatable("tooltip.soulsweapons.mirror.1", trigger).withStyle(ChatFormatting.GRAY)
         );
     }
 }

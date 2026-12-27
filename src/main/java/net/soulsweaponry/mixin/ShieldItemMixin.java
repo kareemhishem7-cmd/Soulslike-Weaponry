@@ -1,10 +1,10 @@
 package net.soulsweaponry.mixin;
 
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ShieldItem;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.TooltipFlag;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.IHasAbilities;
 import net.soulsweaponry.items.abilities.otherkeybind.Parry;
@@ -30,14 +30,14 @@ public abstract class ShieldItemMixin implements IHasAbilities {
     );
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    public void shield$init(Item.Settings settings, CallbackInfo info) {
+    public void shield$init(Item.Properties settings, CallbackInfo info) {
         if (ConfigConstructor.enable_shield_parry) {
             this.addAbility(PARRY);
         }
     }
 
     @Inject(method = "appendTooltip", at = @At("TAIL"))
-    protected void interceptTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type, CallbackInfo info) {
+    protected void interceptTooltip(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag type, CallbackInfo info) {
         if (ConfigConstructor.enable_shield_parry) {
             this.appendTooltipAbilities(stack, tooltip);
         }

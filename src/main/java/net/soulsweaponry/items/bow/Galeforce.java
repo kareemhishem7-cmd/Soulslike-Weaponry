@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.bow;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.Ingredient;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.abilitykeybind.Cloudburst;
 import net.soulsweaponry.items.abilities.customarrows.GaleArrows;
@@ -30,7 +30,7 @@ public class Galeforce extends ModdedBow {
             (int) ConfigConstructor.galeforce_cloudburst_reduced_cooldown_per_level
     );
 
-    public Galeforce(Settings settings, Supplier<Ingredient> repairIngredientSupplier) {
+    public Galeforce(Properties settings, Supplier<Ingredient> repairIngredientSupplier) {
         super(settings, createConfig((int) ConfigConstructor.galeforce_pull_time_ticks,
                 ConfigConstructor.galeforce_damage, ConfigConstructor.galeforce_bonus_velocity),
                 repairIngredientSupplier);

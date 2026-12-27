@@ -1,25 +1,25 @@
 package net.soulsweaponry.networking.S2C.packets;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 
 import java.util.UUID;
 
-public record ReturningProjectileDataSyncS2C(UUID projectileUuid) implements CustomPayload {
+public record ReturningProjectileDataSyncS2C(UUID projectileUuid) implements CustomPacketPayload {
 
-    public static final Identifier ID = Identifier.of(SoulsWeaponry.ModId, "returning_projectile_uuid_sync");
-    public static final Id<ReturningProjectileDataSyncS2C> TYPE = new Id<>(ID);
-    public static final PacketCodec<RegistryByteBuf, ReturningProjectileDataSyncS2C> CODEC =
-            PacketCodec.of(
-                    (pkt, buf) -> buf.writeUuid(pkt.projectileUuid()),
-                    buf -> new ReturningProjectileDataSyncS2C(buf.readUuid())
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "returning_projectile_uuid_sync");
+    public static final Type<ReturningProjectileDataSyncS2C> TYPE = new Type<>(ID);
+    public static final StreamCodec<RegistryFriendlyByteBuf, ReturningProjectileDataSyncS2C> CODEC =
+            StreamCodec.ofMember(
+                    (pkt, buf) -> buf.writeUUID(pkt.projectileUuid()),
+                    buf -> new ReturningProjectileDataSyncS2C(buf.readUUID())
             );
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
 }

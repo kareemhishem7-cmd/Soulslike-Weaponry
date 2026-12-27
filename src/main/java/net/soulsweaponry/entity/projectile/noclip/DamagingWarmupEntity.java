@@ -1,14 +1,16 @@
 package net.soulsweaponry.entity.projectile.noclip;
 
 import net.minecraft.entity.*;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
-
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.function.BiConsumer;
 
@@ -16,12 +18,12 @@ public abstract class DamagingWarmupEntity extends NoClipWarmupEntity {
 
     private boolean startedAttack;
     private int ticksLeft = 20;
-    private static final TrackedData<Boolean> EMERGE = DataTracker.registerData(DamagingWarmupEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Float> PARTICLE_MOD = DataTracker.registerData(DamagingWarmupEntity.class, TrackedDataHandlerRegistry.FLOAT);
-    private static final TrackedData<Integer> EVENT_ID = DataTracker.registerData(DamagingWarmupEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Boolean> EMERGE = SynchedEntityData.defineId(DamagingWarmupEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> PARTICLE_MOD = SynchedEntityData.defineId(DamagingWarmupEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> EVENT_ID = SynchedEntityData.defineId(DamagingWarmupEntity.class, EntityDataSerializers.INT);
     private DamagingWarmupEntityEvents.OtherAttributes otherAttributes = new DamagingWarmupEntityEvents.OtherAttributes();
 
-    public DamagingWarmupEntity(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
+    public DamagingWarmupEntity(EntityType<? extends AbstractArrow> entityType, Level world) {
         super(entityType, world);
         this.ticksLeft = this.getMaxTicks();
     }
@@ -29,33 +31,33 @@ public abstract class DamagingWarmupEntity extends NoClipWarmupEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!this.getWorld().isClient) {
+        if (!this.level().isClientSide) {
             this.reduceWarmup(1);
             if (this.getWarmup() < 0) {
                 if (this.getWarmup() == -7) {
                     this.setEmerge(true);
-                    List<LivingEntity> list = this.getWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox().expand(0.2D));
+                    List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.2D));
                     for (LivingEntity livingEntity : list) {
                         if (!livingEntity.isAlive() || livingEntity.isInvulnerable()) {
                             continue;
                         }
-                        if (this.getOwner() != null && (livingEntity.isTeammate(this.getOwner()) || this.isOwner(livingEntity))) {
+                        if (this.getOwner() != null && (livingEntity.isAlliedTo(this.getOwner()) || this.ownedBy(livingEntity))) {
                             continue;
                         }
                         boolean wasHit;
                         if (this.getOwner() instanceof LivingEntity owner) {
-                            wasHit = livingEntity.damage(this.getWorld().getDamageSources().mobProjectile(this, owner),
-                                    (float) this.getDamage() + this.getBonusDamage(livingEntity));
+                            wasHit = livingEntity.hurt(this.level().damageSources().mobProjectile(this, owner),
+                                    (float) this.getBaseDamage() + this.getBonusDamage(livingEntity));
                         } else {
-                            wasHit = livingEntity.damage(this.getWorld().getDamageSources().mobProjectile(this, null),
-                                    (float) this.getDamage() + this.getBonusDamage(livingEntity));
+                            wasHit = livingEntity.hurt(this.level().damageSources().mobProjectile(this, null),
+                                    (float) this.getBaseDamage() + this.getBonusDamage(livingEntity));
                         }
                         this.applyDamageEffects(wasHit, livingEntity);
                     }
                     this.onTrigger();
                 }
                 if (!this.startedAttack) {
-                    this.getWorld().sendEntityStatus(this, EntityStatuses.PLAY_ATTACK_SOUND);
+                    this.level().broadcastEntityEvent(this, EntityEvent.START_ATTACKING);
                     this.startedAttack = true;
                 }
                 if (--this.ticksLeft < 0) {
@@ -73,9 +75,9 @@ public abstract class DamagingWarmupEntity extends NoClipWarmupEntity {
     }
 
     @Override
-    public void handleStatus(byte status) {
-        super.handleStatus(status);
-        if (status == EntityStatuses.PLAY_ATTACK_SOUND) {
+    public void handleEntityEvent(byte status) {
+        super.handleEntityEvent(status);
+        if (status == EntityEvent.START_ATTACKING) {
             if (!this.isSilent()) {
                 this.handleSoundStatus(status);
             }
@@ -83,36 +85,36 @@ public abstract class DamagingWarmupEntity extends NoClipWarmupEntity {
     }
 
     public void setEmerge(boolean bl) {
-        this.dataTracker.set(EMERGE, bl);
+        this.entityData.set(EMERGE, bl);
     }
 
     /**
      * Data-tracked boolean set to true at the same time as damaging effects are triggered.
      */
     public boolean getEmerge() {
-        return this.dataTracker.get(EMERGE);
+        return this.entityData.get(EMERGE);
     }
 
     public void setParticleAmountMod(float particleMod) {
-        this.dataTracker.set(PARTICLE_MOD, particleMod);
+        this.entityData.set(PARTICLE_MOD, particleMod);
     }
 
     public float getParticleAmountMod() {
-        return this.dataTracker.get(PARTICLE_MOD);
+        return this.entityData.get(PARTICLE_MOD);
     }
 
     /**
      * Set the event id that can be used in the {@link DamagingWarmupEntityEvents#EVENTS} map to get the consumer/actual logic to the event.
      */
     public void setEventId(int eventId) {
-        this.dataTracker.set(EVENT_ID, eventId);
+        this.entityData.set(EVENT_ID, eventId);
     }
 
     /**
      * Get the event id that can be used in the {@link DamagingWarmupEntityEvents#EVENTS} map to get the consumer/actual logic to the event.
      */
     public int getEventId() {
-        return this.dataTracker.get(EVENT_ID);
+        return this.entityData.get(EVENT_ID);
     }
 
     /**
@@ -134,11 +136,11 @@ public abstract class DamagingWarmupEntity extends NoClipWarmupEntity {
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(EMERGE, false);
-        builder.add(PARTICLE_MOD, 1f);
-        builder.add(EVENT_ID, -1);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(EMERGE, false);
+        builder.define(PARTICLE_MOD, 1f);
+        builder.define(EVENT_ID, -1);
     }
 
     /**
@@ -171,13 +173,13 @@ public abstract class DamagingWarmupEntity extends NoClipWarmupEntity {
     /**
      * Can be used to spawn particles upwards initially, override this to add own values to modify particle spread.
      */
-    public Vec3d getParticleVec() {
-        return new Vec3d(1.2f, 0.34f, 1.2f);
+    public Vec3 getParticleVec() {
+        return new Vec3(1.2f, 0.34f, 1.2f);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains("ParticleModifier")) {
             this.setParticleAmountMod(nbt.getFloat("ParticleModifier"));
         }
@@ -188,8 +190,8 @@ public abstract class DamagingWarmupEntity extends NoClipWarmupEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putFloat("ParticleModifier", this.getParticleAmountMod());
         nbt.putInt("EventId", this.getEventId());
         this.otherAttributes.writeCustomDataToNbt(nbt);

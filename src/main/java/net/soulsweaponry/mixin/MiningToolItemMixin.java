@@ -1,8 +1,8 @@
 package net.soulsweaponry.mixin;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.MiningToolItem;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.HasAbilitiesHooks;
 import net.soulsweaponry.items.abilities.IHasAbilities;
 import org.spongepowered.asm.mixin.Mixin;
@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(MiningToolItem.class)
+@Mixin(DiggerItem.class)
 public abstract class MiningToolItemMixin implements IHasAbilities {
 
     @Inject(method = "postHit", at = @At("RETURN"), cancellable = true)

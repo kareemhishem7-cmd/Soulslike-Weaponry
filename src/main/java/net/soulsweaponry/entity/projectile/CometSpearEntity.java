@@ -1,21 +1,20 @@
 package net.soulsweaponry.entity.projectile;
 
-import net.minecraft.server.world.ServerWorld;
 import net.soulsweaponry.registry.WeaponRegistry;
 import org.jetbrains.annotations.Nullable;
-
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.registry.EntityRegistry;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -28,11 +27,11 @@ public class CometSpearEntity extends ModPersistentProjectile implements GeoEnti
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
     private boolean dealtDamage;
 
-    public CometSpearEntity(EntityType<? extends CometSpearEntity> entityType, World world) {
+    public CometSpearEntity(EntityType<? extends CometSpearEntity> entityType, Level world) {
         super(entityType, world);
     }
 
-    public CometSpearEntity(World world, LivingEntity owner, ItemStack weaponStack) {
+    public CometSpearEntity(Level world, LivingEntity owner, ItemStack weaponStack) {
         super(EntityRegistry.COMET_SPEAR_ENTITY_TYPE, owner, world, weaponStack, weaponStack);
     }
 
@@ -41,7 +40,7 @@ public class CometSpearEntity extends ModPersistentProjectile implements GeoEnti
         if (this.inGroundTime > 4) {
             this.dealtDamage = true;
         }
-        if (this.age > 100) {
+        if (this.tickCount > 100) {
             this.remove(RemovalReason.DISCARDED);
         }
         super.tick();
@@ -57,71 +56,71 @@ public class CometSpearEntity extends ModPersistentProjectile implements GeoEnti
     }
 
     @Nullable
-    protected EntityHitResult getEntityCollision(Vec3d currentPosition, Vec3d nextPosition) {
-        return this.dealtDamage ? null : super.getEntityCollision(currentPosition, nextPosition);
+    protected EntityHitResult findHitEntity(Vec3 currentPosition, Vec3 nextPosition) {
+        return this.dealtDamage ? null : super.findHitEntity(currentPosition, nextPosition);
     }
 
     @Override
-    protected void onEntityHit(EntityHitResult entityHitResult) {
+    protected void onHitEntity(EntityHitResult entityHitResult) {
         Entity entity = entityHitResult.getEntity();
         float f = ConfigConstructor.comet_spear_projectile_damage;
         if (entity == null) {
             return;
         }
         Entity owner = this.getOwner();
-        DamageSource damageSource = this.getWorld().getDamageSources().thrown(this, owner);
-        if (entity instanceof LivingEntity livingEntity && this.getWorld() instanceof ServerWorld serverWorld) {
-            f = EnchantmentHelper.getDamage(serverWorld, this.getItemStack(), livingEntity, damageSource, f);
+        DamageSource damageSource = this.level().damageSources().thrown(this, owner);
+        if (entity instanceof LivingEntity livingEntity && this.level() instanceof ServerLevel serverWorld) {
+            f = EnchantmentHelper.modifyDamage(serverWorld, this.getPickupItemStackOrigin(), livingEntity, damageSource, f);
             float healthPercentLeft = livingEntity.getHealth()/livingEntity.getMaxHealth();
             if (healthPercentLeft < 0.2) {
                 f *= 2;
             }
         }
         this.dealtDamage = true;
-        if (entity.damage(damageSource, f)) {
+        if (entity.hurt(damageSource, f)) {
             if (entity.getType() == EntityType.ENDERMAN) {
                 return;
             }
-            if (this.getWorld() instanceof ServerWorld serverWorld) {
-                EnchantmentHelper.onTargetDamaged(serverWorld, entity, damageSource, this.getWeaponStack());
+            if (this.level() instanceof ServerLevel serverWorld) {
+                EnchantmentHelper.doPostAttackEffectsWithItemSource(serverWorld, entity, damageSource, this.getWeaponItem());
             }
             if (entity instanceof LivingEntity livingEntity) {
-                this.knockback(livingEntity, damageSource);
-                this.onHit(livingEntity);
+                this.doKnockback(livingEntity, damageSource);
+                this.doPostHurtEffects(livingEntity);
             }
         }
-        this.setVelocity(this.getVelocity().multiply(-0.01, -0.1, -0.01));
-        this.playSound(SoundEvents.ITEM_TRIDENT_HIT, 1.0F, 1.0F);
+        this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01, -0.1, -0.01));
+        this.playSound(SoundEvents.TRIDENT_HIT, 1.0F, 1.0F);
     }
 
-    protected boolean tryPickup(PlayerEntity player) {
-        return super.tryPickup(player) || this.isNoClip() && this.isOwner(player) && player.getInventory().insertStack(this.asItemStack());
-    }
-
-    @Override
-    protected ItemStack getDefaultItemStack() {
-        return WeaponRegistry.COMET_SPEAR.getDefaultStack();
+    protected boolean tryPickup(Player player) {
+        return super.tryPickup(player) || this.isNoPhysics() && this.ownedBy(player) && player.getInventory().add(this.getPickupItem());
     }
 
     @Override
-    protected SoundEvent getHitSound() {
-        return SoundEvents.ITEM_TRIDENT_HIT_GROUND;
+    protected ItemStack getDefaultPickupItem() {
+        return WeaponRegistry.COMET_SPEAR.getDefaultInstance();
     }
 
     @Override
-    public void onPlayerCollision(PlayerEntity player) {
-        if (this.isOwner(player) || this.getOwner() == null) {
-            super.onPlayerCollision(player);
+    protected SoundEvent getDefaultHitGroundSoundEvent() {
+        return SoundEvents.TRIDENT_HIT_GROUND;
+    }
+
+    @Override
+    public void playerTouch(Player player) {
+        if (this.ownedBy(player) || this.getOwner() == null) {
+            super.playerTouch(player);
         }
     }
 
     @Override
-    protected float getDragInWater() {
+    protected float getWaterInertia() {
         return 0.99F;
     }
 
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return true;
     }
 

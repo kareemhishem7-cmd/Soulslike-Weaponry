@@ -6,8 +6,8 @@ import me.shedaniel.rei.api.common.entry.EntryIngredient;
 import me.shedaniel.rei.api.common.entry.EntryStack;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
 import me.shedaniel.rei.api.common.util.EntryStacks;
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.RecipeEntry;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.soulsweaponry.recipe.ItemUpgradeRecipe;
 import net.soulsweaponry.registry.ComponentRegistry;
 
@@ -21,7 +21,7 @@ public class ItemUpgradeDisplay extends BasicDisplay {
         super(inputs, outputs);
     }
 
-    public ItemUpgradeDisplay(RecipeEntry<ItemUpgradeRecipe> recipe) {
+    public ItemUpgradeDisplay(RecipeHolder<ItemUpgradeRecipe> recipe) {
         super(getInputList(recipe.value()),
                 List.of(EntryIngredient.of(buildPreviews(recipe.value()))));
     }
@@ -41,7 +41,7 @@ public class ItemUpgradeDisplay extends BasicDisplay {
     }
 
     private static List<EntryStack<?>> buildPreviews(ItemUpgradeRecipe r) {
-        ItemStack[] matches = r.base().getMatchingStacks();
+        ItemStack[] matches = r.base().getItems();
         if (matches.length == 0) {
             return List.of(EntryStacks.of(ItemStack.EMPTY));
         }

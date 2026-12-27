@@ -1,11 +1,11 @@
 package net.soulsweaponry.networking.C2S.receivers;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Hand;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IHasAbilities;
 import net.soulsweaponry.networking.C2S.packets.AttackClickC2S;
 
@@ -16,11 +16,11 @@ public class AttackClickC2SReceiver {
         if (server == null) {
             return;
         }
-        ServerPlayerEntity player = ctx.player();
-        ServerWorld serverWorld = player.getServerWorld();
+        ServerPlayer player = ctx.player();
+        ServerLevel serverWorld = player.serverLevel();
         server.execute(() -> {
             // Can only attack with main hand
-            ItemStack stack = player.getStackInHand(Hand.MAIN_HAND);
+            ItemStack stack = player.getItemInHand(InteractionHand.MAIN_HAND);
             if (stack.getItem() instanceof IHasAbilities hasAbilities) {
                 hasAbilities.onAttackClickServer(serverWorld, stack, player);
             }

@@ -1,30 +1,29 @@
 package net.soulsweaponry.entity.projectile.noclip;
 
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.World;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
 
 public abstract class DamagingNoClipEntity extends NoClipEntity {
 
     private final Set<UUID> entitiesHit = new HashSet<>();
 
-    public DamagingNoClipEntity(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
+    public DamagingNoClipEntity(EntityType<? extends AbstractArrow> entityType, Level world) {
         super(entityType, world);
         this.setMaxAge(100);
     }
 
-    public DamagingNoClipEntity(EntityType<? extends PersistentProjectileEntity> entityType, World world, LivingEntity owner, int maxAge) {
+    public DamagingNoClipEntity(EntityType<? extends AbstractArrow> entityType, Level world, LivingEntity owner, int maxAge) {
         super(entityType, world);
         this.setMaxAge(maxAge);
         this.setOwner(owner);
@@ -33,30 +32,30 @@ public abstract class DamagingNoClipEntity extends NoClipEntity {
     @Override
     public void tick() {
         // NOTE: This is needed because no-clip makes the entity rotate in weird ways
-        this.setPitch(0f);
-        this.setYaw(0f);
+        this.setXRot(0f);
+        this.setYRot(0f);
         super.tick();
-        this.setPitch(0f);
-        this.setYaw(0f);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            List<LivingEntity> list = this.getWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox().expand(0.4D));
+        this.setXRot(0f);
+        this.setYRot(0f);
+        if (this.level() instanceof ServerLevel serverWorld) {
+            List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.4D));
             DamageSource source;
             for (LivingEntity living : list) {
-                if (this.isOwner(living) || this.entitiesHit.contains(living.getUuid())) {
+                if (this.ownedBy(living) || this.entitiesHit.contains(living.getUUID())) {
                     continue;
                 }
                 if (this.getOwner() instanceof LivingEntity) {
-                    source = this.getDamageSources().mobProjectile(this, (LivingEntity) this.getOwner());
+                    source = this.damageSources().mobProjectile(this, (LivingEntity) this.getOwner());
                 } else {
-                    source = this.getDamageSources().mobProjectile(this, null);
+                    source = this.damageSources().mobProjectile(this, null);
                 }
                 this.updateEntityDamage(serverWorld, living, source);
-                boolean wasHit = living.damage(source, (float) this.getDamage());
+                boolean wasHit = living.hurt(source, (float) this.getBaseDamage());
                 this.applyDamageEffects(wasHit, living);
-                this.entitiesHit.add(living.getUuid());
+                this.entitiesHit.add(living.getUUID());
             }
         }
-        if (this.age > this.getMaxAge()) {
+        if (this.tickCount > this.getMaxAge()) {
             this.discard();
         }
     }
@@ -66,36 +65,36 @@ public abstract class DamagingNoClipEntity extends NoClipEntity {
      */
     public abstract void applyDamageEffects(boolean wasHit, LivingEntity target);
 
-    public void updateEntityDamage(ServerWorld serverWorld, LivingEntity target, DamageSource source) {
-        this.setDamage(this.getDamage() + EnchantmentHelper.getDamage(serverWorld, this.getItemStack(), target, source, 0));
+    public void updateEntityDamage(ServerLevel serverWorld, LivingEntity target, DamageSource source) {
+        this.setBaseDamage(this.getBaseDamage() + EnchantmentHelper.modifyDamage(serverWorld, this.getPickupItemStackOrigin(), target, source, 0));
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains("EntitiesHit", 9)) {
-            NbtList list = nbt.getList("EntitiesHit", 10);
+            ListTag list = nbt.getList("EntitiesHit", 10);
             this.entitiesHit.clear();
             for (int i = 0; i < list.size(); ++i) {
-                NbtCompound tag = list.getCompound(i);
-                this.entitiesHit.add(tag.getUuid("UUID"));
+                CompoundTag tag = list.getCompound(i);
+                this.entitiesHit.add(tag.getUUID("UUID"));
             }
         }
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        NbtList list = new NbtList();
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
+        ListTag list = new ListTag();
         for (UUID uuid : this.entitiesHit) {
             list.add(this.saveUuid(uuid));
         }
         nbt.put("EntitiesHit", list);
     }
 
-    private NbtCompound saveUuid(UUID uuid) {
-        NbtCompound tag = new NbtCompound();
-        tag.putUuid("UUID", uuid);
+    private CompoundTag saveUuid(UUID uuid) {
+        CompoundTag tag = new CompoundTag();
+        tag.putUUID("UUID", uuid);
         return tag;
     }
 }

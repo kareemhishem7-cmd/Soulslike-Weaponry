@@ -1,15 +1,15 @@
 package net.soulsweaponry.entity.ai.goal;
 
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entity.mobs.FreyrSwordEntity;
 import net.soulsweaponry.registry.DamageSourceRegistry;
@@ -33,27 +33,27 @@ public class FreyrSwordGoal extends Goal {
     
     public FreyrSwordGoal(FreyrSwordEntity entity) {
         this.entity = entity;
-        this.setControls(EnumSet.of(Control.MOVE, Control.LOOK));
+        this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
     @Override
-    public boolean canStart() {
+    public boolean canUse() {
         LivingEntity target = this.entity.getTarget();
-        return this.entity.getOwner() != null && target != null && target.isAlive() && this.entity.canTarget(target);
+        return this.entity.getOwner() != null && target != null && target.isAlive() && this.entity.canAttack(target);
     }
 
     @Override
-    public boolean shouldContinue() {
+    public boolean canContinueToUse() {
         if (this.entity.getOwner() != null && this.entity.getTarget() != null) {
-            if (!this.entity.isBlockPosNullish(this.entity.getStationaryPos()) /* != null */ && this.entity.squaredDistanceTo(this.entity.getTarget()) > this.entity.getFollowRange()) {
+            if (!this.entity.isBlockPosNullish(this.entity.getStationaryPos()) /* != null */ && this.entity.distanceToSqr(this.entity.getTarget()) > this.entity.getFollowRange()) {
                 this.stop();
                 return false;
-            } else if (this.entity.getOwner().squaredDistanceTo(this.entity.getTarget()) > this.entity.getFollowRange()) {
+            } else if (this.entity.getOwner().distanceToSqr(this.entity.getTarget()) > this.entity.getFollowRange()) {
                 this.stop();
                 return false;
             }
         }
-        return super.shouldContinue();
+        return super.canContinueToUse();
     }
 
     @Override
@@ -68,34 +68,34 @@ public class FreyrSwordGoal extends Goal {
     public void tick() {
         LivingEntity target = this.entity.getTarget();
         if (target != null) {
-            this.attackTarget(target, this.entity.getWorld());
+            this.attackTarget(target, this.entity.level());
         }
     }
 
-    private void attackTarget(LivingEntity target, World world) {
+    private void attackTarget(LivingEntity target, Level world) {
         this.attackTicks++;
         if (this.attackTicks >= this.animationFrameCap*10) this.attackTicks = 0;
-        this.entity.getLookControl().lookAt(target);
-        Vec3d vecTarget = this.entity.getRotationVector().add(target.getPos());
-        this.entity.updatePosition(vecTarget.getX(), vecTarget.getY(), vecTarget.getZ());
+        this.entity.getLookControl().setLookAt(target);
+        Vec3 vecTarget = this.entity.getLookAngle().add(target.position());
+        this.entity.absMoveTo(vecTarget.x(), vecTarget.y(), vecTarget.z());
         this.entity.setAnimationAttacking(true);
-        DamageSource source = DamageSourceRegistry.create(this.entity.getWorld(), DamageSourceRegistry.FREYR_SWORD, this.entity, this.entity.getOwner());
-        if (this.entity.getWorld() instanceof ServerWorld serverWorld) {
+        DamageSource source = DamageSourceRegistry.create(this.entity.level(), DamageSourceRegistry.FREYR_SWORD, this.entity, this.entity.getOwner());
+        if (this.entity.level() instanceof ServerLevel serverWorld) {
             for (double[] hitFrame : this.hitFrames) {
                 if (this.attackTicks == hitFrame[0]) {
-                    if (target.damage(source, (float) (this.getAttackDamage(serverWorld, target) * hitFrame[1]))) {
-                        EnchantmentHelper.onTargetDamaged(serverWorld, target, source, this.entity.getStack());
-                        ParticleHandler.singleParticle(this.entity.getWorld(), ParticleTypes.SWEEP_ATTACK, target.getX(), target.getEyeY(), target.getZ(), 0, 0, 0);
-                        world.playSound(null, this.entity.getBlockPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.NEUTRAL, .8f, 1f);
+                    if (target.hurt(source, (float) (this.getAttackDamage(serverWorld, target) * hitFrame[1]))) {
+                        EnchantmentHelper.doPostAttackEffectsWithItemSource(serverWorld, target, source, this.entity.getStack());
+                        ParticleHandler.singleParticle(this.entity.level(), ParticleTypes.SWEEP_ATTACK, target.getX(), target.getEyeY(), target.getZ(), 0, 0, 0);
+                        world.playSound(null, this.entity.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.NEUTRAL, .8f, 1f);
                     }
                 }
             }
         }
     }
 
-    public float getAttackDamage(ServerWorld world, LivingEntity target) {
+    public float getAttackDamage(ServerLevel world, LivingEntity target) {
         return ConfigConstructor.sword_of_freyr_damage + ConfigConstructor.sword_of_freyr_entity_bonus_damage_per_level
                 * WeaponUtil.getUpgradeLevel(this.entity.getStack()) + ConfigConstructor.sword_of_freyr_entity_bonus_enchant_damage_mod
-                * EnchantmentHelper.getDamage(world, this.entity.getStack(), target, this.entity.getDamageSources().mobAttack(this.entity), 0);
+                * EnchantmentHelper.modifyDamage(world, this.entity.getStack(), target, this.entity.damageSources().mobAttack(this.entity), 0);
     }
 }

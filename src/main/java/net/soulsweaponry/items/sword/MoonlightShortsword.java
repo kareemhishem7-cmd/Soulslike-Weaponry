@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.sword;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.attackclick.ShootSmallMoonlight;
@@ -19,11 +19,11 @@ public class MoonlightShortsword extends ModdedSword {
             (int) ConfigConstructor.moonlight_shortsword_projectile_cooldown_with_lunar_herald_effect
     );
 
-    public MoonlightShortsword(ToolMaterial toolMaterial, Settings settings) {
+    public MoonlightShortsword(Tier toolMaterial, Properties settings) {
         this(toolMaterial, (int) ConfigConstructor.moonlight_shortsword_damage, ConfigConstructor.moonlight_shortsword_attack_speed, settings);
     }
 
-    public MoonlightShortsword(ToolMaterial toolMaterial, int attackDamage, float attackSpeed, Settings settings) {
+    public MoonlightShortsword(Tier toolMaterial, int attackDamage, float attackSpeed, Properties settings) {
         super(toolMaterial, attackDamage, attackSpeed, settings);
         this.addAbility(SHOOT_SMALL_MOONLIGHT);
     }

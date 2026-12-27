@@ -1,8 +1,8 @@
 package net.soulsweaponry.api.entitystats;
 
-import net.minecraft.entity.EntityDimensions;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entitydata.PostureData;
 import net.soulsweaponry.registry.AttributeRegistry;
@@ -30,7 +30,7 @@ public class EntityPosture {
      * </p>
      */
     public static int getMaxPostureLoss(LivingEntity entity) {
-        if (entity instanceof PlayerEntity player && entity.getWorld().isClient) {
+        if (entity instanceof Player player && entity.level().isClientSide) {
             return PostureData.getMaxPosture(player);
         }
         Optional<EntityStats> op = EntityStatsUtil.getStats(entity);
@@ -44,13 +44,13 @@ public class EntityPosture {
                 base = Math.round(stats.base_posture_unit);
             }
         }
-        var inst = entity.getAttributeInstance(AttributeRegistry.BASE_POSTURE_INCREASE);
+        var inst = entity.getAttribute(AttributeRegistry.BASE_POSTURE_INCREASE);
         double bonus = inst != null ? inst.getValue() : 0f;
         base += (int) bonus;
         EntityDimensions dimensions = entity.getDimensions(entity.getPose());
         float volume = dimensions.height() * dimensions.width() * dimensions.width();
         int value = (int) (base * (1 + Math.log1p(volume) / 3.5));
-        if (entity instanceof PlayerEntity player) {
+        if (entity instanceof Player player) {
             PostureData.updateMaxPosture(player, value);
         }
         return value;
@@ -85,7 +85,7 @@ public class EntityPosture {
         float base = EntityStatsUtil.getStats(entity)
                 .map(s -> s.posture_loss_buildup_resistance)
                 .orElse(ConfigConstructor.base_posture_buildup_resistance_unless_overridden);
-        var inst = entity.getAttributeInstance(AttributeRegistry.POSTURE_BUILDUP_RESISTANCE);
+        var inst = entity.getAttribute(AttributeRegistry.POSTURE_BUILDUP_RESISTANCE);
         float bonus = inst != null ? (float) inst.getValue() : 0f;
         return base + bonus;
     }

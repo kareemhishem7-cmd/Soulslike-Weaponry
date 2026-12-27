@@ -1,22 +1,28 @@
 package net.soulsweaponry.entity.mobs;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnReason;
+import net.minecraft.core.BlockPos;
 import net.minecraft.entity.ai.goal.*;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.TameableEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.random.Random;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.ServerWorldAccess;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.config.ConfigConstructor;
 
@@ -30,69 +36,69 @@ public class EvilForlorn extends Forlorn {
             Blocks.WARPED_WART_BLOCK, Blocks.WARPED_NYLIUM, Blocks.WARPED_STEM, Blocks.SHROOMLIGHT, Blocks.CRIMSON_STEM, Blocks.NETHER_WART_BLOCK, Blocks.BASALT
     );
 
-    public EvilForlorn(EntityType<? extends TameableEntity> entityType, World world) {
+    public EvilForlorn(EntityType<? extends TamableAnimal> entityType, Level world) {
         super(entityType, world);
-        this.setTamed(false, false);
+        this.setTame(false, false);
         Forlorn.initEquip(this, Collections.emptyMap());
-        this.experiencePoints = 20;
+        this.xpReward = 20;
     }
 
-    public static DefaultAttributeContainer.Builder createForlornAttributes() {
-        return MobEntity.createMobAttributes()
-        .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 250D)
-        .add(EntityAttributes.GENERIC_MAX_HEALTH, BossConfig.evil_forlorn_health)
-        .add(EntityAttributes.GENERIC_ARMOR, BossConfig.evil_forlorn_bonus_armor)
-        .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3000000003D)
-        .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 2.0D);
+    public static AttributeSupplier.Builder createForlornAttributes() {
+        return Mob.createMobAttributes()
+        .add(Attributes.FOLLOW_RANGE, 250D)
+        .add(Attributes.MAX_HEALTH, BossConfig.evil_forlorn_health)
+        .add(Attributes.ARMOR, BossConfig.evil_forlorn_bonus_armor)
+        .add(Attributes.MOVEMENT_SPEED, 0.3000000003D)
+        .add(Attributes.ATTACK_DAMAGE, 2.0D);
     }
     
     @Override
-    protected void initGoals() {
-        this.goalSelector.add(1, new MeleeAttackGoal(this, 1.0D, true));
-        this.goalSelector.add(8, new WanderAroundFarGoal(this, 1.0D));
-        this.goalSelector.add(10, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
-        this.goalSelector.add(10, new LookAroundGoal(this));
-        this.targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-        this.targetSelector.add(4, (new RevengeGoal(this)).setGroupRevenge());
+    protected void registerGoals() {
+        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0D, true));
+        this.goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 1.0D));
+        this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(4, (new HurtByTargetGoal(this)).setAlertOthers());
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().getDifficulty() == Difficulty.PEACEFUL && !getWorld().isClient) {
+        if (this.level().getDifficulty() == Difficulty.PEACEFUL && !level().isClientSide) {
             this.discard();
         }
-        if (this.isInLava() && this.age % 10 == 0) {
-            this.damage(this.getDamageSources().magic(), 1f);
+        if (this.isInLava() && this.tickCount % 10 == 0) {
+            this.hurt(this.damageSources().magic(), 1f);
         }
     }
 
     @Override
-    public boolean isGlowing() {
+    public boolean isCurrentlyGlowing() {
         return true;
     }
 
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return true;
     }
 
     @Override
-    public int getTeamColorValue() {
+    public int getTeamColor() {
         return 0x9e0010;
     }
 
     @Override
-    public boolean canSpawn(WorldView view) {
-        BlockState state = this.getWorld().getBlockState(this.getBlockPos());
-        return view.doesNotIntersectEntities(this) && !getWorld().containsFluid(this.getBoundingBox())
-                && state.getBlock().canMobSpawnInside(state)
-                && getWorld().getDifficulty() != Difficulty.PEACEFUL
-                && !BLOCK_BLACKLIST.contains(this.getWorld().getBlockState(this.getBlockPos().down()).getBlock())
+    public boolean checkSpawnObstruction(LevelReader view) {
+        BlockState state = this.level().getBlockState(this.blockPosition());
+        return view.isUnobstructed(this) && !level().containsAnyLiquid(this.getBoundingBox())
+                && state.getBlock().isPossibleToRespawnInThis(state)
+                && level().getDifficulty() != Difficulty.PEACEFUL
+                && !BLOCK_BLACKLIST.contains(this.level().getBlockState(this.blockPosition().below()).getBlock())
                 && this.getBlockY() < 100 && this.getBlockY() > 40;
     }
 
-    public static boolean canSpawn(EntityType<EvilForlorn> evilForlornEntityType, ServerWorldAccess world, SpawnReason spawnReason, BlockPos blockPos, Random random) {
+    public static boolean canSpawn(EntityType<EvilForlorn> evilForlornEntityType, ServerLevelAccessor world, MobSpawnType spawnReason, BlockPos blockPos, RandomSource random) {
         return EvilForlorn.canSpawn;
     }
 }

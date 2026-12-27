@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.item;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.scythe.SoulReaper;
 import software.bernie.geckolib.model.GeoModel;
@@ -8,18 +8,18 @@ import software.bernie.geckolib.model.GeoModel;
 public class SoulReaperModel extends GeoModel<SoulReaper> {
 
     @Override
-    public Identifier getAnimationResource(SoulReaper animatable) {
-        return Identifier.of(SoulsWeaponry.ModId, "animations/soul_reaper.animation.json");
+    public ResourceLocation getAnimationResource(SoulReaper animatable) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "animations/soul_reaper.animation.json");
     }
 
     @Override
-    public Identifier getModelResource(SoulReaper object) {
-        return Identifier.of(SoulsWeaponry.ModId, "geo/soul_reaper.geo.json");
+    public ResourceLocation getModelResource(SoulReaper object) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/soul_reaper.geo.json");
     }
 
     @Override
-    public Identifier getTextureResource(SoulReaper object) {
-        return Identifier.of(SoulsWeaponry.ModId, "textures/item/soul_reaper.png");
+    public ResourceLocation getTextureResource(SoulReaper object) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/item/soul_reaper.png");
     }
     
 }

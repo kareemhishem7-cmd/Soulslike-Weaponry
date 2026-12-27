@@ -1,29 +1,29 @@
 package net.soulsweaponry.items.abilities.targetdamaged;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IAbility;
 
 import java.util.List;
 
-public record BloodlossInVicinity(StatusEffectInstance... effectInstance) implements IAbility {
+public record BloodlossInVicinity(MobEffectInstance... effectInstance) implements IAbility {
 
     @Override
     public void onTargetBleedTrigger(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        for (StatusEffectInstance effect : effectInstance) {
-            attacker.addStatusEffect(new StatusEffectInstance(effect));
+        for (MobEffectInstance effect : effectInstance) {
+            attacker.addEffect(new MobEffectInstance(effect));
         }
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.scent_of_blood").formatted(Formatting.WHITE),
-                Text.translatable("tooltip.soulsweapons.scent_of_blood.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.scent_of_blood.2").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.scent_of_blood").withStyle(ChatFormatting.WHITE),
+                Component.translatable("tooltip.soulsweapons.scent_of_blood.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.scent_of_blood.2").withStyle(ChatFormatting.GRAY)
         );
     }
 }

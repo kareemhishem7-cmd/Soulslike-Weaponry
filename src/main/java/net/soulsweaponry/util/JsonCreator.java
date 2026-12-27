@@ -1,16 +1,14 @@
 package net.soulsweaponry.util;
 
 import java.util.ArrayList;
-
+import net.minecraft.resources.ResourceLocation;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-
-import net.minecraft.util.Identifier;
 
 public class JsonCreator {
     
     public static JsonObject createShapedRecipeJson(ArrayList<Character> keys, 
-        ArrayList<Identifier> items, ArrayList<String> type, ArrayList<String> pattern, Identifier output) {
+        ArrayList<ResourceLocation> items, ArrayList<String> type, ArrayList<String> pattern, ResourceLocation output) {
         
         JsonObject json = new JsonObject();
         json.addProperty("type", "minecraft:crafting_shaped");
@@ -59,7 +57,7 @@ public class JsonCreator {
         return json;
     }
 
-    public static JsonObject createSmithingRecipeJson(String baseType, Identifier baseIdentifier, String additionType, Identifier additionIdentifier, Identifier output) {
+    public static JsonObject createSmithingRecipeJson(String baseType, ResourceLocation baseIdentifier, String additionType, ResourceLocation additionIdentifier, ResourceLocation output) {
         
         JsonObject json = new JsonObject();
         json.addProperty("type", "minecraft:smithing_transform");
@@ -83,7 +81,7 @@ public class JsonCreator {
         return json;
     }
 
-    public static JsonObject createShapelessRecipeJson(ArrayList<ArrayList<Object>> ingredients, Identifier output, int outputCount) {
+    public static JsonObject createShapelessRecipeJson(ArrayList<ArrayList<Object>> ingredients, ResourceLocation output, int outputCount) {
 
         JsonObject json = new JsonObject();
         json.addProperty("type", "minecraft:crafting_shapeless");
@@ -128,7 +126,7 @@ public class JsonCreator {
         return json;
     }
 
-    public static JsonObject createSmeltingRecipeJson(String ingredientType, Identifier ingredientId, Identifier output, double expirience, int cookingtime) {
+    public static JsonObject createSmeltingRecipeJson(String ingredientType, ResourceLocation ingredientId, ResourceLocation output, double expirience, int cookingtime) {
         
         JsonObject json = new JsonObject();
         json.addProperty("type", "minecraft:smelting");

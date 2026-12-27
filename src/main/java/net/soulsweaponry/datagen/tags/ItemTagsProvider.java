@@ -3,11 +3,11 @@ package net.soulsweaponry.datagen.tags;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.soulsweaponry.registry.ArmorRegistry;
 import net.soulsweaponry.registry.GunRegistry;
 import net.soulsweaponry.registry.ItemRegistry;
@@ -34,93 +34,93 @@ public class ItemTagsProvider extends FabricTagProvider.ItemTagProvider {
     public static final List<Item> HEAVY_WEAPONS = new ArrayList<>();
     public static final List<Item> SOUL_HARVESTING_WEAPONS = new ArrayList<>();
 
-    public ItemTagsProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> completableFuture) {
+    public ItemTagsProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> completableFuture) {
         super(output, completableFuture);
     }
 
     @Override
-    protected void configure(RegistryWrapper.WrapperLookup wrapperLookup) {
-        this.getOrCreateTagBuilder(ModTags.Items.GUNS)
+    protected void addTags(HolderLookup.Provider wrapperLookup) {
+        this.tag(ModTags.Items.GUNS)
                 .add(GunRegistry.BLUNDERBUSS)
                 .add(GunRegistry.GATLING_GUN)
                 .add(GunRegistry.HUNTER_CANNON)
                 .add(GunRegistry.HUNTER_PISTOL);
 
-        this.getOrCreateTagBuilder(ModTags.Items.GUN_ENCHANTABLE)
+        this.tag(ModTags.Items.GUN_ENCHANTABLE)
                 .addTag(ModTags.Items.GUNS);
 
-        this.getOrCreateTagBuilder(ItemTags.PICKAXES)
+        this.tag(ItemTags.PICKAXES)
                 .add(ItemRegistry.MOONSTONE_PICKAXE);
 
-        this.getOrCreateTagBuilder(ItemTags.HOES)
+        this.tag(ItemTags.HOES)
                 .add(ItemRegistry.MOONSTONE_HOE);
 
-        this.getOrCreateTagBuilder(ItemTags.SHOVELS)
+        this.tag(ItemTags.SHOVELS)
                 .add(ItemRegistry.MOONSTONE_SHOVEL);
 
-        this.getOrCreateTagBuilder(ItemTags.AXES)
+        this.tag(ItemTags.AXES)
                 .add(AXES.toArray(Item[]::new))
                 .add(ItemRegistry.MOONSTONE_AXE);
 
-        this.getOrCreateTagBuilder(ItemTags.SWORDS)
+        this.tag(ItemTags.SWORDS)
                 .add(SWORDS.toArray(Item[]::new));
 
-        this.getOrCreateTagBuilder(ItemTags.BOW_ENCHANTABLE)
+        this.tag(ItemTags.BOW_ENCHANTABLE)
                 .add(BOWS.toArray(Item[]::new));
 
-        this.getOrCreateTagBuilder(ConventionalItemTags.BOW_TOOLS)
+        this.tag(ConventionalItemTags.BOW_TOOLS)
                 .add(BOWS.toArray(Item[]::new));
 
-        this.getOrCreateTagBuilder(ItemTags.CROSSBOW_ENCHANTABLE)
+        this.tag(ItemTags.CROSSBOW_ENCHANTABLE)
                 .add(CROSSBOWS.toArray(Item[]::new));
 
-        this.getOrCreateTagBuilder(ConventionalItemTags.CROSSBOW_TOOLS)
+        this.tag(ConventionalItemTags.CROSSBOW_TOOLS)
                 .add(CROSSBOWS.toArray(Item[]::new));
 
-        this.getOrCreateTagBuilder(ConventionalItemTags.ARMORS)
+        this.tag(ConventionalItemTags.ARMORS)
                 .add(ARMORS.toArray(Item[]::new));
 
-        this.getOrCreateTagBuilder(ItemTags.MACE_ENCHANTABLE)
+        this.tag(ItemTags.MACE_ENCHANTABLE)
                 .add(MACES.toArray(Item[]::new));
 
-        this.getOrCreateTagBuilder(ConventionalItemTags.MELEE_WEAPON_TOOLS)
+        this.tag(ConventionalItemTags.MELEE_WEAPON_TOOLS)
                 .add(SWORDS.toArray(Item[]::new))
                 .add(MACES.toArray(Item[]::new))
                 .add(AXES.toArray(Item[]::new));
 
-        this.getOrCreateTagBuilder(ModTags.Items.HEAVY_WEAPONS)
+        this.tag(ModTags.Items.HEAVY_WEAPONS)
                 .add(HEAVY_WEAPONS.toArray(Item[]::new));
 
-        this.getOrCreateTagBuilder(ModTags.Items.SCYTHES)
+        this.tag(ModTags.Items.SCYTHES)
                 .add(WeaponRegistry.DARKIN_SCYTHE_PRE)
                 .add(WeaponRegistry.DARKIN_SCYTHE_PRIME)
                 .add(WeaponRegistry.SHADOW_ASSASSIN_SCYTHE)
                 .add(WeaponRegistry.SOUL_REAPER)
                 .add(WeaponRegistry.FORLORN_SCYTHE);
 
-        this.getOrCreateTagBuilder(ModTags.Items.SUMMONABLE_WEAPONS)
+        this.tag(ModTags.Items.SUMMONABLE_WEAPONS)
                 .add(WeaponRegistry.FREYR_SWORD);
 
-        this.getOrCreateTagBuilder(ModTags.Items.STAVES)
+        this.tag(ModTags.Items.STAVES)
                 .add(WeaponRegistry.DRAGON_STAFF)
                 .add(WeaponRegistry.WITHERED_WABBAJACK);
 
-        this.getOrCreateTagBuilder(ModTags.Items.UPGRADABLE_MOONLIGHT_SWORDS)
+        this.tag(ModTags.Items.UPGRADABLE_MOONLIGHT_SWORDS)
                 .add(WeaponRegistry.MOONLIGHT_GREATSWORD)
                 .add(WeaponRegistry.MOONLIGHT_SHORTSWORD);
 
-        this.getOrCreateTagBuilder(ModTags.Items.SOUL_HARVESTING_WEAPONS)
+        this.tag(ModTags.Items.SOUL_HARVESTING_WEAPONS)
                 .add(SOUL_HARVESTING_WEAPONS.toArray(Item[]::new));
 
-        this.getOrCreateTagBuilder(ModTags.Items.DRAGONBANE_MATERIAL)
+        this.tag(ModTags.Items.DRAGONBANE_MATERIAL)
                 .add(Items.NETHERITE_INGOT)
-                .addOptional(Identifier.of("iceandfire", "dragonbone"));
+                .addOptional(ResourceLocation.fromNamespaceAndPath("iceandfire", "dragonbone"));
 
-        this.getOrCreateTagBuilder(ModTags.Items.DUO_BOSS_SOULS)
+        this.tag(ModTags.Items.DUO_BOSS_SOULS)
                 .add(ItemRegistry.LORD_SOUL_DAY_STALKER)
                 .add(ItemRegistry.LORD_SOUL_NIGHT_PROWLER);
 
-        this.getOrCreateTagBuilder(ModTags.Items.LORD_SOUL)
+        this.tag(ModTags.Items.LORD_SOUL)
                 .add(ItemRegistry.LORD_SOUL_VOID)
                 .add(ItemRegistry.LORD_SOUL_DARK)
                 .add(ItemRegistry.LORD_SOUL_RED)
@@ -130,19 +130,19 @@ public class ItemTagsProvider extends FabricTagProvider.ItemTagProvider {
                 .add(ItemRegistry.LORD_SOUL_NIGHT_PROWLER)
                 .add(ItemRegistry.LORD_SOUL_DAY_STALKER);
 
-        this.getOrCreateTagBuilder(ModTags.Items.LOST_SOUL)
+        this.tag(ModTags.Items.LOST_SOUL)
                 .add(ItemRegistry.LOST_SOUL)
-                .addOptional(Identifier.of("terramity", "lost_soul"));
+                .addOptional(ResourceLocation.fromNamespaceAndPath("terramity", "lost_soul"));
 
-        this.getOrCreateTagBuilder(ModTags.Items.DEMON_HEARTS)
+        this.tag(ModTags.Items.DEMON_HEARTS)
                 .add(ItemRegistry.DEMON_HEART)
-                .addOptional(Identifier.of("bewitchment", "demon_heart"));
+                .addOptional(ResourceLocation.fromNamespaceAndPath("bewitchment", "demon_heart"));
 
-        this.getOrCreateTagBuilder(ModTags.Items.LOST_SOUL_REPAIR)
+        this.tag(ModTags.Items.LOST_SOUL_REPAIR)
                 .add(ItemRegistry.SOUL_INGOT)
                 .addTag(ModTags.Items.LOST_SOUL);
 
-        this.getOrCreateTagBuilder(ModTags.Items.TRICK_WEAPONS)
+        this.tag(ModTags.Items.TRICK_WEAPONS)
                 .add(WeaponRegistry.KIRKHAMMER)
                 .add(WeaponRegistry.HOLY_MOONLIGHT_GREATSWORD)
                 .add(WeaponRegistry.HOLY_MOONLIGHT_SWORD)
@@ -151,26 +151,26 @@ public class ItemTagsProvider extends FabricTagProvider.ItemTagProvider {
                 .add(WeaponRegistry.SIMONS_BLADE)
                 .add(WeaponRegistry.HOLY_GREATSWORD);
 
-        this.getOrCreateTagBuilder(ConventionalItemTags.MUSIC_DISCS)
+        this.tag(ConventionalItemTags.MUSIC_DISCS)
                 .add(ItemRegistry.CHUNGUS_DISC)
                 .add(ItemRegistry.DRAUGR_BOSS_DISC)
                 .add(ItemRegistry.FALLEN_ICON_DISC);
 
-        this.getOrCreateTagBuilder(ModTags.Items.MELEE_ITEM_UPGRADABLES)
+        this.tag(ModTags.Items.MELEE_ITEM_UPGRADABLES)
                 .addTag(ConventionalItemTags.MELEE_WEAPON_TOOLS);
 
-        this.getOrCreateTagBuilder(ModTags.Items.RANGED_ITEM_UPGRADABLES)
+        this.tag(ModTags.Items.RANGED_ITEM_UPGRADABLES)
                 .addTag(ConventionalItemTags.BOW_TOOLS)
                 .addTag(ConventionalItemTags.CROSSBOW_TOOLS);
 
-        this.getOrCreateTagBuilder(ItemTags.HEAD_ARMOR)
+        this.tag(ItemTags.HEAD_ARMOR)
                 .add(ArmorRegistry.CHAOS_CROWN)
                 .add(ArmorRegistry.CHAOS_HELMET)
                 .add(ArmorRegistry.FORLORN_HELMET)
                 .add(ArmorRegistry.SOUL_INGOT_HELMET)
                 .add(ArmorRegistry.SOUL_ROBES_HELMET);
 
-        this.getOrCreateTagBuilder(ItemTags.CHEST_ARMOR)
+        this.tag(ItemTags.CHEST_ARMOR)
                 .add(ArmorRegistry.ARKENPLATE)
                 .add(ArmorRegistry.CHAOS_ROBES)
                 .add(ArmorRegistry.ENHANCED_ARKENPLATE)
@@ -180,12 +180,12 @@ public class ItemTagsProvider extends FabricTagProvider.ItemTagProvider {
                 .add(ArmorRegistry.SOUL_INGOT_CHESTPLATE)
                 .add(ArmorRegistry.SOUL_ROBES_CHESTPLATE);
 
-        this.getOrCreateTagBuilder(ItemTags.LEG_ARMOR)
+        this.tag(ItemTags.LEG_ARMOR)
                 .add(ArmorRegistry.FORLORN_LEGGINGS)
                 .add(ArmorRegistry.SOUL_INGOT_LEGGINGS)
                 .add(ArmorRegistry.SOUL_ROBES_LEGGINGS);
 
-        this.getOrCreateTagBuilder(ItemTags.FOOT_ARMOR)
+        this.tag(ItemTags.FOOT_ARMOR)
                 .add(ArmorRegistry.FORLORN_BOOTS)
                 .add(ArmorRegistry.SOUL_INGOT_BOOTS)
                 .add(ArmorRegistry.SOUL_ROBES_BOOTS);

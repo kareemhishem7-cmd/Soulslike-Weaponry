@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.sword;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.inventorytick.SoulOfCinder;
@@ -26,7 +26,7 @@ public class GuinsoosRageblade extends ModdedSword {
             ConfigConstructor.rageblade_soul_of_cinder_bonus_amp_per_lvl
     );
 
-    public GuinsoosRageblade(ToolMaterial toolMaterial, Settings settings) {
+    public GuinsoosRageblade(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.rageblade_damage, ConfigConstructor.rageblade_attack_speed, settings);
         this.addAbility(HASTE_POST_HIT, SOUL_OF_CINDER);
     }

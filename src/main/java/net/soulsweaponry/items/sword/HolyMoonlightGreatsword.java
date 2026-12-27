@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.sword;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.bonusdamage.UndeadBonus;
@@ -38,7 +38,7 @@ public class HolyMoonlightGreatsword extends ModdedSword {
             (int) ConfigConstructor.holy_moonlight_moonfall_reduced_cooldown_per_moon_herald_effect_amp
     );
 
-    public HolyMoonlightGreatsword(ToolMaterial toolMaterial, Settings settings) {
+    public HolyMoonlightGreatsword(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.holy_moonlight_greatsword_damage, ConfigConstructor.holy_moonlight_greatsword_attack_speed, settings);
         this.addAbility(MOONFALL, UNDEAD_BONUS, ESSENCE_NEEDED, GIVES_ESSENCE);
     }

@@ -1,13 +1,13 @@
 package net.soulsweaponry.items.abilities.inventorytick;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.registry.EffectRegistry;
 import net.soulsweaponry.util.WeaponUtil;
@@ -17,15 +17,15 @@ import java.util.List;
 public record Exalt(float ampPerMissingHealthPercent, float bonusPerLvl, int maxAmp, float maxPerLvl, int duration) implements IAbility {
 
     @Override
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
+    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
         if (entity instanceof LivingEntity living) {
-            if (living.isOnFire() && living.age % 20 == 0) {
-                living.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 0, false, false));
+            if (living.isOnFire() && living.tickCount % 20 == 0) {
+                living.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 0, false, false));
             }
             if (living.getHealth() < living.getMaxHealth()) {
                 int amp = this.getExaltAmplifier(living, stack);
                 boolean visible = amp > 2 + this.maxPerLvl * WeaponUtil.getUpgradeLevel(stack);
-                living.addStatusEffect(new StatusEffectInstance(EffectRegistry.EXALTED, this.duration, amp, false, visible));
+                living.addEffect(new MobEffectInstance(EffectRegistry.EXALTED, this.duration, amp, false, visible));
             }
         }
     }
@@ -51,12 +51,12 @@ public record Exalt(float ampPerMissingHealthPercent, float bonusPerLvl, int max
 
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.exalt").formatted(Formatting.RED),
-                Text.translatable("tooltip.soulsweapons.exalt.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.exalt.2").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.exalt.3").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.exalt").withStyle(ChatFormatting.RED),
+                Component.translatable("tooltip.soulsweapons.exalt.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.exalt.2").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.exalt.3").withStyle(ChatFormatting.GRAY)
         );
     }
 }

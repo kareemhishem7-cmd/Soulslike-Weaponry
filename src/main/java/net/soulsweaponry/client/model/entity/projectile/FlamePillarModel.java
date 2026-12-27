@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.entity.projectile;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.entity.projectile.noclip.FlamePillar;
 import software.bernie.geckolib.model.GeoModel;
@@ -8,17 +8,17 @@ import software.bernie.geckolib.model.GeoModel;
 public class FlamePillarModel extends GeoModel<FlamePillar> {
 
     @Override
-    public Identifier getAnimationResource(FlamePillar animatable) {
-        return Identifier.of(SoulsWeaponry.ModId, "animations/entity/holy_moonlight_pillar.animation.json");
+    public ResourceLocation getAnimationResource(FlamePillar animatable) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "animations/entity/holy_moonlight_pillar.animation.json");
     }
 
     @Override
-    public Identifier getModelResource(FlamePillar object) {
-        return Identifier.of(SoulsWeaponry.ModId, "geo/entity/holy_moonlight_pillar.geo.json");
+    public ResourceLocation getModelResource(FlamePillar object) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/entity/holy_moonlight_pillar.geo.json");
     }
 
     @Override
-    public Identifier getTextureResource(FlamePillar object) {
-        return Identifier.of(SoulsWeaponry.ModId, "textures/entity/flame_pillar.png");
+    public ResourceLocation getTextureResource(FlamePillar object) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/flame_pillar.png");
     }
 }

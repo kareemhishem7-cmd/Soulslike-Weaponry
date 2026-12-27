@@ -1,21 +1,21 @@
 package net.soulsweaponry.entity.projectile;
 
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.entitydata.ReturningProjectileData;
 import net.soulsweaponry.mixin.PersistentProjectileEntityAccessor;
 import org.jetbrains.annotations.Nullable;
@@ -30,15 +30,15 @@ public abstract class ReturningProjectile extends ModPersistentProjectile {
     public static final String DEALT_DAMAGE = "DealtDamage";
     public static final String SHOULD_RETURN = "ShouldReturn";
 
-    public ReturningProjectile(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
+    public ReturningProjectile(EntityType<? extends AbstractArrow> entityType, Level world) {
         super(entityType, world);
-        this.ignoreCameraFrustum = true;
+        this.noCulling = true;
         this.setAllowArrowSticking(false);
     }
 
-    public ReturningProjectile(EntityType<? extends PersistentProjectileEntity> type, LivingEntity owner, World world, ItemStack weaponStack) {
+    public ReturningProjectile(EntityType<? extends AbstractArrow> type, LivingEntity owner, Level world, ItemStack weaponStack) {
         super(type, owner, world, weaponStack, weaponStack);
-        this.ignoreCameraFrustum = true;
+        this.noCulling = true;
         this.setAllowArrowSticking(false);
     }
 
@@ -47,30 +47,30 @@ public abstract class ReturningProjectile extends ModPersistentProjectile {
     public abstract double getReturnSpeed(ItemStack stack);
 
     @Override
-    protected void onEntityHit(EntityHitResult entityHitResult) {
+    protected void onHitEntity(EntityHitResult entityHitResult) {
         Entity owner = this.getOwner() == null ? this : this.getOwner();
         Entity entity = entityHitResult.getEntity();
-        DamageSource damageSource = this.getDamageSources().trident(this, owner);
+        DamageSource damageSource = this.damageSources().trident(this, owner);
         this.dealtDamage = true;
         if (this.collide(owner, entity, damageSource, this.getDamage(entity))) {
             if (entity.getType() == EntityType.ENDERMAN) {
                 return;
             }
-            if (this.getWorld() instanceof ServerWorld serverWorld) {
-                EnchantmentHelper.onTargetDamaged(serverWorld, entity, damageSource, this.getWeaponStack());
+            if (this.level() instanceof ServerLevel serverWorld) {
+                EnchantmentHelper.doPostAttackEffectsWithItemSource(serverWorld, entity, damageSource, this.getWeaponItem());
             }
             if (entity instanceof LivingEntity livingEntity) {
-                this.knockback(livingEntity, damageSource);
-                this.onHit(livingEntity);
+                this.doKnockback(livingEntity, damageSource);
+                this.doPostHurtEffects(livingEntity);
             }
         }
-        this.setVelocity(this.getVelocity().multiply(-0.01, -0.1, -0.01));
+        this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01, -0.1, -0.01));
     }
 
-    public void saveOnPlayer(PlayerEntity player) {
-        UUID uuid = this.getUuid();
+    public void saveOnPlayer(Player player) {
+        UUID uuid = this.getUUID();
         UUID prevUuid = ReturningProjectileData.getReturningProjectileUuid(player);
-        if (player.getWorld() instanceof ServerWorld serverWorld) {
+        if (player.level() instanceof ServerLevel serverWorld) {
             if (prevUuid == null) {
                 ReturningProjectileData.setReturningProjectileUuid(player, uuid);
                 prevUuid = uuid;
@@ -85,44 +85,44 @@ public abstract class ReturningProjectile extends ModPersistentProjectile {
 
     @Override
     public void tick() {
-        if (this.inGroundTime > 4 || age > 60) {
+        if (this.inGroundTime > 4 || tickCount > 60) {
             this.dealtDamage = true;
         }
-        if (!this.inGround && age > 60) {
+        if (!this.inGround && tickCount > 60) {
             this.setShouldReturn(true);
         }
         Entity owner = this.getOwner();
-        double returnSpeed = this.getReturnSpeed(this.asItemStack());
-        if (this.shouldReturn() && (this.dealtDamage || this.isNoClip()) && owner != null) {
-            this.setNoClip(true);
-            Vec3d vec3d = owner.getEyePos().subtract(this.getPos());
+        double returnSpeed = this.getReturnSpeed(this.getPickupItem());
+        if (this.shouldReturn() && (this.dealtDamage || this.isNoPhysics()) && owner != null) {
+            this.setNoPhysics(true);
+            Vec3 vec3d = owner.getEyePosition().subtract(this.position());
             //Note: When dying while it returns, it can get stuck inside the ground. Calling it back again fixes this though.
             if (!this.isOwnerAlive()) {
-                this.setNoClip(false);
+                this.setNoPhysics(false);
                 this.setShouldReturn(false);
             } else {
-                this.setPos(this.getX(), this.getY() + vec3d.y * 0.015 * returnSpeed, this.getZ());
-                if (this.getWorld().isClient) {
-                    this.lastRenderY = this.getY();
+                this.setPosRaw(this.getX(), this.getY() + vec3d.y * 0.015 * returnSpeed, this.getZ());
+                if (this.level().isClientSide) {
+                    this.yOld = this.getY();
                 }
                 double d = 0.05 * returnSpeed;
-                this.setVelocity(this.getVelocity().multiply(0.95).add(vec3d.normalize().multiply(d)));
+                this.setDeltaMovement(this.getDeltaMovement().scale(0.95).add(vec3d.normalize().scale(d)));
                 this.returnTimer++;
-                DamageSource damageSource = this.getWorld().getDamageSources().trident(this, owner);
-                for (Entity entity1 : this.getWorld().getOtherEntities(this, this.getBoundingBox().expand(0.2D))) {
-                    if (entity1 instanceof LivingEntity target && !target.isTeammate(owner) && !this.isOwner(entity1)) {
+                DamageSource damageSource = this.level().damageSources().trident(this, owner);
+                for (Entity entity1 : this.level().getEntities(this, this.getBoundingBox().inflate(0.2D))) {
+                    if (entity1 instanceof LivingEntity target && !target.isAlliedTo(owner) && !this.ownedBy(entity1)) {
                         this.collide(owner, target, damageSource, this.getDamage(target));
                     }
                 }
             }
         }
-        if (this.pickupType != PickupPermission.DISALLOWED) {
-            for (Entity entity : this.getWorld().getOtherEntities(this, this.getBoundingBox())) {
-                if (entity instanceof PlayerEntity player && this.dealtDamage) {
+        if (this.pickup != Pickup.DISALLOWED) {
+            for (Entity entity : this.level().getEntities(this, this.getBoundingBox())) {
+                if (entity instanceof Player player && this.dealtDamage) {
                     if (this.getOwner() == null) {
                         this.insertStack(player);
                     } else {
-                        if (this.isOwner(player)) {
+                        if (this.ownedBy(player)) {
                             this.insertStack(player);
                         }
                     }
@@ -133,7 +133,7 @@ public abstract class ReturningProjectile extends ModPersistentProjectile {
     }
 
     @Override
-    protected void age() {
+    protected void tickDespawn() {
         PersistentProjectileEntityAccessor accessor = (PersistentProjectileEntityAccessor) this;
         accessor.setLife(accessor.getLife() + 1);
         if (accessor.getLife() >= 1200) {
@@ -141,24 +141,24 @@ public abstract class ReturningProjectile extends ModPersistentProjectile {
         }
     }
 
-    public void insertStack(PlayerEntity player) {
-        int slot = player.getInventory().selectedSlot;
-        if (!player.getInventory().getMainHandStack().isEmpty()) {
+    public void insertStack(Player player) {
+        int slot = player.getInventory().selected;
+        if (!player.getInventory().getSelected().isEmpty()) {
             slot = -1;
         }
-        boolean inserted = player.getInventory().insertStack(slot, this.asItemStack());
+        boolean inserted = player.getInventory().add(slot, this.getPickupItem());
         if (inserted) {
-            player.playSound(SoundEvents.ENTITY_ITEM_PICKUP, 1f, (float) this.random.nextGaussian() + .25f);
+            player.playSound(SoundEvents.ITEM_PICKUP, 1f, (float) this.random.nextGaussian() + .25f);
         }
         if (!inserted) {
-            this.dropStack(this.asItemStack(), 0.1f);
+            this.spawnAtLocation(this.getPickupItem(), 0.1f);
         }
         this.discard();
     }
 
     private void dropStack() {
-        if (!this.getWorld().isClient && this.pickupType == PersistentProjectileEntity.PickupPermission.ALLOWED) {
-            this.dropStack(this.asItemStack(), 0.1f);
+        if (!this.level().isClientSide && this.pickup == AbstractArrow.Pickup.ALLOWED) {
+            this.spawnAtLocation(this.getPickupItem(), 0.1f);
         }
         this.discard();
     }
@@ -168,14 +168,14 @@ public abstract class ReturningProjectile extends ModPersistentProjectile {
     }
 
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return true;
     }
 
     public void setShouldReturn(boolean bl) {
         this.dealtDamage = bl;
         this.shouldReturn = bl;
-        this.setNoClip(bl);
+        this.setNoPhysics(bl);
     }
 
     private boolean isOwnerAlive() {
@@ -183,18 +183,18 @@ public abstract class ReturningProjectile extends ModPersistentProjectile {
         if (entity == null || !entity.isAlive()) {
             return false;
         }
-        if (entity instanceof LivingEntity living && living.isDead()) {
+        if (entity instanceof LivingEntity living && living.isDeadOrDying()) {
             return false;
         }
-        return !(entity instanceof ServerPlayerEntity) || !entity.isSpectator();
+        return !(entity instanceof ServerPlayer) || !entity.isSpectator();
     }
 
     @Nullable
-    protected EntityHitResult getEntityCollision(Vec3d currentPosition, Vec3d nextPosition) {
+    protected EntityHitResult findHitEntity(Vec3 currentPosition, Vec3 nextPosition) {
         if (this.dealtDamage) {
             return null;
         }
-        return super.getEntityCollision(currentPosition, nextPosition);
+        return super.findHitEntity(currentPosition, nextPosition);
     }
 
     public int getReturnTimer() {
@@ -202,22 +202,22 @@ public abstract class ReturningProjectile extends ModPersistentProjectile {
     }
 
     @Override
-    protected boolean tryPickup(PlayerEntity player) {
-        int slot = player.getInventory().selectedSlot;
-        if (!player.getInventory().getMainHandStack().isEmpty()) {
+    protected boolean tryPickup(Player player) {
+        int slot = player.getInventory().selected;
+        if (!player.getInventory().getSelected().isEmpty()) {
             slot = -1;
         }
-        return super.tryPickup(player) || (this.isNoClip() && this.isOwner(player) && player.getInventory().insertStack(slot, this.asItemStack()));
+        return super.tryPickup(player) || (this.isNoPhysics() && this.ownedBy(player) && player.getInventory().add(slot, this.getPickupItem()));
     }
 
     @Override
-    protected SoundEvent getHitSound() {
-        return SoundEvents.ITEM_TRIDENT_HIT_GROUND;
+    protected SoundEvent getDefaultHitGroundSoundEvent() {
+        return SoundEvents.TRIDENT_HIT_GROUND;
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains(SHOULD_RETURN)) {
             this.shouldReturn = nbt.getBoolean(SHOULD_RETURN);
         }
@@ -228,15 +228,15 @@ public abstract class ReturningProjectile extends ModPersistentProjectile {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putBoolean(DEALT_DAMAGE, this.dealtDamage);
         nbt.putBoolean(SHOULD_RETURN, this.shouldReturn);
         nbt.putInt("ReturnTimer", this.returnTimer);
     }
 
     @Override
-    protected float getDragInWater() {
+    protected float getWaterInertia() {
         return 0.99f;
     }
 

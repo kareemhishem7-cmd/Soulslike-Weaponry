@@ -1,9 +1,9 @@
 package net.soulsweaponry.client.registry;
 
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.minecraft.client.render.entity.DragonFireballEntityRenderer;
-import net.minecraft.client.render.entity.EmptyEntityRenderer;
-import net.minecraft.client.render.entity.WitherSkullEntityRenderer;
+import net.minecraft.client.renderer.entity.DragonFireballRenderer;
+import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.entity.WitherSkullRenderer;
 import net.soulsweaponry.client.model.entity.projectile.*;
 import net.soulsweaponry.client.renderer.entity.mobs.*;
 import net.soulsweaponry.client.renderer.entity.projectile.*;
@@ -42,10 +42,10 @@ public class EntityModelRegistry {
         EntityRendererRegistry.register(EntityRegistry.DRAUPNIR_SPEAR_TYPE, DraupnirSpearEntityRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.FROST_GIANT, FrostGiantRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.RIME_SPECTRE, RimeSpectreRenderer::new);
-        EntityRendererRegistry.register(EntityRegistry.AREA_EFFECT_SPHERE, EmptyEntityRenderer::new);
-        EntityRendererRegistry.register(EntityRegistry.DRAGON_STAFF_PROJECTILE, DragonFireballEntityRenderer::new);
-        EntityRendererRegistry.register(EntityRegistry.WITHERED_WABBAJACK_PROJECTILE, WitherSkullEntityRenderer::new);
-        EntityRendererRegistry.register(EntityRegistry.CHAOS_SKULL, WitherSkullEntityRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.AREA_EFFECT_SPHERE, NoopRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.DRAGON_STAFF_PROJECTILE, DragonFireballRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.WITHERED_WABBAJACK_PROJECTILE, WitherSkullRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.CHAOS_SKULL, WitherSkullRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.CHAOS_ORB_ENTITY, ChaosOrbRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.SUNLIGHT_PROJECTILE_SMALL, (ctx) -> new MoonlightProjectileRenderer(ctx, new SunlightProjectileSmallModel()));
         EntityRendererRegistry.register(EntityRegistry.SUNLIGHT_PROJECTILE_BIG, (ctx) -> new MoonlightProjectileRenderer(ctx, new SunlightProjectileBigModel()));
@@ -55,28 +55,28 @@ public class EntityModelRegistry {
         EntityRendererRegistry.register(EntityRegistry.DAY_STALKER, DayStalkerRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.NIGHT_PROWLER, NightProwlerRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.NIGHT_SKULL, NightSkullRenderer::new);
-        EntityRendererRegistry.register(EntityRegistry.FOG_ENTITY, EmptyEntityRenderer::new);
-        EntityRendererRegistry.register(EntityRegistry.BLACKFLAME_SNAKE_ENTITY, EmptyEntityRenderer::new);
-        EntityRendererRegistry.register(EntityRegistry.NO_DRAG_WITHER_SKULL, WitherSkullEntityRenderer::new);
-        EntityRendererRegistry.register(EntityRegistry.DEATH_SPIRAL_ENTITY, EmptyEntityRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.FOG_ENTITY, NoopRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.BLACKFLAME_SNAKE_ENTITY, NoopRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.NO_DRAG_WITHER_SKULL, WitherSkullRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.DEATH_SPIRAL_ENTITY, NoopRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.NIGHTS_EDGE, NightsEdgeRenderer::new);
-        EntityRendererRegistry.register(EntityRegistry.NIGHT_WAVE, EmptyEntityRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.NIGHT_WAVE, NoopRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.FLAME_PILLAR, FlamePillarRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.KRAKEN_SLAYER_PROJECTILE, KrakenSlayerProjectileRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.MOONLIGHT_ARROW, MoonlightArrowRenderer::new);
-        EntityRendererRegistry.register(EntityRegistry.ARROW_STORM_ENTITY, EmptyEntityRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.ARROW_STORM_ENTITY, NoopRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.HOLY_MOONLIGHT_PILLAR, HolyMoonlightPillarRenderer::new);
-        EntityRendererRegistry.register(EntityRegistry.WARMUP_LIGHTNING, EmptyEntityRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.WARMUP_LIGHTNING, NoopRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.SOUL_REAPER_GHOST, SoulReaperGhostRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.GHOST_GLAIVE_TYPE, GhostGlaiveRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.MOONVEIL_HORIZONTAL, MoonveilWaveRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.MOONVEIL_VERTICAL, MoonveilWaveRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.BLACKFLAME_EXPLOSION_ENTITY, BlackflameExplosionEntityRenderer::new);
-        EntityRendererRegistry.register(EntityRegistry.ABSORBED_PROJECTILES_ORB_ENTITY, EmptyEntityRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.ABSORBED_PROJECTILES_ORB_ENTITY, NoopRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.SILVER_ARROW, SilverArrowRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.FROZEN_LIGHTNING, FrozenLightningRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.CHUNGUS_HEAD, ChungusHeadRenderer::new);
-        EntityRendererRegistry.register(EntityRegistry.AIR_COMBUSTION, EmptyEntityRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.AIR_COMBUSTION, NoopRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.MOLTEN_METAL, MoltenMetalRenderer::new);
     }
 }

@@ -1,10 +1,10 @@
 package net.soulsweaponry.items.abilities;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.entitydata.IEntityDataSaver;
 import net.soulsweaponry.entitydata.SummonsData;
 import net.soulsweaponry.util.WeaponUtil;
@@ -22,7 +22,7 @@ public interface ISummonAlliesAbility extends IAbility {
         SummonsData.addSummonUUID((IEntityDataSaver) user, summonUuid, this.getSummonsListId());
     }
 
-    default boolean canSummonEntity(ServerWorld world, LivingEntity user, String listId) {
+    default boolean canSummonEntity(ServerLevel world, LivingEntity user, String listId) {
         List<UUID> toRemove = new ArrayList<>();
         for (UUID prevUuid : SummonsData.getAliveSummons(user, listId)) {
             Entity entity = world.getEntity(prevUuid);
@@ -35,7 +35,7 @@ public interface ISummonAlliesAbility extends IAbility {
     }
 
     /**
-     * Increases the {@link EntityAttributes#GENERIC_MAX_HEALTH} and {@link EntityAttributes#GENERIC_ATTACK_DAMAGE}
+     * Increases the {@link Attributes#MAX_HEALTH} and {@link Attributes#ATTACK_DAMAGE}
      * based on {@code power} (souls).
      */
     default void updateStats(Entity entity, int power, ItemStack stack,
@@ -44,14 +44,14 @@ public interface ISummonAlliesAbility extends IAbility {
     ) {
         if (entity instanceof LivingEntity living) {
             int lvl = WeaponUtil.getUpgradeLevel(stack);
-            var maxHealth = living.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
+            var maxHealth = living.getAttribute(Attributes.MAX_HEALTH);
             if (maxHealth != null) {
                 double newMax = power * (bonusHealthPerPower + bonusHealthIncreasePerLvl * lvl);
                 newMax = living.getMaxHealth() + Math.min(maxBonusHealth, newMax);
                 maxHealth.setBaseValue(newMax);
                 living.setHealth((float) newMax);
             }
-            var atk = living.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE);
+            var atk = living.getAttribute(Attributes.ATTACK_DAMAGE);
             if (atk != null) {
                 double newDmg = power * (bonusAttackPerPower + bonusAttackIncreasePerLvl * lvl);
                 newDmg = atk.getValue() + Math.min(maxBonusAttack, newDmg);

@@ -3,10 +3,10 @@ package net.soulsweaponry.datagen.tags;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
-import net.minecraft.entity.EntityType;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.tag.EntityTypeTags;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.entity.EntityType;
 import net.soulsweaponry.registry.EntityRegistry;
 import net.soulsweaponry.util.ModTags;
 
@@ -14,13 +14,13 @@ import java.util.concurrent.CompletableFuture;
 
 public class EntityTagsProvider extends FabricTagProvider.EntityTypeTagProvider {
 
-    public EntityTagsProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> completableFuture) {
+    public EntityTagsProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> completableFuture) {
         super(output, completableFuture);
     }
 
     @Override
-    protected void configure(RegistryWrapper.WrapperLookup arg) {
-        this.getOrCreateTagBuilder(ModTags.Entities.RANGED_MOBS)
+    protected void addTags(HolderLookup.Provider arg) {
+        this.tag(ModTags.Entities.RANGED_MOBS)
                 .add(EntityType.SKELETON)
                 .add(EntityType.BLAZE)
                 .add(EntityType.GUARDIAN)
@@ -31,11 +31,11 @@ public class EntityTagsProvider extends FabricTagProvider.EntityTypeTagProvider 
                 .add(EntityType.SNOW_GOLEM)
                 .add(EntityType.WITCH)
                 .add(EntityType.WITHER);
-        this.getOrCreateTagBuilder(ModTags.Entities.SKELETONS)
+        this.tag(ModTags.Entities.SKELETONS)
                 .add(EntityType.SKELETON)
                 .add(EntityType.WITHER_SKELETON)
                 .add(EntityType.SKELETON_HORSE);
-        this.getOrCreateTagBuilder(ConventionalEntityTypeTags.BOSSES)
+        this.tag(ConventionalEntityTypeTags.BOSSES)
                 .add(EntityType.ENDER_DRAGON)
                 .add(EntityType.WITHER)
                 .add(EntityRegistry.ACCURSED_LORD_BOSS)
@@ -46,20 +46,20 @@ public class EntityTagsProvider extends FabricTagProvider.EntityTypeTagProvider 
                 .add(EntityRegistry.MOONKNIGHT)
                 .add(EntityRegistry.DAY_STALKER)
                 .add(EntityRegistry.NIGHT_PROWLER);
-        this.getOrCreateTagBuilder(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)
+        this.tag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)
                 .add(EntityRegistry.FROST_GIANT)
                 .add(EntityRegistry.RIME_SPECTRE);
-        this.getOrCreateTagBuilder(ModTags.Entities.DRAGONS)
+        this.tag(ModTags.Entities.DRAGONS)
                 .add(EntityType.ENDER_DRAGON)
-                .addOptional(Identifier.of("iceandfire", "ice_dragon"))
-                .addOptional(Identifier.of("iceandfire", "fire_dragon"))
-                .addOptional(Identifier.of("iceandfire", "lightning_dragon"));
-        this.getOrCreateTagBuilder(EntityTypeTags.ARROWS)
+                .addOptional(ResourceLocation.fromNamespaceAndPath("iceandfire", "ice_dragon"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("iceandfire", "fire_dragon"))
+                .addOptional(ResourceLocation.fromNamespaceAndPath("iceandfire", "lightning_dragon"));
+        this.tag(EntityTypeTags.ARROWS)
                 .add(EntityRegistry.MOONLIGHT_ARROW)
                 .add(EntityRegistry.SILVER_ARROW)
                 .add(EntityRegistry.KRAKEN_SLAYER_PROJECTILE)
                 .add(EntityRegistry.CHARGED_ARROW_ENTITY_TYPE);
-        this.getOrCreateTagBuilder(EntityTypeTags.IMPACT_PROJECTILES)
+        this.tag(EntityTypeTags.IMPACT_PROJECTILES)
                 .add(EntityRegistry.MOONLIGHT_ARROW)
                 .add(EntityRegistry.SILVER_ARROW)
                 .add(EntityRegistry.KRAKEN_SLAYER_PROJECTILE)
@@ -97,7 +97,7 @@ public class EntityTagsProvider extends FabricTagProvider.EntityTypeTagProvider 
                 .add(EntityRegistry.BLACKFLAME_EXPLOSION_ENTITY)
                 .add(EntityRegistry.MOLTEN_METAL)
                 .add(EntityRegistry.CHUNGUS_HEAD);
-        this.getOrCreateTagBuilder(EntityTypeTags.UNDEAD)
+        this.tag(EntityTypeTags.UNDEAD)
                 .add(EntityRegistry.CHAOS_MONARCH)
                 .add(EntityRegistry.DRAUGR_BOSS)
                 .add(EntityRegistry.FROST_GIANT)

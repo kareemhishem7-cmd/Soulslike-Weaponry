@@ -1,9 +1,9 @@
 package net.soulsweaponry.items.abilities.detonateground;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.items.hammer.Nightfall;
 import net.soulsweaponry.particles.ParticleEvents;
 import org.apache.logging.log4j.util.TriConsumer;
@@ -30,6 +30,6 @@ import java.util.Map;
  * @param onTrigger {@link TriConsumer} supplying {@code LivingEntity user, float fallDistance, ItemStack stack} to
  *                  add additional effects on impact in general, like spawning entities around the user, i.e. Flame Pillars
  */
-public record DetonateGroundAttributes(float baseExpansion, float expansionMod, float launchMod, float maxLaunchPower, float maxExpansion, float maxDamage, float fallDistanceDamageMod, float healMod, Map<ParticleEffect, Vec3d> particles, TriConsumer<LivingEntity, LivingEntity, Float> onEntityDamage, TriConsumer<LivingEntity, Float, ItemStack> onTrigger) {
+public record DetonateGroundAttributes(float baseExpansion, float expansionMod, float launchMod, float maxLaunchPower, float maxExpansion, float maxDamage, float fallDistanceDamageMod, float healMod, Map<ParticleOptions, Vec3> particles, TriConsumer<LivingEntity, LivingEntity, Float> onEntityDamage, TriConsumer<LivingEntity, Float, ItemStack> onTrigger) {
 
 }

@@ -1,15 +1,15 @@
 package net.soulsweaponry.items.abilities.stoppedusing;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.items.abilities.detonateground.DetonateGroundAbility;
 import net.soulsweaponry.items.abilities.detonateground.IDetonateGround;
 import net.soulsweaponry.registry.EffectRegistry;
@@ -31,33 +31,33 @@ public record SwordLeap(
 ) implements IChargeToUse {
 
     @Override
-    public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int ticksUsed) {
-        if (user instanceof PlayerEntity player) {
+    public void onStoppedUsing(ItemStack stack, Level world, LivingEntity user, int ticksUsed) {
+        if (user instanceof Player player) {
             int lvl = WeaponUtil.getUpgradeLevel(stack);
             int amp = (int) (this.damage + this.bonusDamagePerLvl * lvl);
             int cooldown = Math.max(this.minCooldown, this.cooldown - this.reducedCooldownPerLvl * lvl);
-            user.addStatusEffect(new StatusEffectInstance(EffectRegistry.CALCULATED_FALL, this.calculatedFallDuration, amp));
+            user.addEffect(new MobEffectInstance(EffectRegistry.CALCULATED_FALL, this.calculatedFallDuration, amp));
             if (ticksUsed >= 10) {
                 cooldown = (int) (cooldown * this.cooldownModFullyCharged);
-                Vec3d rotation = player.getRotationVector().multiply(1f);
-                player.addVelocity(rotation.getX(), 1, rotation.getZ());
-                world.playSound(player, player.getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 1f, 1f);
+                Vec3 rotation = player.getLookAngle().scale(1f);
+                player.push(rotation.x(), 1, rotation.z());
+                world.playSound(player, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1f, 1f);
             } else {
-                IDetonateGround.triggerCalculateFall(user, 0, world.getDamageSources().fall());
+                IDetonateGround.triggerCalculateFall(user, 0, world.damageSources().fall());
                 cooldown = (int) (cooldown * this.cooldownModNotCharged);
             }
-            stack.damage(3, user, WeaponUtil.getActiveHandSlot(player));
+            stack.hurtAndBreak(3, user, WeaponUtil.getActiveHandSlot(player));
             this.applyItemCooldown(stack, player, cooldown);
         }
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.sword_leap").formatted(Formatting.DARK_PURPLE),
-                Text.translatable("tooltip.soulsweapons.sword_leap.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.sword_leap.2").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.sword_leap.3").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.sword_leap").withStyle(ChatFormatting.DARK_PURPLE),
+                Component.translatable("tooltip.soulsweapons.sword_leap.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.sword_leap.2").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.sword_leap.3").withStyle(ChatFormatting.GRAY)
         );
     }
 }

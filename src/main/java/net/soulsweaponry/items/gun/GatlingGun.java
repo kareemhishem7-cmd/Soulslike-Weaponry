@@ -1,6 +1,6 @@
 package net.soulsweaponry.items.gun;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.usagetick.GatlingSilverBullets;
 
@@ -28,7 +28,7 @@ public class GatlingGun extends GunItem {
             ConfigConstructor.gatling_gun_bullets_bypass_entity_invincibility_frames
     );
 
-    public GatlingGun(Settings settings) {
+    public GatlingGun(Properties settings) {
         super(settings);
         this.addAbility(SHOOT_SILVER_BULLET);
     }

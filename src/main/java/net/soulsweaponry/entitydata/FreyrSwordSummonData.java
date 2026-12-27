@@ -1,9 +1,9 @@
 package net.soulsweaponry.entitydata;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.soulsweaponry.networking.S2C.packets.FreyrSwordSummonDataSyncS2C;
 import org.jetbrains.annotations.Nullable;
 
@@ -15,23 +15,23 @@ public class FreyrSwordSummonData {
 
     @Nullable
     public static UUID getSummonUuid(LivingEntity entity) {
-        NbtCompound nbt = ((IEntityDataSaver)entity).getPersistentData();
+        CompoundTag nbt = ((IEntityDataSaver)entity).getPersistentData();
         if (!nbt.contains(SUMMON_ID)) {
             return null;
         }
-        return nbt.getUuid(SUMMON_ID);
+        return nbt.getUUID(SUMMON_ID);
     }
 
     public static UUID setSummonUuid(LivingEntity entity, UUID uuid) {
-        NbtCompound nbt = ((IEntityDataSaver)entity).getPersistentData();
-        nbt.putUuid(SUMMON_ID, uuid);
-        if (entity instanceof ServerPlayerEntity) {
-            syncData(uuid, (ServerPlayerEntity) entity);
+        CompoundTag nbt = ((IEntityDataSaver)entity).getPersistentData();
+        nbt.putUUID(SUMMON_ID, uuid);
+        if (entity instanceof ServerPlayer) {
+            syncData(uuid, (ServerPlayer) entity);
         }
         return uuid;
     }
 
-    public static void syncData(UUID uuid, ServerPlayerEntity entity) {
+    public static void syncData(UUID uuid, ServerPlayer entity) {
         ServerPlayNetworking.send(entity, new FreyrSwordSummonDataSyncS2C(uuid));
     }
 }

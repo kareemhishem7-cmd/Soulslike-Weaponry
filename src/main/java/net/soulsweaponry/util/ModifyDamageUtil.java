@@ -1,14 +1,14 @@
 package net.soulsweaponry.util;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.tag.DamageTypeTags;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.Hand;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entity.projectile.arrow.TrueDamageArrow;
 import net.soulsweaponry.items.abilities.IAbility;
@@ -32,69 +32,69 @@ public class ModifyDamageUtil {
      * @return new damage amount to be taken
      */
     public static float modifyDamageTakenTail(LivingEntity entity, float newAmount, DamageSource source) {
-        if (entity.hasStatusEffect(EffectRegistry.DECAY)) {
+        if (entity.hasEffect(EffectRegistry.DECAY)) {
             boolean immune = true;
-            for (ItemStack stack : entity.getArmorItems()) {
+            for (ItemStack stack : entity.getArmorSlots()) {
                 immune = isDecayImmune(stack);
             }
             if (!immune) {
-                for (ItemStack stack : entity.getHandItems()) {
+                for (ItemStack stack : entity.getHandSlots()) {
                     immune = isDecayImmune(stack);
                 }
             }
             if (!immune) {
-                int amplifier = entity.getStatusEffect(EffectRegistry.DECAY).getAmplifier();
+                int amplifier = entity.getEffect(EffectRegistry.DECAY).getAmplifier();
                 float amountAdded = newAmount * ((amplifier + 1) * 0.2f);
                 newAmount += amountAdded;
             }
         }
-        if ((source.isOf(DamageTypes.MAGIC) || source.isOf(DamageTypes.INDIRECT_MAGIC)) && entity.hasStatusEffect(EffectRegistry.MAGIC_RESISTANCE)) {
-            int amplifier = entity.getStatusEffect(EffectRegistry.MAGIC_RESISTANCE).getAmplifier();
+        if ((source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)) && entity.hasEffect(EffectRegistry.MAGIC_RESISTANCE)) {
+            int amplifier = entity.getEffect(EffectRegistry.MAGIC_RESISTANCE).getAmplifier();
             float amountReduced = newAmount * ((amplifier + 1)*.2f);
             newAmount -= amountReduced;
         }
-        if (entity.hasStatusEffect(EffectRegistry.POSTURE_BREAK) && !source.isIn(DamageTypeTags.IS_PROJECTILE)) {
-            int amplifier = entity.getStatusEffect(EffectRegistry.POSTURE_BREAK).getAmplifier();
-            float baseAdded = entity instanceof PlayerEntity ? ConfigConstructor.posture_break_player_damage_per_amp : ConfigConstructor.posture_break_damage_per_amp;
+        if (entity.hasEffect(EffectRegistry.POSTURE_BREAK) && !source.is(DamageTypeTags.IS_PROJECTILE)) {
+            int amplifier = entity.getEffect(EffectRegistry.POSTURE_BREAK).getAmplifier();
+            float baseAdded = entity instanceof Player ? ConfigConstructor.posture_break_player_damage_per_amp : ConfigConstructor.posture_break_damage_per_amp;
             float totalAdded = baseAdded * (amplifier + 1) + ConfigConstructor.posture_break_percent_health_damage * entity.getMaxHealth();
-            if (source.getAttacker() instanceof LivingEntity living) {
-                Optional<BonusCritHitDamage> op = IHasAbilities.getAbility(living.getStackInHand(Hand.MAIN_HAND), BonusCritHitDamage.class);
+            if (source.getEntity() instanceof LivingEntity living) {
+                Optional<BonusCritHitDamage> op = IHasAbilities.getAbility(living.getItemInHand(InteractionHand.MAIN_HAND), BonusCritHitDamage.class);
                 if (op.isPresent()) {
                     totalAdded += (float) (totalAdded * op.get().percentBonus());
                 }
             }
             newAmount += totalAdded;
-            entity.getWorld().playSound(null, entity.getBlockPos(), SoundRegistry.CRIT_HIT_EVENT, SoundCategory.HOSTILE, .5f, 1f);
-            entity.removeStatusEffect(EffectRegistry.POSTURE_BREAK);
-            if (entity.hasStatusEffect(StatusEffects.SLOWNESS)) entity.removeStatusEffect(StatusEffects.SLOWNESS);
-            if (entity.hasStatusEffect(StatusEffects.WEAKNESS)) entity.removeStatusEffect(StatusEffects.WEAKNESS);
-            if (entity.hasStatusEffect(StatusEffects.MINING_FATIGUE)) entity.removeStatusEffect(StatusEffects.MINING_FATIGUE);
-            if (entity.hasStatusEffect(EffectRegistry.FREEZING)) {
-                int amp = entity.getStatusEffect(EffectRegistry.FREEZING).getAmplifier();
-                Permafrost.iceExplosion(entity.getWorld(), entity.getBlockPos(), entity, (amp + 1) * 1.5f, amp);
-                entity.removeStatusEffect(EffectRegistry.FREEZING);
+            entity.level().playSound(null, entity.blockPosition(), SoundRegistry.CRIT_HIT_EVENT, SoundSource.HOSTILE, .5f, 1f);
+            entity.removeEffect(EffectRegistry.POSTURE_BREAK);
+            if (entity.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) entity.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            if (entity.hasEffect(MobEffects.WEAKNESS)) entity.removeEffect(MobEffects.WEAKNESS);
+            if (entity.hasEffect(MobEffects.DIG_SLOWDOWN)) entity.removeEffect(MobEffects.DIG_SLOWDOWN);
+            if (entity.hasEffect(EffectRegistry.FREEZING)) {
+                int amp = entity.getEffect(EffectRegistry.FREEZING).getAmplifier();
+                Permafrost.iceExplosion(entity.level(), entity.blockPosition(), entity, (amp + 1) * 1.5f, amp);
+                entity.removeEffect(EffectRegistry.FREEZING);
             }
         }
-        if (entity.hasStatusEffect(EffectRegistry.BLIGHT) && entity.getArmor() > 0) {
-            int amplifier = entity.getStatusEffect(EffectRegistry.BLIGHT).getAmplifier() + 1; // ln(0) does not end well!
-            int armorValue = entity.getArmor();
+        if (entity.hasEffect(EffectRegistry.BLIGHT) && entity.getArmorValue() > 0) {
+            int amplifier = entity.getEffect(EffectRegistry.BLIGHT).getAmplifier() + 1; // ln(0) does not end well!
+            int armorValue = entity.getArmorValue();
             // Original value increases in % based on f(x) = (ln(x) * y) / 6, where x is the amplifier level, y is the armor of the target.
             float increase = (float) (newAmount * (((Math.log(amplifier) * armorValue) / 6f) / 10f));
             newAmount += increase;
         }
-        if (source.getSource() instanceof TrueDamageArrow projectile) {
+        if (source.getDirectEntity() instanceof TrueDamageArrow projectile) {
             float trueDamage = projectile.getTrueDamage();
-            newAmount += entity instanceof PlayerEntity ? trueDamage * ConfigConstructor.kraken_slayer_player_true_damage_taken_modifier : trueDamage;
+            newAmount += entity instanceof Player ? trueDamage * ConfigConstructor.kraken_slayer_player_true_damage_taken_modifier : trueDamage;
         }
-        for (Hand hand : Hand.values()) {
-            ItemStack stack = entity.getStackInHand(hand);
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack stack = entity.getItemInHand(hand);
             if (stack.getItem() instanceof IHasAbilities hasAbilities) {
                 for (IAbility ability : hasAbilities.getAbilities()) {
                     newAmount = ability.modifyUserDamageTaken(entity, newAmount, source, stack, hand);
                 }
             }
-            if (source.getAttacker() instanceof LivingEntity attacker) {
-                ItemStack stackAttacker = attacker.getStackInHand(hand);
+            if (source.getEntity() instanceof LivingEntity attacker) {
+                ItemStack stackAttacker = attacker.getItemInHand(hand);
                 if (stackAttacker.getItem() instanceof IHasAbilities hasAbilities) {
                     for (IAbility ability : hasAbilities.getAbilities()) {
                         newAmount = ability.modifyTargetDamageTaken(entity, newAmount, source, stack, attacker, hand);

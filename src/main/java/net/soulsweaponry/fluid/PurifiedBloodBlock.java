@@ -1,25 +1,25 @@
 package net.soulsweaponry.fluid;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.block.FluidBlock;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.fluid.FlowableFluid;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FlowingFluid;
 
-public class PurifiedBloodBlock extends FluidBlock {
+public class PurifiedBloodBlock extends LiquidBlock {
 
-    public PurifiedBloodBlock(FlowableFluid fluid, Settings settings) {
+    public PurifiedBloodBlock(FlowingFluid fluid, Properties settings) {
         super(fluid, settings);
     }
 
     @Override
-    public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
-        if (entity instanceof LivingEntity living && entity.age % 60 == 0) {
-            living.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 80 ,0));
+    public void entityInside(BlockState state, Level world, BlockPos pos, Entity entity) {
+        if (entity instanceof LivingEntity living && entity.tickCount % 60 == 0) {
+            living.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80 ,0));
         }
     }
 }

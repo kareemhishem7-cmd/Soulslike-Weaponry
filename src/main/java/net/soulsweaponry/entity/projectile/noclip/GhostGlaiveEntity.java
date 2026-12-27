@@ -1,9 +1,9 @@
 package net.soulsweaponry.entity.projectile.noclip;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entitydata.PostureData;
 import net.soulsweaponry.registry.EntityRegistry;
@@ -18,13 +18,13 @@ public class GhostGlaiveEntity extends DamagingNoClipEntity implements GeoEntity
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
     private int postureLoss = (int) ConfigConstructor.glaive_of_hodir_projectile_posture_loss;
 
-    public GhostGlaiveEntity(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
+    public GhostGlaiveEntity(EntityType<? extends AbstractArrow> entityType, Level world) {
         super(entityType, world);
         this.setAreaParticle(ParticleRegistry.SUN_PARTICLE);
         this.setAreaParticleCount((byte) 20);
     }
 
-    public GhostGlaiveEntity(World world, LivingEntity owner, int maxAge) {
+    public GhostGlaiveEntity(Level world, LivingEntity owner, int maxAge) {
         super(EntityRegistry.GHOST_GLAIVE_TYPE, world, owner, maxAge);
         this.setAreaParticle(ParticleRegistry.SUN_PARTICLE);
         this.setAreaParticleCount((byte) 20);
@@ -33,9 +33,9 @@ public class GhostGlaiveEntity extends DamagingNoClipEntity implements GeoEntity
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient) {
+        if (this.level().isClientSide) {
             for (int i = 0; i < this.getAreaParticleCount(); ++i) {
-                this.getWorld().addParticle(this.getAreaParticle(), this.getParticleX(0.5), this.getRandomBodyY(), this.getParticleZ(0.5), 0.0D, 0.0D, 0.0D);
+                this.level().addParticle(this.getAreaParticle(), this.getRandomX(0.5), this.getRandomY(), this.getRandomZ(0.5), 0.0D, 0.0D, 0.0D);
             }
         }
     }

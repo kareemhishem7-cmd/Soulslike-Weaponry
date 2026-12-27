@@ -3,20 +3,29 @@ package net.soulsweaponry.registry;
 import net.fabricmc.fabric.api.transfer.v1.fluid.CauldronFluidContent;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.minecraft.block.*;
-import net.minecraft.block.cauldron.CauldronBehavior;
-import net.minecraft.component.type.PotionContentsComponent;
-import net.minecraft.fluid.FlowableFluid;
+import net.minecraft.core.Registry;
+import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.item.*;
-import net.minecraft.potion.Potions;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.stat.Stats;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.ItemActionResult;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.fluid.PurifiedBloodCauldronBlock;
 import net.soulsweaponry.fluid.PurifiedBlood;
@@ -24,32 +33,32 @@ import net.soulsweaponry.fluid.PurifiedBloodBlock;
 
 public class FluidRegistry {
 
-    public static FlowableFluid STILL_PURIFIED_BLOOD;
-    public static FlowableFluid FLOWING_PURIFIED_BLOOD;
+    public static FlowingFluid STILL_PURIFIED_BLOOD;
+    public static FlowingFluid FLOWING_PURIFIED_BLOOD;
     public static Block PURIFIED_BLOOD_BLOCK;
     public static Item PURIFIED_BLOOD_BUCKET;
 
     public static PurifiedBloodCauldronBlock PURIFIED_BLOOD_CAULDRON;
-    public static final CauldronBehavior.CauldronBehaviorMap BLOOD_CAULDRON_BEHAVIOR = CauldronBehavior.createMap("purified_blood");
+    public static final CauldronInteraction.InteractionMap BLOOD_CAULDRON_BEHAVIOR = CauldronInteraction.newInteractionMap("purified_blood");
 
     public static void init() {
         STILL_PURIFIED_BLOOD = registerFluid("purified_blood", new PurifiedBlood.Still());
         FLOWING_PURIFIED_BLOOD = registerFluid("flowing_purified_blood", new PurifiedBlood.Flowing());
-        PURIFIED_BLOOD_BLOCK = BlockRegistry.registerBlockAlone(new PurifiedBloodBlock(STILL_PURIFIED_BLOOD, AbstractBlock.Settings.copy(Blocks.WATER)), "purified_blood_block");
-        PURIFIED_BLOOD_BUCKET = ItemRegistry.registerItem(new BucketItem(STILL_PURIFIED_BLOOD, new Item.Settings().recipeRemainder(Items.BUCKET).maxCount(1)), "purified_blood_bucket");
+        PURIFIED_BLOOD_BLOCK = BlockRegistry.registerBlockAlone(new PurifiedBloodBlock(STILL_PURIFIED_BLOOD, BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)), "purified_blood_block");
+        PURIFIED_BLOOD_BUCKET = ItemRegistry.registerItem(new BucketItem(STILL_PURIFIED_BLOOD, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)), "purified_blood_bucket");
     }
 
-    public static FlowableFluid registerFluid(String id, FlowableFluid fluid) {
-        return Registry.register(Registries.FLUID, Identifier.of(SoulsWeaponry.ModId, id), fluid);
+    public static FlowingFluid registerFluid(String id, FlowingFluid fluid) {
+        return Registry.register(BuiltInRegistries.FLUID, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, id), fluid);
     }
 
     public static void registerCauldronBehavior() {
-        CauldronBehavior.EMPTY_CAULDRON_BEHAVIOR.map().put(PURIFIED_BLOOD_BUCKET, (state, world, pos, player, hand, stack) -> CauldronBehavior.fillCauldron(
-                world, pos, player, hand, stack, PURIFIED_BLOOD_CAULDRON.getDefaultState().with(LeveledCauldronBlock.LEVEL, 3), SoundEvents.ITEM_BUCKET_EMPTY
+        CauldronInteraction.EMPTY.map().put(PURIFIED_BLOOD_BUCKET, (state, world, pos, player, hand, stack) -> CauldronInteraction.emptyBucket(
+                world, pos, player, hand, stack, PURIFIED_BLOOD_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3), SoundEvents.BUCKET_EMPTY
         ));
         BLOOD_CAULDRON_BEHAVIOR.map().put(
                 Items.BUCKET,
-                (state, world, pos, player, hand, stack) -> CauldronBehavior.emptyCauldron(
+                (state, world, pos, player, hand, stack) -> CauldronInteraction.fillBucket(
                         state,
                         world,
                         pos,
@@ -57,40 +66,40 @@ public class FluidRegistry {
                         hand,
                         stack,
                         new ItemStack(PURIFIED_BLOOD_BUCKET),
-                        state1 -> state1.get(LeveledCauldronBlock.LEVEL) == 3,
-                        SoundEvents.ITEM_BUCKET_FILL
+                        state1 -> state1.getValue(LayeredCauldronBlock.LEVEL) == 3,
+                        SoundEvents.BUCKET_FILL
                 )
         );
         BLOOD_CAULDRON_BEHAVIOR.map().put(ItemRegistry.GLASS_VIAL, (state, world, pos, player, hand, stack) -> {//CauldronBehavior.WATER_CAULDRON_BEHAVIOR
-            if (!world.isClient) {
+            if (!world.isClientSide) {
                 Item item = stack.getItem();
-                player.setStackInHand(hand, ItemUsage.exchangeStack(stack, player, ItemRegistry.BLOOD_VIAL.getDefaultStack()));
-                player.incrementStat(Stats.USE_CAULDRON);
-                player.incrementStat(Stats.USED.getOrCreateStat(item));
-                LeveledCauldronBlock.decrementFluidLevel(state, world, pos);
-                world.playSound(null, pos, SoundEvents.ITEM_BOTTLE_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                world.emitGameEvent(null, GameEvent.FLUID_PICKUP, pos);
+                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, ItemRegistry.BLOOD_VIAL.getDefaultInstance()));
+                player.awardStat(Stats.USE_CAULDRON);
+                player.awardStat(Stats.ITEM_USED.get(item));
+                LayeredCauldronBlock.lowerFillLevel(state, world, pos);
+                world.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+                world.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
             }
-            return ItemActionResult.success(world.isClient);
+            return ItemInteractionResult.sidedSuccess(world.isClientSide);
         });
         BLOOD_CAULDRON_BEHAVIOR.map().put(
                 Items.GLASS_BOTTLE,
-                (state, world, pos, player, hand, stack) -> CauldronBehavior.emptyCauldron(
+                (state, world, pos, player, hand, stack) -> CauldronInteraction.fillBucket(
                         state,
                         world,
                         pos,
                         player,
                         hand,
                         stack,
-                        PotionContentsComponent.createStack(Items.POTION, Potions.HEALING),
-                        state1 -> state1.get(LeveledCauldronBlock.LEVEL) == 3,
-                        SoundEvents.ITEM_BUCKET_FILL
+                        PotionContents.createItemStack(Items.POTION, Potions.HEALING),
+                        state1 -> state1.getValue(LayeredCauldronBlock.LEVEL) == 3,
+                        SoundEvents.BUCKET_FILL
                 )
         );
         PURIFIED_BLOOD_CAULDRON = BlockRegistry.registerBlockAlone(
-                new PurifiedBloodCauldronBlock(Biome.Precipitation.NONE, BLOOD_CAULDRON_BEHAVIOR/*CauldronBehavior.WATER_CAULDRON_BEHAVIOR*/, AbstractBlock.Settings.copy(Blocks.CAULDRON)),
+                new PurifiedBloodCauldronBlock(Biome.Precipitation.NONE, BLOOD_CAULDRON_BEHAVIOR/*CauldronBehavior.WATER_CAULDRON_BEHAVIOR*/, BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON)),
                 "purified_blood_cauldron"
         );
-        CauldronFluidContent.registerCauldron(PURIFIED_BLOOD_CAULDRON, STILL_PURIFIED_BLOOD, FluidConstants.BOTTLE, LeveledCauldronBlock.LEVEL);
+        CauldronFluidContent.registerCauldron(PURIFIED_BLOOD_CAULDRON, STILL_PURIFIED_BLOOD, FluidConstants.BOTTLE, LayeredCauldronBlock.LEVEL);
     }
 }

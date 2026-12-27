@@ -1,14 +1,14 @@
 package net.soulsweaponry.items.abilities.stoppedusing;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.entity.projectile.noclip.DamagingWarmupEntityEvents;
 import net.soulsweaponry.entity.projectile.noclip.FlamePillar;
 import net.soulsweaponry.util.WeaponUtil;
@@ -23,13 +23,13 @@ public record ChaosStorm(
 ) implements IChargeToUse {
 
     @Override
-    public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int ticksUsed) {
-        if (user instanceof PlayerEntity player && !this.isCoolingDown(player, stack)) {
+    public void onStoppedUsing(ItemStack stack, Level world, LivingEntity user, int ticksUsed) {
+        if (user instanceof Player player && !this.isCoolingDown(player, stack)) {
             if (ticksUsed >= 10) {
-                stack.damage(1, player, WeaponUtil.getActiveHandSlot(player));
+                stack.hurtAndBreak(1, player, WeaponUtil.getActiveHandSlot(player));
                 this.summonFlamePillars(world, stack, user);
                 this.applyItemCooldown(stack.getItem(), player, this.getScaledCooldown(stack));
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, this.fireResistanceDuration, 0));
+                player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, this.fireResistanceDuration, 0));
             }
         }
     }
@@ -38,8 +38,8 @@ public record ChaosStorm(
         return Math.max(this.minCooldown, this.cooldown - this.reducedCooldownPerLvl * WeaponUtil.getUpgradeLevel(stack));
     }
 
-    public void summonFlamePillars(World world, ItemStack stack, LivingEntity user) {
-        if (!world.isClient) {
+    public void summonFlamePillars(Level world, ItemStack stack, LivingEntity user) {
+        if (!world.isClientSide) {
             int i = 0;
             List<BlockPos> list = new ArrayList<>();
             list.add(new BlockPos(0, 0, 0));
@@ -52,9 +52,9 @@ public record ChaosStorm(
                 for (BlockPos listPos : list) {
                     if (listPos != pos) {
                         FlamePillar pillar = new FlamePillar(world, user, this.pillarSize, i * 2, DamagingWarmupEntityEvents.SPAWN_FIRE);
-                        pillar.setDamage(this.baseDamage + lvl * this.bonusDamagePerLvl);
-                        pillar.setPos(x, y, z);
-                        world.spawnEntity(pillar);
+                        pillar.setBaseDamage(this.baseDamage + lvl * this.bonusDamagePerLvl);
+                        pillar.setPosRaw(x, y, z);
+                        world.addFreshEntity(pillar);
                         i++;
                     }
                 }
@@ -63,11 +63,11 @@ public record ChaosStorm(
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.chaos_storm").formatted(Formatting.RED),
-                Text.translatable("tooltip.soulsweapons.chaos_storm.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.chaos_storm.2").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.chaos_storm").withStyle(ChatFormatting.RED),
+                Component.translatable("tooltip.soulsweapons.chaos_storm.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.chaos_storm.2").withStyle(ChatFormatting.GRAY)
         );
     }
 }

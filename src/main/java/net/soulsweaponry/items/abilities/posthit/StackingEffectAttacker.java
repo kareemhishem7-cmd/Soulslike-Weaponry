@@ -1,9 +1,9 @@
 package net.soulsweaponry.items.abilities.posthit;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.util.WeaponUtil;
 
 import java.util.List;
@@ -21,14 +21,14 @@ public class StackingEffectAttacker extends ApplyStackingEffect {
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
-        Text text = WeaponUtil.parseStatusEffectId(this.statusEffectId).value().getName();
-        MutableText formatted = text.copy().formatted(Formatting.GOLD);
+    public List<Component> getTooltipAbilities(ItemStack stack) {
+        Component text = WeaponUtil.parseStatusEffectId(this.statusEffectId).value().getDisplayName();
+        MutableComponent formatted = text.copy().withStyle(ChatFormatting.GOLD);
         return List.of(
-                Text.translatable("tooltip.soulsweapons.fury").formatted(Formatting.RED),
-                Text.translatable("tooltip.soulsweapons.fury.1", formatted).formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.fury_cap").formatted(Formatting.YELLOW),
-                Text.translatable("tooltip.soulsweapons.fury_cap.1", formatted).formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.fury").withStyle(ChatFormatting.RED),
+                Component.translatable("tooltip.soulsweapons.fury.1", formatted).withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.fury_cap").withStyle(ChatFormatting.YELLOW),
+                Component.translatable("tooltip.soulsweapons.fury_cap.1", formatted).withStyle(ChatFormatting.GRAY)
         );
     }
 }

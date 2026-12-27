@@ -1,23 +1,27 @@
 package net.soulsweaponry.entity.projectile.noclip;
 
 import net.minecraft.entity.*;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.mob.PathAwareEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.TraceableEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
@@ -32,7 +36,7 @@ import java.util.UUID;
  * <p></p>
  * TODO: This was fixed in the newest geckolib version this mod now uses, so this can be rewritten to a projectile class again
  */
-public class NightsEdge extends PathAwareEntity implements Ownable, GeoEntity {
+public class NightsEdge extends PathfinderMob implements TraceableEntity, GeoEntity {
 
     @Nullable
     private LivingEntity owner;
@@ -44,15 +48,15 @@ public class NightsEdge extends PathAwareEntity implements Ownable, GeoEntity {
     private float damage = 15f;
     private boolean startedAttack;
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
-    private static final TrackedData<Boolean> EMERGE = DataTracker.registerData(NightsEdge.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> EMERGE = SynchedEntityData.defineId(NightsEdge.class, EntityDataSerializers.BOOLEAN);
 
-    public NightsEdge(EntityType<? extends NightsEdge> type, World world) {
+    public NightsEdge(EntityType<? extends NightsEdge> type, Level world) {
         super(type, world);
-        this.noClip = true;
+        this.noPhysics = true;
     }
 
     @Override
-    public boolean hasNoGravity() {
+    public boolean isNoGravity() {
         return true;
     }
 
@@ -68,32 +72,32 @@ public class NightsEdge extends PathAwareEntity implements Ownable, GeoEntity {
      * Filler attributes that must exist due to this being a MobEntity class.
      * @return Filler attributes
      */
-    public static DefaultAttributeContainer.Builder createAttributes() {
-        return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 120D)
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 20)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3D)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 20.0D)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 10.0D)
-                .add(EntityAttributes.GENERIC_ARMOR, 10D)
-                .add(EntityAttributes.GENERIC_FLYING_SPEED, 0.8D);
+    public static AttributeSupplier.Builder createAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.FOLLOW_RANGE, 120D)
+                .add(Attributes.MAX_HEALTH, 20)
+                .add(Attributes.MOVEMENT_SPEED, 0.3D)
+                .add(Attributes.ATTACK_DAMAGE, 20.0D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 10.0D)
+                .add(Attributes.ARMOR, 10D)
+                .add(Attributes.FLYING_SPEED, 0.8D);
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (!this.getWorld().isClient) {
+        if (!this.level().isClientSide) {
             this.setWarmup(this.getWarmup() - 1);
             if (this.getWarmup() < 0) {
                 this.setEmerge(true);
                 if (this.getWarmup() == -7) {
-                    List<LivingEntity> list = this.getWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox().expand(0.2D));
+                    List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.2D));
                     for (LivingEntity livingEntity : list) {
                         this.damage(livingEntity);
                     }
                 }
                 if (!this.startedAttack) {
-                    this.getWorld().sendEntityStatus(this, EntityStatuses.PLAY_ATTACK_SOUND);
+                    this.level().broadcastEntityEvent(this, EntityEvent.START_ATTACKING);
                     this.startedAttack = true;
                 }
                 if (--this.ticksLeft < 0) {
@@ -104,7 +108,7 @@ public class NightsEdge extends PathAwareEntity implements Ownable, GeoEntity {
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         return false;
     }
 
@@ -112,13 +116,13 @@ public class NightsEdge extends PathAwareEntity implements Ownable, GeoEntity {
         LivingEntity livingEntity = this.getOwner();
         if (target.isAlive() && !target.isInvulnerable() && target != livingEntity) {
             if (livingEntity == null) {
-                if (target.damage(this.getDamageSources().magic(), this.getDamage())) {
-                    target.addVelocity(0, 0.5f, 0);
+                if (target.hurt(this.damageSources().magic(), this.getDamage())) {
+                    target.push(0, 0.5f, 0);
                 }
             } else {
-                if (!livingEntity.isTeammate(target)) {
-                    if (target.damage(this.getDamageSources().indirectMagic(this, livingEntity), this.getDamage())) {
-                        target.addVelocity(0, 0.5f, 0);
+                if (!livingEntity.isAlliedTo(target)) {
+                    if (target.hurt(this.damageSources().indirectMagic(this, livingEntity), this.getDamage())) {
+                        target.push(0, 0.5f, 0);
                     }
                 }
             }
@@ -126,11 +130,11 @@ public class NightsEdge extends PathAwareEntity implements Ownable, GeoEntity {
     }
 
     @Override
-    public void handleStatus(byte status) {
-        super.handleStatus(status);
-        if (status == EntityStatuses.PLAY_ATTACK_SOUND) {
+    public void handleEntityEvent(byte status) {
+        super.handleEntityEvent(status);
+        if (status == EntityEvent.START_ATTACKING) {
             if (!this.isSilent()) {
-                this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_EVOKER_FANGS_ATTACK, this.getSoundCategory(), 1.0f, this.random.nextFloat() * 0.2f + 0.85f, false);
+                this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.EVOKER_FANGS_ATTACK, this.getSoundSource(), 1.0f, this.random.nextFloat() * 0.2f + 0.85f, false);
             }
         }
     }
@@ -144,27 +148,27 @@ public class NightsEdge extends PathAwareEntity implements Ownable, GeoEntity {
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(EMERGE, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(EMERGE, false);
     }
 
     private void setEmerge(boolean bl) {
-        this.dataTracker.set(EMERGE, bl);
+        this.entityData.set(EMERGE, bl);
     }
 
     private boolean getEmerge() {
-        return this.dataTracker.get(EMERGE);
+        return this.entityData.get(EMERGE);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains("Warmup")) {
             this.warmup = nbt.getInt("Warmup");
         }
-        if (nbt.containsUuid("Owner")) {
-            this.ownerUuid = nbt.getUuid("Owner");
+        if (nbt.hasUUID("Owner")) {
+            this.ownerUuid = nbt.getUUID("Owner");
         }
         if (nbt.contains("Damage")) {
             this.damage = nbt.getFloat("Damage");
@@ -172,12 +176,12 @@ public class NightsEdge extends PathAwareEntity implements Ownable, GeoEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putInt("Warmup", this.warmup);
         nbt.putFloat("Damage", this.damage);
         if (this.ownerUuid != null) {
-            nbt.putUuid("Owner", this.ownerUuid);
+            nbt.putUUID("Owner", this.ownerUuid);
         }
     }
 
@@ -185,7 +189,7 @@ public class NightsEdge extends PathAwareEntity implements Ownable, GeoEntity {
     @Nullable
     public LivingEntity getOwner() {
         Entity entity;
-        if (this.owner == null && this.ownerUuid != null && this.getWorld() instanceof ServerWorld && (entity = ((ServerWorld)this.getWorld()).getEntity(this.ownerUuid)) instanceof LivingEntity) {
+        if (this.owner == null && this.ownerUuid != null && this.level() instanceof ServerLevel && (entity = ((ServerLevel)this.level()).getEntity(this.ownerUuid)) instanceof LivingEntity) {
             this.owner = (LivingEntity)entity;
         }
         return this.owner;
@@ -193,7 +197,7 @@ public class NightsEdge extends PathAwareEntity implements Ownable, GeoEntity {
 
     public void setOwner(@Nullable LivingEntity owner) {
         this.owner = owner;
-        this.ownerUuid = owner == null ? null : owner.getUuid();
+        this.ownerUuid = owner == null ? null : owner.getUUID();
     }
 
     private PlayState idle(AnimationState<?> state) {

@@ -1,6 +1,6 @@
 package net.soulsweaponry.items.gun;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.use.ShootSilverBullet;
 
@@ -25,7 +25,7 @@ public class HunterPistol extends GunItem {
             ConfigConstructor.hunter_pistol_bullets_bypass_entity_invincibility_frames
     );
 
-    public HunterPistol(Settings settings) {
+    public HunterPistol(Properties settings) {
         super(settings);
         this.addAbility(SHOOT_SILVER_BULLET);
     }

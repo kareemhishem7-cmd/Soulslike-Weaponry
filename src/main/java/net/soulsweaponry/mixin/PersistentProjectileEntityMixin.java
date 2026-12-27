@@ -1,16 +1,16 @@
 package net.soulsweaponry.mixin;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.phys.EntityHitResult;
 import net.soulsweaponry.entity.projectile.ModPersistentProjectile;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(PersistentProjectileEntity.class)
+@Mixin(AbstractArrow.class)
 public abstract class PersistentProjectileEntityMixin {
 
     /**
@@ -28,13 +28,13 @@ public abstract class PersistentProjectileEntityMixin {
             require = 0 // Ignore if other mods try to do the same tactic
     )
     private void redirectSetStuckArrowCount(LivingEntity target, int newCount) {
-        PersistentProjectileEntity self = (PersistentProjectileEntity)(Object) this;
+        AbstractArrow self = (AbstractArrow)(Object) this;
         if (self instanceof ModPersistentProjectile modPersistentProjectile) {
             if (!modPersistentProjectile.shouldAllowArrowSticking()) {
                 return;
             }
         }
-        target.setStuckArrowCount(newCount);
+        target.setArrowCount(newCount);
     }
 
     @ModifyVariable(
@@ -43,7 +43,7 @@ public abstract class PersistentProjectileEntityMixin {
             ordinal = 0
     )
     private DamageSource soulsweaponry$modifyProjectileDamageSource(DamageSource original, EntityHitResult entityHitResult) {
-        PersistentProjectileEntity projectile = (PersistentProjectileEntity)(Object)this;
+        AbstractArrow projectile = (AbstractArrow)(Object)this;
         if (projectile instanceof ModPersistentProjectile modProjectile) {
             DamageSource customSource = modProjectile.getCustomDamageSource();
             if (customSource != null) {

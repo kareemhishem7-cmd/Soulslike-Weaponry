@@ -1,12 +1,12 @@
 package net.soulsweaponry.items.hammer;
 
-import net.minecraft.client.render.item.BuiltinModelItemRenderer;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.World;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.client.renderer.item.TonitrusRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
@@ -40,17 +40,17 @@ public class Tonitrus extends ModdedSword implements GeoItem {
             (int) ConfigConstructor.tonitrus_stormveil_effect_duration
     );
 
-    public Tonitrus(ToolMaterial toolMaterial, Settings settings) {
+    public Tonitrus(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.tonitrus_damage, ConfigConstructor.tonitrus_attack_speed, settings);
         SingletonGeoAnimatable.registerSyncedAnimatable(this);
         this.addAbility(STORMVEIL, STORMVEIL_SURGE, ElectricCherry.EFFECT_INSTANCE);
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
+    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, world, entity, slot, selected);
-        if (entity instanceof PlayerEntity player && world instanceof ServerWorld serverWorld && player.age % 10 == 0) {
-            if (player.hasStatusEffect(EffectRegistry.STORMVEIL)) {
+        if (entity instanceof Player player && world instanceof ServerLevel serverWorld && player.tickCount % 10 == 0) {
+            if (player.hasEffect(EffectRegistry.STORMVEIL)) {
                 this.triggerAnim(player, GeoItem.getOrAssignId(stack, serverWorld), "sparks", "charged_bounce");
             } else {
                 this.triggerAnim(player, GeoItem.getOrAssignId(stack, serverWorld), "sparks", "idle");
@@ -69,7 +69,7 @@ public class Tonitrus extends ModdedSword implements GeoItem {
             private TonitrusRenderer renderer;
 
             @Override
-            public BuiltinModelItemRenderer getGeoItemRenderer() {
+            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
                 if (this.renderer == null)
                     this.renderer = new TonitrusRenderer();
 

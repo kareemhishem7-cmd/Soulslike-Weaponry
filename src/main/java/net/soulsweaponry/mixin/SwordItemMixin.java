@@ -1,8 +1,8 @@
 package net.soulsweaponry.mixin;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.SwordItem;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SwordItem;
 import net.soulsweaponry.items.abilities.HasAbilitiesHooks;
 import net.soulsweaponry.items.abilities.IHasAbilities;
 import org.spongepowered.asm.mixin.Mixin;

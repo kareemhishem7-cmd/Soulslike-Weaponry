@@ -1,11 +1,10 @@
 package net.soulsweaponry.items.abilities.stoppedusing;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
 public class SkywardStrikes extends ShootMoonlight {
 
@@ -14,9 +13,9 @@ public class SkywardStrikes extends ShootMoonlight {
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
-        List<Text> tooltip = new ArrayList<>(super.getTooltipAbilities(stack));
-        tooltip.set(0, Text.translatable("tooltip.soulsweapons.skyward_strikes").formatted(Formatting.AQUA));
+    public List<Component> getTooltipAbilities(ItemStack stack) {
+        List<Component> tooltip = new ArrayList<>(super.getTooltipAbilities(stack));
+        tooltip.set(0, Component.translatable("tooltip.soulsweapons.skyward_strikes").withStyle(ChatFormatting.AQUA));
         return tooltip;
     }
 }

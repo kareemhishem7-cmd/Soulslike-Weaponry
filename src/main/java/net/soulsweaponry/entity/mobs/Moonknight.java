@@ -2,30 +2,35 @@ package net.soulsweaponry.entity.mobs;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityStatuses;
-import net.minecraft.entity.EntityType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.entity.ai.goal.*;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.boss.BossBar.Color;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.BossEvent.BossBarColor;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.entity.ai.goal.MoonknightGoal;
 import net.soulsweaponry.networking.PacketHelper;
@@ -57,98 +62,98 @@ public class Moonknight extends BossEntity implements GeoEntity {
     @Environment(EnvType.CLIENT)
     public float renderBeamHeight;
 
-    private static final TrackedData<Boolean> SPAWNING = DataTracker.registerData(Moonknight.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> INITIATE_PHASE_2 = DataTracker.registerData(Moonknight.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> PHASE_2 = DataTracker.registerData(Moonknight.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> CAN_BEAM = DataTracker.registerData(Moonknight.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> IS_SWORD_CHARGING = DataTracker.registerData(Moonknight.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Integer> ATTACK = DataTracker.registerData(Moonknight.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<BlockPos> BEAM_LOCATION = DataTracker.registerData(Moonknight.class, TrackedDataHandlerRegistry.BLOCK_POS);
-    private static final TrackedData<Float> BEAM_HEIGHT = DataTracker.registerData(Moonknight.class, TrackedDataHandlerRegistry.FLOAT);
-    private static final TrackedData<Boolean> INITIATED_PHASE_2 = DataTracker.registerData(Moonknight.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SPAWNING = SynchedEntityData.defineId(Moonknight.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> INITIATE_PHASE_2 = SynchedEntityData.defineId(Moonknight.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> PHASE_2 = SynchedEntityData.defineId(Moonknight.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> CAN_BEAM = SynchedEntityData.defineId(Moonknight.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> IS_SWORD_CHARGING = SynchedEntityData.defineId(Moonknight.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(Moonknight.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<BlockPos> BEAM_LOCATION = SynchedEntityData.defineId(Moonknight.class, EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<Float> BEAM_HEIGHT = SynchedEntityData.defineId(Moonknight.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> INITIATED_PHASE_2 = SynchedEntityData.defineId(Moonknight.class, EntityDataSerializers.BOOLEAN);
 
-    public Moonknight(EntityType<? extends HostileEntity> entityType, World world) {
-        super(entityType, world, Color.WHITE);
+    public Moonknight(EntityType<? extends Monster> entityType, Level world) {
+        super(entityType, world, BossBarColor.WHITE);
     }
 
-    public static DefaultAttributeContainer.Builder createBossAttributes() {
-        return HostileEntity.createHostileAttributes()
-        .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 50D)
-        .add(EntityAttributes.GENERIC_MAX_HEALTH, BossConfig.fallen_icon_health)
-        .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.15D)
-        .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 15.0D)
-        .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 10.0D)
-        .add(EntityAttributes.GENERIC_ARMOR, BossConfig.fallen_icon_armor);
+    public static AttributeSupplier.Builder createBossAttributes() {
+        return Monster.createMonsterAttributes()
+        .add(Attributes.FOLLOW_RANGE, 50D)
+        .add(Attributes.MAX_HEALTH, BossConfig.fallen_icon_health)
+        .add(Attributes.MOVEMENT_SPEED, 0.15D)
+        .add(Attributes.ATTACK_DAMAGE, 15.0D)
+        .add(Attributes.KNOCKBACK_RESISTANCE, 10.0D)
+        .add(Attributes.ARMOR, BossConfig.fallen_icon_armor);
     }
 
     @Override
-    protected int computeFallDamage(float fallDistance, float damageMultiplier) {
-        return fallDistance > 6 ? super.computeFallDamage(fallDistance, damageMultiplier) : 0;
+    protected int calculateFallDamage(float fallDistance, float damageMultiplier) {
+        return fallDistance > 6 ? super.calculateFallDamage(fallDistance, damageMultiplier) : 0;
     }
 
     public void setSpawning(boolean bl) {
-        this.dataTracker.set(SPAWNING, bl);
+        this.entityData.set(SPAWNING, bl);
     }
 
     @Override
     public boolean isSpawning() {
-        return this.dataTracker.get(SPAWNING);
+        return this.entityData.get(SPAWNING);
     }
 
     public void initiatePhaseTwo(boolean bl) {
-        this.dataTracker.set(INITIATE_PHASE_2, bl);
+        this.entityData.set(INITIATE_PHASE_2, bl);
     }
 
     public boolean isInitiatingPhaseTwo() {
-        return this.dataTracker.get(INITIATE_PHASE_2);
+        return this.entityData.get(INITIATE_PHASE_2);
     }
 
     public void setPhaseTwo(boolean bl) {
-        this.dataTracker.set(PHASE_2, bl);
+        this.entityData.set(PHASE_2, bl);
     }
 
     public boolean isPhaseTwo() {
-        return this.dataTracker.get(PHASE_2);
+        return this.entityData.get(PHASE_2);
     }
 
     public void setCanBeam(boolean bl) {
-        this.dataTracker.set(CAN_BEAM, bl);
+        this.entityData.set(CAN_BEAM, bl);
     }
 
     public boolean getCanBeam() {
-        return this.dataTracker.get(CAN_BEAM);
+        return this.entityData.get(CAN_BEAM);
     }
 
     public void setBeamLocation(BlockPos pos) {
-        this.dataTracker.set(BEAM_LOCATION, pos);
+        this.entityData.set(BEAM_LOCATION, pos);
     }
     
     public BlockPos getBeamLocation() {
-        return this.dataTracker.get(BEAM_LOCATION);
+        return this.entityData.get(BEAM_LOCATION);
     }
 
     public void setBeamHeight(float fl) {
-        this.dataTracker.set(BEAM_HEIGHT, fl);
+        this.entityData.set(BEAM_HEIGHT, fl);
     }
 
     public float getBeamHeight() {
-        return this.dataTracker.get(BEAM_HEIGHT);
+        return this.entityData.get(BEAM_HEIGHT);
     }
 
     public void setChargingSword(boolean bl) {
-        this.dataTracker.set(IS_SWORD_CHARGING, bl);
+        this.entityData.set(IS_SWORD_CHARGING, bl);
     }
 
     public boolean isSwordCharging() {
-        return this.dataTracker.get(IS_SWORD_CHARGING);
+        return this.entityData.get(IS_SWORD_CHARGING);
     }
 
     public void setInitiatedPhaseTwo(boolean bl) {
-        this.dataTracker.set(INITIATED_PHASE_2, bl);
+        this.entityData.set(INITIATED_PHASE_2, bl);
     }
 
     public boolean initiatedPhaseTwo() {
-        return this.dataTracker.get(INITIATED_PHASE_2);
+        return this.entityData.get(INITIATED_PHASE_2);
     }
 
     public List<EntityType<?>> getAbsorbedProjectileTypes() {
@@ -167,50 +172,50 @@ public class Moonknight extends BossEntity implements GeoEntity {
     public void setPhaseOneAttack(MoonknightPhaseOne phaseOneAttack) {
         for (int i = 0; i < MoonknightPhaseOne.values().length; i++) {
             if (MoonknightPhaseOne.values()[i].equals(phaseOneAttack)) {
-                this.dataTracker.set(ATTACK, i);
+                this.entityData.set(ATTACK, i);
                 return;
             }
         }
     }
 
     public MoonknightPhaseOne getPhaseOneAttack() {
-        return MoonknightPhaseOne.values()[this.dataTracker.get(ATTACK)];
+        return MoonknightPhaseOne.values()[this.entityData.get(ATTACK)];
     }
 
     public void setPhaseTwoAttack(MoonknightPhaseTwo phaseTwoAttack) {
         for (int i = 0; i < MoonknightPhaseTwo.values().length; i++) {
             if (MoonknightPhaseTwo.values()[i].equals(phaseTwoAttack)) {
-                this.dataTracker.set(ATTACK, i);
+                this.entityData.set(ATTACK, i);
                 return;
             }
         }
     }
 
     public MoonknightPhaseTwo getPhaseTwoAttack() {
-        return MoonknightPhaseTwo.values()[this.dataTracker.get(ATTACK)];
+        return MoonknightPhaseTwo.values()[this.entityData.get(ATTACK)];
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         if (this.isInitiatingPhaseTwo()) {
             return false;
         }
         if (!this.isPhaseTwo() && this.getHealth() - amount < 1f) {
-            if (this.getWorld() instanceof ServerWorld serverWorld) {
-                PacketHelper.sendToAllPlayersS2C(serverWorld, this.getBlockPos(), new StopBossMusicS2C(this.getBossMusic().getId()));
+            if (this.level() instanceof ServerLevel serverWorld) {
+                PacketHelper.sendToAllPlayersS2C(serverWorld, this.blockPosition(), new StopBossMusicS2C(this.getBossMusic().getLocation()));
                 this.setPlayingMusic(false);
             }
-            this.clearStatusEffects();
+            this.removeAllEffects();
             this.initiatePhaseTwo(true);
-            getWorld().playSound(null, this.getBlockPos(), SoundRegistry.KNIGHT_DEATH_EVENT, SoundCategory.HOSTILE, 1f, 1f);
+            level().playSound(null, this.blockPosition(), SoundRegistry.KNIGHT_DEATH_EVENT, SoundSource.HOSTILE, 1f, 1f);
             return false;
         }
         if (this.isInvulnerableTo(source)) {
            return false;
         } else {
-            Entity entity = source.getSource();
-            if (entity instanceof ProjectileEntity projectile && !this.isProjectileWhitelisted(projectile) && entity.getBlockPos() != null) {
-                ParticleHandler.particleSphereList(this.getWorld(), 10, entity.getX(), entity.getY(), entity.getZ(), ParticleEvents.DARK_EXPLOSION_LIST, 0.3f);
+            Entity entity = source.getDirectEntity();
+            if (entity instanceof Projectile projectile && !this.isProjectileWhitelisted(projectile) && entity.blockPosition() != null) {
+                ParticleHandler.particleSphereList(this.level(), 10, entity.getX(), entity.getY(), entity.getZ(), ParticleEvents.DARK_EXPLOSION_LIST, 0.3f);
                 if (projectile.getOwner() != null && projectile.getOwner().equals(this)) {
                     projectile.discard();
                     return false;
@@ -222,7 +227,7 @@ public class Moonknight extends BossEntity implements GeoEntity {
                 }
                 return false;
             }
-            return super.damage(source, amount);
+            return super.hurt(source, amount);
         }
     }
 
@@ -248,8 +253,8 @@ public class Moonknight extends BossEntity implements GeoEntity {
     }
 
     @Override
-    protected void mobTick() {
-        super.mobTick();
+    protected void customServerAiStep() {
+        super.customServerAiStep();
         if (this.isInitiatingPhaseTwo()) {
             this.phaseTransitionTicks++;
             this.tryToPlayBossMusic();
@@ -258,13 +263,13 @@ public class Moonknight extends BossEntity implements GeoEntity {
                 float healPerTick = this.getMaxHealth() / maxHealTicks;
                 this.heal(healPerTick);
                 if (this.phaseTransitionTicks <= 92) {
-                    if (!this.getWorld().isClient) {
-                        ParticleHandler.particleOutburstMap(this.getWorld(), 30, this.getX(), this.getY(), this.getZ(), ParticleEvents.OBLITERATE_MAP, 1f);
+                    if (!this.level().isClientSide) {
+                        ParticleHandler.particleOutburstMap(this.level(), 30, this.getX(), this.getY(), this.getZ(), ParticleEvents.OBLITERATE_MAP, 1f);
                     }
                 }
             }
             if (this.phaseTransitionTicks == 89) {
-                CustomDeathHandler.deathExplosionEvent(this.getWorld(), this.getPos(), SoundRegistry.DAWNBREAKER_EVENT, ParticleRegistry.NIGHTFALL_PARTICLE, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.LARGE_SMOKE);
+                CustomDeathHandler.deathExplosionEvent(this.level(), this.position(), SoundRegistry.DAWNBREAKER_EVENT, ParticleRegistry.NIGHTFALL_PARTICLE, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.LARGE_SMOKE);
             }
             if (this.phaseTransitionTicks == 96) {
                 this.setInitiatedPhaseTwo(true);
@@ -273,8 +278,8 @@ public class Moonknight extends BossEntity implements GeoEntity {
                 this.setPhaseTwo(true);
                 this.initiatePhaseTwo(false);
                 this.setPhaseTwoAttack(MoonknightPhaseTwo.IDLE);
-                this.setCustomName(Text.translatable("entity.soulsweapons.moonknight_phase_2"));
-                this.bossBar.setColor(Color.BLUE);
+                this.setCustomName(Component.translatable("entity.soulsweapons.moonknight_phase_2"));
+                this.bossBar.setColor(BossBarColor.BLUE);
             }
         }
         this.breakSurroundingBlocks();
@@ -291,29 +296,29 @@ public class Moonknight extends BossEntity implements GeoEntity {
     }
 
     @Override
-    public void tickMovement() {
-        super.tickMovement();
+    public void aiStep() {
+        super.aiStep();
         if (this.isSpawning()) {
             this.spawnTicks++;
             this.summonParticles();
             if (this.spawnTicks % 10 == 0) {
-                this.getWorld().playSound(null, this.getBlockPos(), SoundEvents.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, SoundCategory.HOSTILE, 1f, 1f);
+                this.level().playSound(null, this.blockPosition(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 1f, 1f);
             }
             if (this.spawnTicks >= 80) {
                 this.setSpawning(false);
                 this.setPhaseOneAttack(MoonknightPhaseOne.IDLE);
             }
         }
-        if (this.getWorld().isClient && !this.isDead() && this.isPhaseTwo() && this.getPhaseTwoAttack().equals(MoonknightPhaseTwo.CORE_BEAM) && this.getCanBeam() && !this.isPosNullish(this.getBeamLocation())) {
-            Vec3d start = this.getPos().add(0, 6f, 0);
-            Vec3d end = this.getBeamLocation().toCenterPos().add(0, this.renderBeamHeight, 0);
-            Vec3d between = new Vec3d(end.getX() - start.getX(), end.getY() - start.getY(), end.getZ() - start.getZ());
+        if (this.level().isClientSide && !this.isDeadOrDying() && this.isPhaseTwo() && this.getPhaseTwoAttack().equals(MoonknightPhaseTwo.CORE_BEAM) && this.getCanBeam() && !this.isPosNullish(this.getBeamLocation())) {
+            Vec3 start = this.position().add(0, 6f, 0);
+            Vec3 end = this.getBeamLocation().getCenter().add(0, this.renderBeamHeight, 0);
+            Vec3 between = new Vec3(end.x() - start.x(), end.y() - start.y(), end.z() - start.z());
             int numberOfParticles = 20;
             double stepSize = 1.0 / numberOfParticles;
             for (double progress = 0; progress < 1.0; progress += stepSize) {
-                Vec3d particlePos = start.add(between.multiply(progress));
+                Vec3 particlePos = start.add(between.scale(progress));
                 //Looks like wind blows particles away
-                this.getWorld().addParticle(ParticleTypes.SOUL_FIRE_FLAME, particlePos.getX(), particlePos.getY(), particlePos.getZ(), this.random.nextDouble() - .05f, this.random.nextDouble() - .05f, this.random.nextDouble() - .05f);
+                this.level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, particlePos.x(), particlePos.y(), particlePos.z(), this.random.nextDouble() - .05f, this.random.nextDouble() - .05f, this.random.nextDouble() - .05f);
             }
             double d = this.random.nextGaussian() * 0.05D;
             double q = this.random.nextGaussian() * 0.05D;
@@ -321,10 +326,10 @@ public class Moonknight extends BossEntity implements GeoEntity {
                 double newX = this.random.nextDouble() - 0.5D + this.random.nextGaussian() * 0.15D + d;
                 double newZ = this.random.nextDouble() - 0.5D + this.random.nextGaussian() * 0.15D + q;
                 double newY = this.random.nextDouble() - 0.5D + this.random.nextDouble() * 0.5D;
-                this.getWorld().addParticle(ParticleTypes.WAX_OFF, this.getX(), this.getY() + 5.5f, this.getZ(), newX*25, newY*18, newZ*25);
+                this.level().addParticle(ParticleTypes.WAX_OFF, this.getX(), this.getY() + 5.5f, this.getZ(), newX*25, newY*18, newZ*25);
             }
         }
-        if (this.isPhaseTwo() && !this.isDead() && this.isSwordCharging()) {
+        if (this.isPhaseTwo() && !this.isDeadOrDying() && this.isSwordCharging()) {
             if (this.getPhaseTwoAttack().equals(MoonknightPhaseTwo.IDLE)) this.setChargingSword(false);
         }
     }
@@ -334,16 +339,16 @@ public class Moonknight extends BossEntity implements GeoEntity {
     }
 
     private void summonParticles() {
-        if (getWorld().isClient) {
+        if (level().isClientSide) {
             for(int i = 0; i < 50; ++i) {
-                Random random = this.getRandom();
+                RandomSource random = this.getRandom();
                 double d = random.nextGaussian() * 0.05D;
                 double e = random.nextGaussian() * 0.05D;
                 double newX = random.nextDouble() - 0.5D + random.nextGaussian() * 0.15D + d;
                 double newZ = random.nextDouble() - 0.5D + random.nextGaussian() * 0.15D + e;
                 double newY = random.nextDouble() - 0.5D + random.nextDouble() * 0.5D;
-                getWorld().addParticle(ParticleTypes.SOUL, this.getX(), this.getY(), this.getZ(), newX/2, newY/2, newZ/2);
-                getWorld().addParticle(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY(), this.getZ(), newX/2, newY/2, newZ/2);
+                level().addParticle(ParticleTypes.SOUL, this.getX(), this.getY(), this.getZ(), newX/2, newY/2, newZ/2);
+                level().addParticle(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY(), this.getZ(), newX/2, newY/2, newZ/2);
             }
         }
     }
@@ -363,28 +368,28 @@ public class Moonknight extends BossEntity implements GeoEntity {
     }
 
     @Override
-    public void updatePostDeath() {
+    public void tickDeath() {
         this.deathTicks++;
-        if (this.deathTicks == 40 && this.getBlockPos() != null) this.getWorld().playSound(null, this.getBlockPos(), SoundRegistry.KNIGHT_DEATH_LAUGH_EVENT, SoundCategory.HOSTILE , 1f, 1f);
-        if (this.deathTicks >= this.getTicksUntilDeath() && !this.getWorld().isClient()) {
-            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_DEATH_PARTICLES);
-            CustomDeathHandler.deathExplosionEvent(this.getWorld(), this.getPos(), SoundRegistry.DAWNBREAKER_EVENT, ParticleRegistry.NIGHTFALL_PARTICLE, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.LARGE_SMOKE);
+        if (this.deathTicks == 40 && this.blockPosition() != null) this.level().playSound(null, this.blockPosition(), SoundRegistry.KNIGHT_DEATH_LAUGH_EVENT, SoundSource.HOSTILE , 1f, 1f);
+        if (this.deathTicks >= this.getTicksUntilDeath() && !this.level().isClientSide()) {
+            this.level().broadcastEntityEvent(this, EntityEvent.POOF);
+            CustomDeathHandler.deathExplosionEvent(this.level(), this.position(), SoundRegistry.DAWNBREAKER_EVENT, ParticleRegistry.NIGHTFALL_PARTICLE, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.LARGE_SMOKE);
             this.remove(RemovalReason.KILLED);
         }
     }
 
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return BossConfig.fallen_icon_is_fire_immune;
     }
 
     @Override
-    public boolean hasInvertedHealingAndHarm() {
+    public boolean isInvertedHealAndHarm() {
         return BossConfig.fallen_icon_has_inverted_heal_and_harm;
     }
 
     @Override
-    public boolean disablesShield() {
+    public boolean canDisableShield() {
         return BossConfig.fallen_icon_disables_shields;
     }
 
@@ -406,14 +411,14 @@ public class Moonknight extends BossEntity implements GeoEntity {
     }
 
     @Override
-	protected void initGoals() {
-        this.goalSelector.add(0, new SwimGoal(this));
-        this.goalSelector.add(1, new MoonknightGoal(this));
-        this.goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 12.0F));
-        this.goalSelector.add(8, new LookAroundGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-        this.targetSelector.add(5, (new RevengeGoal(this)).setGroupRevenge());
-		super.initGoals();
+	protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new MoonknightGoal(this));
+        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(5, (new HurtByTargetGoal(this)).setAlertOthers());
+		super.registerGoals();
 	}
 
     @Override
@@ -434,17 +439,17 @@ public class Moonknight extends BossEntity implements GeoEntity {
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(SPAWNING, false);
-        builder.add(PHASE_2, false);
-        builder.add(INITIATE_PHASE_2, false);
-        builder.add(CAN_BEAM, false);
-        builder.add(IS_SWORD_CHARGING, false);
-        builder.add(ATTACK, 0);
-        builder.add(BEAM_LOCATION, BlockPos.ORIGIN);
-        builder.add(BEAM_HEIGHT, 0f);
-        builder.add(INITIATED_PHASE_2, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SPAWNING, false);
+        builder.define(PHASE_2, false);
+        builder.define(INITIATE_PHASE_2, false);
+        builder.define(CAN_BEAM, false);
+        builder.define(IS_SWORD_CHARGING, false);
+        builder.define(ATTACK, 0);
+        builder.define(BEAM_LOCATION, BlockPos.ZERO);
+        builder.define(BEAM_HEIGHT, 0f);
+        builder.define(INITIATED_PHASE_2, false);
     }
 
     private PlayState heart(AnimationState<?> state) {
@@ -469,7 +474,7 @@ public class Moonknight extends BossEntity implements GeoEntity {
     }
 
     private PlayState mainAnimations(AnimationState<?> state) {
-        if (this.isDead()) {
+        if (this.isDeadOrDying()) {
             state.getController().setAnimation(RawAnimation.begin().thenPlay("death_phase_2"));
         } else if (this.isSpawning()) {
             state.getController().setAnimation(RawAnimation.begin().thenPlay("spawn_phase_1"));
@@ -483,7 +488,7 @@ public class Moonknight extends BossEntity implements GeoEntity {
                     case CORE_BEAM ->
                             state.getController().setAnimation(RawAnimation.begin().thenPlay("core_beam_phase_2"));
                     case IDLE -> {
-                        if (this.isAttacking()) {
+                        if (this.isAggressive()) {
                             state.getController().setAnimation(RawAnimation.begin().thenPlay("walk"));
                         } else {
                             state.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
@@ -505,7 +510,7 @@ public class Moonknight extends BossEntity implements GeoEntity {
                     case BLINDING_LIGHT ->
                             state.getController().setAnimation(RawAnimation.begin().thenPlay("blinding_light"));
                     case IDLE -> {
-                        if (this.isAttacking()) {
+                        if (this.isAggressive()) {
                             state.getController().setAnimation(RawAnimation.begin().thenPlay("walk"));
                         } else {
                             state.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));

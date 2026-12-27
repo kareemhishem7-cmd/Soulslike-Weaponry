@@ -1,14 +1,14 @@
 package net.soulsweaponry.items.abilities.posthit;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.entitydata.BleedData;
 import net.soulsweaponry.entitydata.FrostData;
 import net.soulsweaponry.items.abilities.ChainLightning;
@@ -69,9 +69,9 @@ public final class SwitchPostHit implements IAbility {
     }
 
     @Override
-    public void onMainHandEquip(PlayerEntity player, ItemStack stack) {
+    public void onMainHandEquip(Player player, ItemStack stack) {
         this.selectRandomEffect(stack);
-        player.addStatusEffect(new StatusEffectInstance(EffectRegistry.POTENCY, 140, 0));
+        player.addEffect(new MobEffectInstance(EffectRegistry.POTENCY, 140, 0));
     }
 
     @Override
@@ -80,35 +80,35 @@ public final class SwitchPostHit implements IAbility {
         switch (this.getPostHitEffect(stack)) {
             case BLEED -> {
                 BleedData.addBleed(target, this.baseBleed);
-                target.addStatusEffect(new StatusEffectInstance(EffectRegistry.BLEED, this.bleedDuration, this.bleedAmp));
+                target.addEffect(new MobEffectInstance(EffectRegistry.BLEED, this.bleedDuration, this.bleedAmp));
             }
             case POISON -> {
-                target.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, this.poisonDuration, this.poisonAmp));
+                target.addEffect(new MobEffectInstance(MobEffects.POISON, this.poisonDuration, this.poisonAmp));
             }
             case CHAIN_LIGHTNING -> {
                 float radius = this.baseCLRadius + clRadiusPerLvl * level;
                 float damage = this.baseCLDamage + clDamagePerLvl * level;
-                ChainLightning.trigger(attacker.getWorld(), target, attacker, damage, radius);
+                ChainLightning.trigger(attacker.level(), target, attacker, damage, radius);
             }
             case WITHER -> {
-                target.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, this.witherDuration, this.witherAmp));
+                target.addEffect(new MobEffectInstance(MobEffects.WITHER, this.witherDuration, this.witherAmp));
             }
             case FREEZE -> {
                 FrostData.setFrostSource(target, attacker);
                 FrostData.addFrost(target, this.baseFreeze);
-                target.addStatusEffect(new StatusEffectInstance(EffectRegistry.FREEZING, this.freezeDuration, this.freezeAmp));
+                target.addEffect(new MobEffectInstance(EffectRegistry.FREEZING, this.freezeDuration, this.freezeAmp));
             }
             case FIRE -> {
-                target.setOnFireForTicks(this.fireTicks);
+                target.igniteForTicks(this.fireTicks);
             }
             case CRIPPLE -> {
-                target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, this.crippleDuration, this.slowAmp));
-                target.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, this.crippleDuration, this.fatigueAmp));
-                target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, this.crippleDuration, this.weakAmp));
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, this.crippleDuration, this.slowAmp));
+                target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, this.crippleDuration, this.fatigueAmp));
+                target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, this.crippleDuration, this.weakAmp));
             }
             case DECAY -> {
-                target.addStatusEffect(new StatusEffectInstance(EffectRegistry.DECAY, this.decayDuration, this.decayAmp));
-                target.addStatusEffect(new StatusEffectInstance(EffectRegistry.BLIGHT, this.blightDuration, this.blightAmp));
+                target.addEffect(new MobEffectInstance(EffectRegistry.DECAY, this.decayDuration, this.decayAmp));
+                target.addEffect(new MobEffectInstance(EffectRegistry.BLIGHT, this.blightDuration, this.blightAmp));
             }
             case MAGIC_DAMAGE -> {
                 this.magicDamageAbility.postHit(stack, target, attacker);
@@ -121,7 +121,7 @@ public final class SwitchPostHit implements IAbility {
     public float getBonusAttackDamage(Entity target, float baseAttackDamage, DamageSource damageSource) {
         float res = 0;
         if (target instanceof LivingEntity living) {
-            if (living.isOnFire() || living.getStatusEffects().stream().anyMatch(p -> p.getEffectType().isIn(ModTags.Effects.NIGHTLORD_ATTACK_BOOST_GAINED_FROM))) {
+            if (living.isOnFire() || living.getActiveEffects().stream().anyMatch(p -> p.getEffect().is(ModTags.Effects.NIGHTLORD_ATTACK_BOOST_GAINED_FROM))) {
                 res += this.bonusAgainstEffect;
             }
         }
@@ -129,17 +129,17 @@ public final class SwitchPostHit implements IAbility {
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.nightlord").formatted(Formatting.BLUE),
-                Text.translatable("tooltip.soulsweapons.nightlord.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.nightlord.2").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.nightlord.3").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.nightlord.4").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.nightlord.5").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.nightlord.6").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.nightlord.7", this.formatPostHitEffect(this.getPostHitEffect(stack))).formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.nightlord.8").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.nightlord").withStyle(ChatFormatting.BLUE),
+                Component.translatable("tooltip.soulsweapons.nightlord.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.nightlord.2").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.nightlord.3").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.nightlord.4").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.nightlord.5").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.nightlord.6").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.nightlord.7", this.formatPostHitEffect(this.getPostHitEffect(stack))).withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.nightlord.8").withStyle(ChatFormatting.GRAY)
         );
     }
 
@@ -152,8 +152,8 @@ public final class SwitchPostHit implements IAbility {
         return PostHitEffect.values()[Optional.ofNullable(stack.get(ComponentRegistry.POST_HIT_EFFECT_ID)).orElse(0)];
     }
 
-    private Text formatPostHitEffect(PostHitEffect effect) {
-        return Text.translatable("tooltip.soulsweapons.nightlord." + effect.toString().toLowerCase());
+    private Component formatPostHitEffect(PostHitEffect effect) {
+        return Component.translatable("tooltip.soulsweapons.nightlord." + effect.toString().toLowerCase());
     }
 
     enum PostHitEffect {

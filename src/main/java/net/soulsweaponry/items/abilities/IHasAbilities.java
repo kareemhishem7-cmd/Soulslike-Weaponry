@@ -1,21 +1,25 @@
 package net.soulsweaponry.items.abilities;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.component.type.AttributeModifierSlot;
-import net.minecraft.component.type.AttributeModifiersComponent;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.*;
-import net.minecraft.world.World;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.client.registry.KeyBindRegistry;
 import net.soulsweaponry.config.ClientConfig;
 import net.soulsweaponry.mixin.KeyBindingAccessor;
@@ -24,7 +28,7 @@ import net.soulsweaponry.registry.ItemRegistry;
 import net.soulsweaponry.util.TooltipUtil;
 import net.soulsweaponry.util.WeaponUtil;
 import org.jetbrains.annotations.Nullable;
-
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.*;
 import java.util.function.Predicate;
 
@@ -44,8 +48,8 @@ public interface IHasAbilities extends IConfigDisable {
     }
 
     /**
-     * @return true if any ability is charge to use, meaning it will need the {@link net.minecraft.item.Item#onStoppedUsing(ItemStack, World, LivingEntity, int)}
-     * call. This will make the item skip all calls from the {@link net.minecraft.item.Item#use(World, PlayerEntity, Hand)} method for abilities.
+     * @return true if any ability is charge to use, meaning it will need the {@link net.minecraft.world.item.Item#releaseUsing(ItemStack, Level, LivingEntity, int)}
+     * call. This will make the item skip all calls from the {@link net.minecraft.world.item.Item#use(Level, Player, InteractionHand)} method for abilities.
      * <p>
      * In other words, either only {@code use()} is called or only {@code onStoppedUsing()} is called.
      */
@@ -89,15 +93,15 @@ public interface IHasAbilities extends IConfigDisable {
         return HasAbilitiesHooks.postHit(this, stack, target, attacker);
     }
 
-    default boolean preventUse(ItemStack stack, PlayerEntity player) {
+    default boolean preventUse(ItemStack stack, Player player) {
         return this.getAbilities().stream().anyMatch(a -> a.preventUsePredicate(stack, player));
     }
 
-    default TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+    default InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
         return HasAbilitiesHooks.use(this, world, user, hand);
     }
 
-    default void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
+    default void onStoppedUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks) {
         HasAbilitiesHooks.onStoppedUsing(this, stack, world, user, remainingUseTicks);
     }
 
@@ -105,7 +109,7 @@ public interface IHasAbilities extends IConfigDisable {
         return HasAbilitiesHooks.getBonusAttackDamage(this, target, baseAttackDamage, damageSource);
     }
 
-    default UseAction getUseAction(ItemStack stack) {
+    default UseAnim getUseAction(ItemStack stack) {
         return HasAbilitiesHooks.getUseAction(this, stack);
     }
 
@@ -113,17 +117,17 @@ public interface IHasAbilities extends IConfigDisable {
         return HasAbilitiesHooks.getMaxUseTime(this, stack, user);
     }
 
-    default void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
+    default void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
         HasAbilitiesHooks.inventoryTick(this, stack, world, entity, slot, selected);
     }
 
-    default void useKeybindAbilityServer(ServerWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {
+    default void useKeybindAbilityServer(ServerLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {
         if (this.isDisabled(stack)) {
             return; // Disabled item notification is given on client side
         }
 
-        boolean sneaking = player.isSneaking();
-        boolean offhand = player.getOffHandStack().isOf(stack.getItem());
+        boolean sneaking = player.isShiftKeyDown();
+        boolean offhand = player.getOffhandItem().is(stack.getItem());
 
         List<IAbility> abilities = this.getAbilities();
         boolean hasSneakKeybindAbility = abilities.stream()
@@ -160,7 +164,7 @@ public interface IHasAbilities extends IConfigDisable {
         }
     }
 
-    default void onAttackClickServer(ServerWorld world, ItemStack stack, PlayerEntity player) {
+    default void onAttackClickServer(ServerLevel world, ItemStack stack, Player player) {
         if (this.isDisabled(stack)) {
             return;
         }
@@ -168,15 +172,15 @@ public interface IHasAbilities extends IConfigDisable {
         this.getAbilities().forEach(a -> a.onAttackClickServer(world, stack, player));
     }
 
-    default ActionResult useOnEntity(ItemStack stack, PlayerEntity user, LivingEntity entity, Hand hand) {
+    default InteractionResult useOnEntity(ItemStack stack, Player user, LivingEntity entity, InteractionHand hand) {
         return HasAbilitiesHooks.useOnEntity(this, stack, user, entity, hand);
     }
 
-    default void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
+    default void usageTick(Level world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
         HasAbilitiesHooks.usageTick(this, world, user, stack, remainingUseTicks);
     }
 
-    default ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
+    default ItemStack finishUsing(ItemStack stack, Level world, LivingEntity user) {
         return HasAbilitiesHooks.finishUsing(this, stack, world, user);
     }
 
@@ -186,9 +190,9 @@ public interface IHasAbilities extends IConfigDisable {
      * @param equipmentSlot equipment slot the armor item is meant for
      * @return builder with the additional attributes
      */
-    default AttributeModifiersComponent.Builder applyArmorAttributeModifiers(AttributeModifiersComponent vanillaBuilder, EquipmentSlot equipmentSlot) {
-        AttributeModifiersComponent.Builder builder = WeaponUtil.createAndCopyAttributes(vanillaBuilder);
-        AttributeModifierSlot slot = AttributeModifierSlot.forEquipmentSlot(equipmentSlot);
+    default ItemAttributeModifiers.Builder applyArmorAttributeModifiers(ItemAttributeModifiers vanillaBuilder, EquipmentSlot equipmentSlot) {
+        ItemAttributeModifiers.Builder builder = WeaponUtil.createAndCopyAttributes(vanillaBuilder);
+        EquipmentSlotGroup slot = EquipmentSlotGroup.bySlot(equipmentSlot);
         this.getAbilities().forEach(ability -> {
             ability.addArmorAttributeModifiers(builder, equipmentSlot, slot);
         });
@@ -196,7 +200,7 @@ public interface IHasAbilities extends IConfigDisable {
     }
 
     /**
-     * Mainly used in {@link net.minecraft.item.RangedWeaponItem} items.
+     * Mainly used in {@link net.minecraft.world.item.ProjectileWeaponItem} items.
      * Will pick out the first ability overriding the predicate to not return null.
      * Normally used for Silver Bullet abilities used for Gun items.
      */
@@ -205,15 +209,15 @@ public interface IHasAbilities extends IConfigDisable {
                 .map(IAbility::getProjectiles)
                 .filter(Objects::nonNull)
                 .findFirst()
-                .orElse((stack) -> stack.isOf(ItemRegistry.SILVER_BULLET));
+                .orElse((stack) -> stack.is(ItemRegistry.SILVER_BULLET));
     }
 
-    default void appendTooltipAbilities(ItemStack stack, List<Text> tooltip) {
+    default void appendTooltipAbilities(ItemStack stack, List<Component> tooltip) {
         this.applyTooltipAbilities(tooltip, stack);
         TooltipUtil.addAbilityTooltip(TooltipUtil.TooltipAbilities.TRICK_WEAPON, stack, tooltip);
         int lvl = stack.getOrDefault(ComponentRegistry.ITEM_UPGRADE_LEVEL, 0);
         if (lvl > 0) {
-            tooltip.add(Text.translatable("tooltip.soulsweapons.level", lvl).formatted(Formatting.DARK_GRAY));
+            tooltip.add(Component.translatable("tooltip.soulsweapons.level", lvl).withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 
@@ -221,14 +225,14 @@ public interface IHasAbilities extends IConfigDisable {
      * Adds all tooltip abilities listed in {@link IAbility#getTooltipAbilities(ItemStack)} to the item tooltip.
      * Additional lore is also applied if the weapons have it.
      */
-    default void applyTooltipAbilities(List<Text> tooltip, ItemStack stack) {
+    default void applyTooltipAbilities(List<Component> tooltip, ItemStack stack) {
         if (this.isDisabled(stack)) {
-            tooltip.add(Text.translatableWithFallback("tooltip.soulsweapons.disabled","Disabled"));
+            tooltip.add(Component.translatableWithFallback("tooltip.soulsweapons.disabled","Disabled"));
         }
-        List<Text> tooltipAbilities = new ArrayList<>();
-        List<Text> lore = new ArrayList<>();
+        List<Component> tooltipAbilities = new ArrayList<>();
+        List<Component> lore = new ArrayList<>();
         this.getAbilities().forEach(ability -> {
-            List<Text> setup = new ArrayList<>();
+            List<Component> setup = new ArrayList<>();
             setup.addAll(ability.getTooltipAbilities(stack));
             setup.addAll(ability.getBonusAbilityTooltip(stack));
             tooltipAbilities.addAll(setup);
@@ -254,11 +258,11 @@ public interface IHasAbilities extends IConfigDisable {
         }
     }
 
-    default List<Text> getItemLore() {
+    default List<Component> getItemLore() {
         return List.of();
     }
 
-    default List<Text> getAdditionalItemTooltips() {
+    default List<Component> getAdditionalItemTooltips() {
         return List.of();
     }
 
@@ -274,7 +278,7 @@ public interface IHasAbilities extends IConfigDisable {
             boolean epicFight = WeaponUtil.isModLoaded("epicfight");
             return epicFight ? Screen.hasAltDown() : Screen.hasShiftDown();
         }
-        return InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), ((KeyBindingAccessor)KeyBindRegistry.showItemTooltip).getBoundKey().getCode());
+        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), ((KeyBindingAccessor)KeyBindRegistry.showItemTooltip).getBoundKey().getValue());
     }
 
     static boolean shouldShowLore() {
@@ -284,37 +288,37 @@ public interface IHasAbilities extends IConfigDisable {
         if (KeyBindRegistry.showItemLore.isUnbound()) {
             return Screen.hasControlDown();
         }
-        return InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), ((KeyBindingAccessor)KeyBindRegistry.showItemLore).getBoundKey().getCode());
+        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), ((KeyBindingAccessor)KeyBindRegistry.showItemLore).getBoundKey().getValue());
     }
 
-    static Text getShowInfoKeyText() {
+    static Component getShowInfoKeyText() {
         if (KeyBindRegistry.showItemTooltip.isUnbound()) {
             boolean epicFight = WeaponUtil.isModLoaded("epicfight");
-            return epicFight ? Text.translatable("key.keyboard.left.alt") : Text.translatable("key.keyboard.left.shift");
+            return epicFight ? Component.translatable("key.keyboard.left.alt") : Component.translatable("key.keyboard.left.shift");
         }
-        return KeyBindRegistry.showItemTooltip.getBoundKeyLocalizedText();
+        return KeyBindRegistry.showItemTooltip.getTranslatedKeyMessage();
     }
 
-    static Text getShowLoreKeyText() {
+    static Component getShowLoreKeyText() {
         if (KeyBindRegistry.showItemLore.isUnbound()) {
-            return Text.translatable("key.keyboard.left.control");
+            return Component.translatable("key.keyboard.left.control");
         }
-        return KeyBindRegistry.showItemLore.getBoundKeyLocalizedText();
+        return KeyBindRegistry.showItemLore.getTranslatedKeyMessage();
     }
 
-    static MutableText formatKeybindText(Text input) {
-        MutableText text = input.copy();
+    static MutableComponent formatKeybindText(Component input) {
+        MutableComponent text = input.copy();
         String upper = text.getString().toUpperCase(Locale.ROOT);
-        return Text.literal(upper).formatted(Formatting.YELLOW);
+        return Component.literal(upper).withStyle(ChatFormatting.YELLOW);
     }
 
-    static void addShowInfoText(List<Text> tooltip) {
-        MutableText keyText = formatKeybindText(getShowInfoKeyText());
-        tooltip.add(Text.translatable("tooltip.soulsweapons.show_item_info", keyText));
+    static void addShowInfoText(List<Component> tooltip) {
+        MutableComponent keyText = formatKeybindText(getShowInfoKeyText());
+        tooltip.add(Component.translatable("tooltip.soulsweapons.show_item_info", keyText));
     }
 
-    static void addShowLoreText(List<Text> tooltip) {
-        MutableText keyText = formatKeybindText(getShowLoreKeyText());
-        tooltip.add(Text.translatable("tooltip.soulsweapons.show_item_lore", keyText));
+    static void addShowLoreText(List<Component> tooltip) {
+        MutableComponent keyText = formatKeybindText(getShowLoreKeyText());
+        tooltip.add(Component.translatable("tooltip.soulsweapons.show_item_lore", keyText));
     }
 }

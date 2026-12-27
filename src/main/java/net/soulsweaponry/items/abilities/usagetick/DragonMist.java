@@ -1,19 +1,19 @@
 package net.soulsweaponry.items.abilities.usagetick;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.Tameable;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.UseAction;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.Vec3i;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.registry.DamageSourceRegistry;
 import net.soulsweaponry.registry.EffectRegistry;
 import net.soulsweaponry.registry.ParticleRegistry;
@@ -27,37 +27,37 @@ public record DragonMist(boolean healMobsOwnedByOthers, float baseDamageOrHeal, 
 ) implements IChargeUsageTicks {
 
     @Override
-    public void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
+    public void usageTick(Level world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
         if (remainingUseTicks > 0) {
-            Vec3d pov = user.getRotationVector();
-            Vec3d area = pov.multiply(10).add(user.getPos());
-            Vec3i on = new Vec3i((int) area.getX(), (int) area.getY(), (int) area.getZ());
+            Vec3 pov = user.getLookAngle();
+            Vec3 area = pov.scale(10).add(user.position());
+            Vec3i on = new Vec3i((int) area.x(), (int) area.y(), (int) area.z());
             int lvl = WeaponUtil.getUpgradeLevel(stack);
             float healOrDamage = this.baseDamageOrHeal + this.bonusDamagePerLvl * lvl;
-            for (Entity entity : world.getOtherEntities(user, new Box(user.getPos().add(0, 2, 0), new BlockPos(on).toCenterPos()))) {
+            for (Entity entity : world.getEntities(user, new AABB(user.position().add(0, 2, 0), new BlockPos(on).getCenter()))) {
                 if (entity instanceof LivingEntity living) {
                     // Heal tamed entities with an owner, including those not owned by the user if config is true
-                    if (entity instanceof Tameable tameable && tameable.getOwnerUuid() != null && (tameable.getOwnerUuid().equals(user.getUuid()) || this.healMobsOwnedByOthers)) {
-                        if (world.isClient && living.getHealth() < living.getMaxHealth()) {
-                            world.addParticle(ParticleTypes.HEART, living.getParticleX(0.5), living.getRandomBodyY(), living.getParticleZ(0.5), 0, 0, 0);
+                    if (entity instanceof OwnableEntity tameable && tameable.getOwnerUUID() != null && (tameable.getOwnerUUID().equals(user.getUUID()) || this.healMobsOwnedByOthers)) {
+                        if (world.isClientSide && living.getHealth() < living.getMaxHealth()) {
+                            world.addParticle(ParticleTypes.HEART, living.getRandomX(0.5), living.getRandomY(), living.getRandomZ(0.5), 0, 0, 0);
                         }
                         living.heal(healOrDamage);
                     } else {
-                        living.damage(DamageSourceRegistry.create(world, DamageSourceRegistry.DRAGON_MIST, user), healOrDamage);
+                        living.hurt(DamageSourceRegistry.create(world, DamageSourceRegistry.DRAGON_MIST, user), healOrDamage);
                     }
-                    living.addStatusEffect(new StatusEffectInstance(EffectRegistry.HALLOWED_DRAGON_MIST, this.mistEffectDuration, this.mistEffectAmp));
+                    living.addEffect(new MobEffectInstance(EffectRegistry.HALLOWED_DRAGON_MIST, this.mistEffectDuration, this.mistEffectAmp));
                 }
             }
-            if (world.isClient) {
-                float height = user.isSneaking() ? 1.5f : 1.75f;
-                Vec3d origin = user.getPos().add(pov.multiply(1.0)).add(0, height, 0);
+            if (world.isClientSide) {
+                float height = user.isShiftKeyDown() ? 1.5f : 1.75f;
+                Vec3 origin = user.position().add(pov.scale(1.0)).add(0, height, 0);
                 for (int k = 0; k < 8; k++) {
                     double rx = user.getRandom().nextDouble() - 0.5;
                     double ry = user.getRandom().nextDouble() - 0.5;
                     double rz = user.getRandom().nextDouble() - 0.5;
                     double spread = 0.5; // bigger = wider cone
-                    Vec3d jitter = new Vec3d(rx, ry, rz).multiply(spread);
-                    Vec3d vel = pov.normalize().multiply(1.0).add(jitter);
+                    Vec3 jitter = new Vec3(rx, ry, rz).scale(spread);
+                    Vec3 vel = pov.normalize().scale(1.0).add(jitter);
 
                     world.addParticle(ParticleRegistry.PURPLE_FLAME, true, origin.x, origin.y, origin.z,
                             vel.x, vel.y, vel.z);
@@ -66,7 +66,7 @@ public record DragonMist(boolean healMobsOwnedByOthers, float baseDamageOrHeal, 
                 }
             }
         } else {
-            user.stopUsingItem();
+            user.releaseUsingItem();
         }
     }
 
@@ -76,8 +76,8 @@ public record DragonMist(boolean healMobsOwnedByOthers, float baseDamageOrHeal, 
     }
 
     @Override
-    public UseAction getUseAction() {
-        return UseAction.BOW;
+    public UseAnim getUseAction() {
+        return UseAnim.BOW;
     }
 
     @Override
@@ -88,11 +88,11 @@ public record DragonMist(boolean healMobsOwnedByOthers, float baseDamageOrHeal, 
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.vengeful_fog").formatted(Formatting.LIGHT_PURPLE),
-                Text.translatable("tooltip.soulsweapons.vengeful_fog.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.vengeful_fog.2").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.vengeful_fog").withStyle(ChatFormatting.LIGHT_PURPLE),
+                Component.translatable("tooltip.soulsweapons.vengeful_fog.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.vengeful_fog.2").withStyle(ChatFormatting.GRAY)
         );
     }
 }

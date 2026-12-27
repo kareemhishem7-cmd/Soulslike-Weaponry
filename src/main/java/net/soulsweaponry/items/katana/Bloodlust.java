@@ -1,14 +1,14 @@
 package net.soulsweaponry.items.katana;
 
-import net.minecraft.client.render.item.BuiltinModelItemRenderer;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.World;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.client.renderer.item.BloodlustRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
@@ -39,20 +39,20 @@ public class Bloodlust extends ModdedSword implements GeoItem {
             (int) ConfigConstructor.bloodlust_ability_strength_duration, (int) ConfigConstructor.bloodlust_ability_strength_amp
     );
     private static final BloodlossInVicinity BLOODLOSS_IN_VICINITY = new BloodlossInVicinity(
-            new StatusEffectInstance(StatusEffects.STRENGTH, (int) ConfigConstructor.bloodlust_bloodloss_in_vicinity_gives_strength_duration, (int) ConfigConstructor.bloodlust_bloodloss_in_vicinity_gives_strength_amp)
+            new MobEffectInstance(MobEffects.DAMAGE_BOOST, (int) ConfigConstructor.bloodlust_bloodloss_in_vicinity_gives_strength_duration, (int) ConfigConstructor.bloodlust_bloodloss_in_vicinity_gives_strength_amp)
     );
 
-    public Bloodlust(ToolMaterial toolMaterial, Settings settings) {
+    public Bloodlust(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.bloodlust_damage, ConfigConstructor.bloodlust_attack_speed, settings);
         SingletonGeoAnimatable.registerSyncedAnimatable(this);
         this.addAbility(BLOODLUST_ABILITY, BLEED, BLOODLOSS_IN_VICINITY);
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
+    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, world, entity, slot, selected);
-        if (entity instanceof PlayerEntity player && world instanceof ServerWorld serverWorld && player.age % 10 == 0) {
-            if (player.hasStatusEffect(EffectRegistry.BLOODTHIRSTY)) {
+        if (entity instanceof Player player && world instanceof ServerLevel serverWorld && player.tickCount % 10 == 0) {
+            if (player.hasEffect(EffectRegistry.BLOODTHIRSTY)) {
                 this.triggerAnim(player, GeoItem.getOrAssignId(stack, serverWorld), "empowered", "spin");
             } else {
                 this.triggerAnim(player, GeoItem.getOrAssignId(stack, serverWorld), "empowered", "idle");
@@ -71,7 +71,7 @@ public class Bloodlust extends ModdedSword implements GeoItem {
             private BloodlustRenderer renderer;
 
             @Override
-            public BuiltinModelItemRenderer getGeoItemRenderer() {
+            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
                 if (this.renderer == null)
                     this.renderer = new BloodlustRenderer();
 

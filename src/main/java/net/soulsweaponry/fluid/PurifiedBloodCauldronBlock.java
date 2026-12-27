@@ -1,35 +1,35 @@
 package net.soulsweaponry.fluid;
 
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.LeveledCauldronBlock;
-import net.minecraft.block.cauldron.CauldronBehavior;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 
-public class PurifiedBloodCauldronBlock extends LeveledCauldronBlock {
+public class PurifiedBloodCauldronBlock extends LayeredCauldronBlock {
 
-    public PurifiedBloodCauldronBlock(Biome.Precipitation precipitation, CauldronBehavior.CauldronBehaviorMap behaviorMap, AbstractBlock.Settings settings) {
+    public PurifiedBloodCauldronBlock(Biome.Precipitation precipitation, CauldronInteraction.InteractionMap behaviorMap, BlockBehaviour.Properties settings) {
         super(precipitation, behaviorMap, settings);
     }
 
     @Override
-    public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
-        super.onEntityCollision(state, world, pos, entity);
-        if (this.isEntityTouchingFluid(state, pos, entity) && entity instanceof LivingEntity living) {
-            living.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 20, 0));
+    public void entityInside(BlockState state, Level world, BlockPos pos, Entity entity) {
+        super.entityInside(state, world, pos, entity);
+        if (this.isEntityInsideContent(state, pos, entity) && entity instanceof LivingEntity living) {
+            living.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20, 0));
         }
     }
 
-    public void incrementFluidLevel(World world, BlockPos pos, BlockState state) {
-        int level = state.get(LEVEL);
+    public void incrementFluidLevel(Level world, BlockPos pos, BlockState state) {
+        int level = state.getValue(LEVEL);
         if (level < 3) {
-            world.setBlockState(pos, state.with(LEVEL, level + 1), 3);
+            world.setBlock(pos, state.setValue(LEVEL, level + 1), 3);
         }
     }
 }

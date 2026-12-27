@@ -1,32 +1,37 @@
 package net.soulsweaponry.entity.mobs;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.EntityStatuses;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.entity.ai.goal.*;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.boss.BossBar.Color;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.tag.DamageTypeTags;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.BossEvent.BossBarColor;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.entity.ai.goal.DayStalkerGoal;
 import net.soulsweaponry.entity.projectile.noclip.AirCombustion;
@@ -52,51 +57,51 @@ public class DayStalker extends BossEntity implements GeoEntity {
     public int maxSpawnTicks = 50;
     public int flightTimer = 0;
     public static final int ATTACKS_LENGTH = DayStalker.Attacks.values().length;
-    private static final TrackedData<Integer> ATTACKS = DataTracker.registerData(DayStalker.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<Boolean> INITIATING_PHASE_2 = DataTracker.registerData(DayStalker.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> IS_PHASE_2 = DataTracker.registerData(DayStalker.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> IS_FLYING = DataTracker.registerData(DayStalker.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Optional<UUID>> PARTNER_UUID = DataTracker.registerData(DayStalker.class, TrackedDataHandlerRegistry.OPTIONAL_UUID);
-    private static final TrackedData<Integer> REMAINING_ANI_TICKS = DataTracker.registerData(DayStalker.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<BlockPos> TARGET_POS = DataTracker.registerData(DayStalker.class, TrackedDataHandlerRegistry.BLOCK_POS);
-    private static final TrackedData<Boolean> CHASE_TARGET = DataTracker.registerData(DayStalker.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> WAIT_ANIMATION = DataTracker.registerData(DayStalker.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Integer> SPAWN_PARTICLES_STATE = DataTracker.registerData(DayStalker.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<BlockPos> FLAMETHROWER_TARGET = DataTracker.registerData(DayStalker.class, TrackedDataHandlerRegistry.BLOCK_POS);
-    private static final TrackedData<Float> FLAMES_EDGE_RADIUS = DataTracker.registerData(DayStalker.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final EntityDataAccessor<Integer> ATTACKS = SynchedEntityData.defineId(DayStalker.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> INITIATING_PHASE_2 = SynchedEntityData.defineId(DayStalker.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> IS_PHASE_2 = SynchedEntityData.defineId(DayStalker.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> IS_FLYING = SynchedEntityData.defineId(DayStalker.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Optional<UUID>> PARTNER_UUID = SynchedEntityData.defineId(DayStalker.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Integer> REMAINING_ANI_TICKS = SynchedEntityData.defineId(DayStalker.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<BlockPos> TARGET_POS = SynchedEntityData.defineId(DayStalker.class, EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<Boolean> CHASE_TARGET = SynchedEntityData.defineId(DayStalker.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> WAIT_ANIMATION = SynchedEntityData.defineId(DayStalker.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> SPAWN_PARTICLES_STATE = SynchedEntityData.defineId(DayStalker.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<BlockPos> FLAMETHROWER_TARGET = SynchedEntityData.defineId(DayStalker.class, EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<Float> FLAMES_EDGE_RADIUS = SynchedEntityData.defineId(DayStalker.class, EntityDataSerializers.FLOAT);
 
-    public DayStalker(EntityType<? extends DayStalker> entityType, World world) {
-        super(entityType, world, Color.YELLOW);
+    public DayStalker(EntityType<? extends DayStalker> entityType, Level world) {
+        super(entityType, world, BossBarColor.YELLOW);
     }
 
     @Override
-    protected void initGoals() {
-        this.goalSelector.add(0, new SwimGoal(this));
-        this.goalSelector.add(2, new DayStalkerGoal(this, 0.75D, true));
-        this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
-        this.goalSelector.add(8, new LookAroundGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true, entity -> !this.isPartner(entity)));
-        this.targetSelector.add(5, (new RevengeGoal(this)).setGroupRevenge());
+    protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new DayStalkerGoal(this, 0.75D, true));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, entity -> !this.isPartner(entity)));
+        this.targetSelector.addGoal(5, (new HurtByTargetGoal(this)).setAlertOthers());
     }
 
     public void setAttackAnimation(Attacks attack) {
         for (int i = 0; i < ATTACKS_LENGTH; i++) {
             if (Attacks.values()[i].equals(attack)) {
-                this.dataTracker.set(ATTACKS, i);
+                this.entityData.set(ATTACKS, i);
             }
         }
     }
 
     public Attacks getAttackAnimation() {
-        return Attacks.values()[this.dataTracker.get(ATTACKS)];
+        return Attacks.values()[this.entityData.get(ATTACKS)];
     }
 
     public boolean isInitiatingPhaseTwo() {
-        return this.dataTracker.get(INITIATING_PHASE_2);
+        return this.entityData.get(INITIATING_PHASE_2);
     }
 
     public void setInitiatePhaseTwo(boolean bl) {
-        this.dataTracker.set(INITIATING_PHASE_2, bl);
+        this.entityData.set(INITIATING_PHASE_2, bl);
     }
 
     private PlayState chains(AnimationState<?> state) {
@@ -111,7 +116,7 @@ public class DayStalker extends BossEntity implements GeoEntity {
     }
 
     private PlayState idles(AnimationState<?> state) {
-        if (this.isDead() || this.getAttackAnimation().equals(Attacks.DEATH) || this.getDeathTicks() > 0) {
+        if (this.isDeadOrDying() || this.getAttackAnimation().equals(Attacks.DEATH) || this.getDeathTicks() > 0) {
             if (this.isPhaseTwo()) {
                 state.getController().setAnimation(RawAnimation.begin().then("death_2", Animation.LoopType.LOOP));
             } else {
@@ -142,7 +147,7 @@ public class DayStalker extends BossEntity implements GeoEntity {
     }
 
     private PlayState attacks(AnimationState<?> state) {
-        if (this.isDead()) return PlayState.STOP;
+        if (this.isDeadOrDying()) return PlayState.STOP;
         if (this.isInitiatingPhaseTwo()) {
             state.getController().setAnimation(RawAnimation.begin().then("start_phase_2", Animation.LoopType.PLAY_ONCE));
         } else if (this.isSpawning()) {
@@ -185,11 +190,11 @@ public class DayStalker extends BossEntity implements GeoEntity {
     }
     
     @Override
-    public void updatePostDeath() {
+    public void tickDeath() {
         this.deathTicks++;
-        if (this.deathTicks == this.getTicksUntilDeath() && !this.getWorld().isClient()) {
-            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_DEATH_PARTICLES);
-            CustomDeathHandler.deathExplosionEvent(this.getWorld(), this.getPos(), SoundRegistry.DAWNBREAKER_EVENT, ParticleTypes.FLAME, ParticleTypes.LARGE_SMOKE);
+        if (this.deathTicks == this.getTicksUntilDeath() && !this.level().isClientSide()) {
+            this.level().broadcastEntityEvent(this, EntityEvent.POOF);
+            CustomDeathHandler.deathExplosionEvent(this.level(), this.position(), SoundRegistry.DAWNBREAKER_EVENT, ParticleTypes.FLAME, ParticleTypes.LARGE_SMOKE);
             this.remove(RemovalReason.KILLED);
         }
     }
@@ -201,7 +206,7 @@ public class DayStalker extends BossEntity implements GeoEntity {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENTITY_PHANTOM_HURT;
+        return SoundEvents.PHANTOM_HURT;
     }
 
     @Override
@@ -220,12 +225,12 @@ public class DayStalker extends BossEntity implements GeoEntity {
     }
 
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return BossConfig.day_stalker_is_fire_immune;
     }
 
     @Override
-    public boolean hasInvertedHealingAndHarm() {
+    public boolean isInvertedHealAndHarm() {
         return BossConfig.day_stalker_has_inverted_heal_and_harm;
     }
 
@@ -235,7 +240,7 @@ public class DayStalker extends BossEntity implements GeoEntity {
     }
 
     @Override
-    public boolean disablesShield() {
+    public boolean canDisableShield() {
         return BossConfig.day_stalker_disables_shields;
     }
 
@@ -252,37 +257,37 @@ public class DayStalker extends BossEntity implements GeoEntity {
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(ATTACKS, 0);
-        builder.add(INITIATING_PHASE_2, false);
-        builder.add(IS_PHASE_2, false);
-        builder.add(PARTNER_UUID, Optional.empty());
-        builder.add(REMAINING_ANI_TICKS, 0);
-        builder.add(IS_FLYING, false);
-        builder.add(TARGET_POS, BlockPos.ORIGIN);
-        builder.add(CHASE_TARGET, true);
-        builder.add(WAIT_ANIMATION, false);
-        builder.add(SPAWN_PARTICLES_STATE, 0);
-        builder.add(FLAMETHROWER_TARGET, BlockPos.ORIGIN);
-        builder.add(FLAMES_EDGE_RADIUS, 2f);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ATTACKS, 0);
+        builder.define(INITIATING_PHASE_2, false);
+        builder.define(IS_PHASE_2, false);
+        builder.define(PARTNER_UUID, Optional.empty());
+        builder.define(REMAINING_ANI_TICKS, 0);
+        builder.define(IS_FLYING, false);
+        builder.define(TARGET_POS, BlockPos.ZERO);
+        builder.define(CHASE_TARGET, true);
+        builder.define(WAIT_ANIMATION, false);
+        builder.define(SPAWN_PARTICLES_STATE, 0);
+        builder.define(FLAMETHROWER_TARGET, BlockPos.ZERO);
+        builder.define(FLAMES_EDGE_RADIUS, 2f);
     }
 
     @Nullable
-    public NightProwler getPartner(ServerWorld world) {
+    public NightProwler getPartner(ServerLevel world) {
         return (NightProwler) world.getEntity(this.getPartnerUuid());
     }
 
     public UUID getPartnerUuid() {
-        return this.dataTracker.get(PARTNER_UUID).orElse(null);
+        return this.entityData.get(PARTNER_UUID).orElse(null);
     }
 
     public void setPartnerUuid(@Nullable UUID uuid) {
-        this.dataTracker.set(PARTNER_UUID, Optional.ofNullable(uuid));
+        this.entityData.set(PARTNER_UUID, Optional.ofNullable(uuid));
     }
 
     public boolean isPartner(LivingEntity living) {
-        return this.getPartnerUuid() != null && living.getUuid() != null && this.getPartnerUuid().equals(living.getUuid());
+        return this.getPartnerUuid() != null && living.getUUID() != null && this.getPartnerUuid().equals(living.getUUID());
     }
 
     public enum Attacks {
@@ -290,22 +295,22 @@ public class DayStalker extends BossEntity implements GeoEntity {
         CONFLAGRATION, FLAMES_EDGE, RADIANCE, WARMTH, OVERHEAT, INFERNO, FLAMES_REACH, BLAZE_BARRAGE, SKY_HIGH
     }
 
-    public static DefaultAttributeContainer.Builder createBossAttributes() {
-        return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 120D)
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, BossConfig.day_stalker_health)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3D)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 20.0D)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 10.0D)
-                .add(EntityAttributes.GENERIC_ARMOR, BossConfig.day_stalker_armor)
-                .add(EntityAttributes.GENERIC_FLYING_SPEED, 0.8D);
+    public static AttributeSupplier.Builder createBossAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.FOLLOW_RANGE, 120D)
+                .add(Attributes.MAX_HEALTH, BossConfig.day_stalker_health)
+                .add(Attributes.MOVEMENT_SPEED, 0.3D)
+                .add(Attributes.ATTACK_DAMAGE, 20.0D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 10.0D)
+                .add(Attributes.ARMOR, BossConfig.day_stalker_armor)
+                .add(Attributes.FLYING_SPEED, 0.8D);
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         if (this.getPartnerUuid() != null) {
-            nbt.putUuid("partner_uuid", this.getPartnerUuid());
+            nbt.putUUID("partner_uuid", this.getPartnerUuid());
         }
         nbt.putBoolean("phase_two", this.isPhaseTwo());
         nbt.putInt("remaining_ani_ticks", this.getRemainingAniTicks());
@@ -315,11 +320,11 @@ public class DayStalker extends BossEntity implements GeoEntity {
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         UUID uUID = null;
-        if (nbt.containsUuid("partner_uuid")) {
-            uUID = nbt.getUuid("partner_uuid");
+        if (nbt.hasUUID("partner_uuid")) {
+            uUID = nbt.getUUID("partner_uuid");
         }
         if (uUID != null) {
             try {
@@ -344,7 +349,7 @@ public class DayStalker extends BossEntity implements GeoEntity {
     }
 
     public boolean isEmpowered() {
-        return (!this.getWorld().isClient && this.getWorld().isDay()) || this.isPhaseTwo();
+        return (!this.level().isClientSide && this.level().isDay()) || this.isPhaseTwo();
     }
 
     @Override
@@ -353,33 +358,33 @@ public class DayStalker extends BossEntity implements GeoEntity {
     }
 
     @Override
-    protected void mobTick() {
-        super.mobTick();
-        if (!this.getWorld().isClient) {
-            LivingEntity partner = this.getPartner((ServerWorld) this.getWorld());
-            if (!this.isPhaseTwo() && (partner == null || partner.isDead())) {
-                this.clearStatusEffects();
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (!this.level().isClientSide) {
+            LivingEntity partner = this.getPartner((ServerLevel) this.level());
+            if (!this.isPhaseTwo() && (partner == null || partner.isDeadOrDying())) {
+                this.removeAllEffects();
                 this.setInitiatePhaseTwo(true);
                 this.setFlying(false);
             }
         }
         if (this.isEmpowered()) {
-            this.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 40, 1, false, false));
-            this.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 40, 1, false, false));
+            this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 1, false, false));
+            this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 1, false, false));
         }
         if (this.isInitiatingPhaseTwo()) {
-            this.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20, 30));
+            this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 30));
             this.phaseTwoTicks++;
             this.setFlying(false);
             int maxHealTicks = this.phaseTwoMaxTransitionTicks - 40;
             float healPerTick = this.getMaxHealth() / maxHealTicks;
             this.heal(healPerTick);
             if (this.phaseTwoTicks == 76) {
-                this.getWorld().playSound(null, this.getBlockPos(), SoundRegistry.DAY_STALKER_RADIANCE, SoundCategory.HOSTILE, 1f, 1f);
+                this.level().playSound(null, this.blockPosition(), SoundRegistry.DAY_STALKER_RADIANCE, SoundSource.HOSTILE, 1f, 1f);
             }
             if (this.phaseTwoTicks == 81) {
-                if (!getWorld().isClient) {
-                    ParticleHandler.particleSphereList(this.getWorld(), 1000, this.getX(), this.getY(), this.getZ(), 1f, ParticleTypes.FLAME, ParticleTypes.LARGE_SMOKE);
+                if (!level().isClientSide) {
+                    ParticleHandler.particleSphereList(this.level(), 1000, this.getX(), this.getY(), this.getZ(), 1f, ParticleTypes.FLAME, ParticleTypes.LARGE_SMOKE);
                 }
                 DayStalkerGoal placeHolder = new DayStalkerGoal(this, 1D, true);
                 placeHolder.aoe(4D, 50f, 4f);
@@ -394,7 +399,7 @@ public class DayStalker extends BossEntity implements GeoEntity {
             if (this.spawnTicks >= this.maxSpawnTicks) {
                 this.setAttackAnimation(Attacks.IDLE);
                 NightProwler partner;
-                if (!this.getWorld().isClient && (partner = this.getPartner((ServerWorld) this.getWorld())) != null) {
+                if (!this.level().isClientSide && (partner = this.getPartner((ServerLevel) this.level())) != null) {
                     boolean bl = this.getRandom().nextBoolean();
                     this.setFlying(bl);
                     partner.setFlying(!bl);
@@ -424,20 +429,20 @@ public class DayStalker extends BossEntity implements GeoEntity {
     }
 
     @Override
-    public void tickMovement() {
-        super.tickMovement();
-        if (this.getParticleState() == 1 && this.getWorld().isClient) {
-            Vec3d pos = this.getFlamethrowerTarget().toCenterPos();
-            double e = pos.getX() - (this.getX());
-            double f = pos.getY() + 1D - this.getBodyY(1.0D);
-            double g = pos.getZ() - this.getZ();
-            double distance = this.squaredDistanceTo(pos);
+    public void aiStep() {
+        super.aiStep();
+        if (this.getParticleState() == 1 && this.level().isClientSide) {
+            Vec3 pos = this.getFlamethrowerTarget().getCenter();
+            double e = pos.x() - (this.getX());
+            double f = pos.y() + 1D - this.getY(1.0D);
+            double g = pos.z() - this.getZ();
+            double distance = this.distanceToSqr(pos);
             double h = Math.sqrt(Math.sqrt(distance)) * 0.5D;
             for (int i = 0; i < 50; i++) {
                 double velX = e + this.getRandom().nextGaussian()/2 * h;
                 double velY = f + this.getRandom().nextGaussian()/2 * h;
                 double velZ = g + this.getRandom().nextGaussian()/2 * h;
-                this.getWorld().addParticle(ParticleTypes.FLAME, this.getX(), this.getEyeY(), this.getZ(), velX / 10, velY / 10, velZ / 10);
+                this.level().addParticle(ParticleTypes.FLAME, this.getX(), this.getEyeY(), this.getZ(), velX / 10, velY / 10, velZ / 10);
             }
         }
         if (this.getAttackAnimation().equals(Attacks.FLAMES_EDGE)) {
@@ -447,12 +452,12 @@ public class DayStalker extends BossEntity implements GeoEntity {
                 double z0 = this.getZ();
                 double x = x0 + r * Math.cos(theta * Math.PI / 180);
                 double z = z0 + r * Math.sin(theta * Math.PI / 180);
-                if (this.getParticleState() == 2 && this.age % 8 == 0) {
-                    this.getWorld().addParticle(ParticleTypes.FLAME, x, this.getBodyY(0.5D), z, 0, 0, 0);
+                if (this.getParticleState() == 2 && this.tickCount % 8 == 0) {
+                    this.level().addParticle(ParticleTypes.FLAME, x, this.getY(0.5D), z, 0, 0, 0);
                 } else if (this.getParticleState() == 3) {
-                    this.getWorld().addParticle(ParticleTypes.SOUL_FIRE_FLAME, x, this.getBodyY(0.5D), z,
+                    this.level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, x, this.getY(0.5D), z,
                             this.random.nextGaussian()/8, this.random.nextGaussian()/8, this.random.nextGaussian()/8);
-                    this.getWorld().addParticle(ParticleTypes.LARGE_SMOKE, x, this.getBodyY(0.5D), z,
+                    this.level().addParticle(ParticleTypes.LARGE_SMOKE, x, this.getY(0.5D), z,
                             0, 0.2f, 0);
                 }
             }
@@ -464,116 +469,116 @@ public class DayStalker extends BossEntity implements GeoEntity {
      * @param type Set the particle state
      */
     public void setParticleState(int type) {
-        this.dataTracker.set(SPAWN_PARTICLES_STATE, type);
+        this.entityData.set(SPAWN_PARTICLES_STATE, type);
     }
 
     public int getParticleState() {
-        return this.dataTracker.get(SPAWN_PARTICLES_STATE);
+        return this.entityData.get(SPAWN_PARTICLES_STATE);
     }
 
     public void setFlamethrowerTarget(BlockPos pos) {
-        this.dataTracker.set(FLAMETHROWER_TARGET, pos);
+        this.entityData.set(FLAMETHROWER_TARGET, pos);
     }
 
     public BlockPos getFlamethrowerTarget() {
-        return this.dataTracker.get(FLAMETHROWER_TARGET);
+        return this.entityData.get(FLAMETHROWER_TARGET);
     }
 
     public void setRemainingAniTicks(int ticks) {
-        this.dataTracker.set(REMAINING_ANI_TICKS, ticks);
+        this.entityData.set(REMAINING_ANI_TICKS, ticks);
     }
 
     public int getRemainingAniTicks() {
-        return this.dataTracker.get(REMAINING_ANI_TICKS);
+        return this.entityData.get(REMAINING_ANI_TICKS);
     }
 
     public void setPhaseTwo(boolean bl) {
-        this.dataTracker.set(IS_PHASE_2, bl);
+        this.entityData.set(IS_PHASE_2, bl);
     }
 
     public boolean isPhaseTwo() {
-        return this.dataTracker.get(IS_PHASE_2);
+        return this.entityData.get(IS_PHASE_2);
     }
 
     public void setFlying(boolean bl) {
-        this.dataTracker.set(IS_FLYING, bl);
+        this.entityData.set(IS_FLYING, bl);
     }
 
     public boolean isFlying() {
-        return this.dataTracker.get(IS_FLYING);
+        return this.entityData.get(IS_FLYING);
     }
 
     public void setTargetPos(BlockPos pos) {
-        this.dataTracker.set(TARGET_POS, pos);
+        this.entityData.set(TARGET_POS, pos);
     }
 
     public BlockPos getTargetPos() {
-        return this.dataTracker.get(TARGET_POS);
+        return this.entityData.get(TARGET_POS);
     }
 
     public void setChaseTarget(boolean bl) {
-        this.dataTracker.set(CHASE_TARGET, bl);
+        this.entityData.set(CHASE_TARGET, bl);
     }
 
     public boolean shouldChaseTarget() {
-        return this.dataTracker.get(CHASE_TARGET);
+        return this.entityData.get(CHASE_TARGET);
     }
 
     public void setWaitAnimation(boolean bl) {
-        this.dataTracker.set(WAIT_ANIMATION, bl);
+        this.entityData.set(WAIT_ANIMATION, bl);
     }
 
     public boolean shouldWaitAnimation() {
-        return this.dataTracker.get(WAIT_ANIMATION);
+        return this.entityData.get(WAIT_ANIMATION);
     }
 
     public void setFlamesEdgeRadius(float radius) {
-        this.dataTracker.set(FLAMES_EDGE_RADIUS, radius);
+        this.entityData.set(FLAMES_EDGE_RADIUS, radius);
     }
 
     public float getFlamesEdgeRadius() {
-        return this.dataTracker.get(FLAMES_EDGE_RADIUS);
+        return this.entityData.get(FLAMES_EDGE_RADIUS);
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         if (this.isInitiatingPhaseTwo()) {
             return false;
         }
-        if (source.isOf(DamageTypes.FALL)) {
+        if (source.is(DamageTypes.FALL)) {
             return false;
         }
         if (this.getAttackAnimation().equals(Attacks.OVERHEAT)) {
             amount = amount * 0.6f;
         }
-        if (this.isEmpowered() && source.isIn(DamageTypeTags.IS_PROJECTILE) && !this.isFlying()) {
+        if (this.isEmpowered() && source.is(DamageTypeTags.IS_PROJECTILE) && !this.isFlying()) {
             amount = amount * (this.isPhaseTwo() ? BossConfig.day_stalker_empowered_projectile_damage_taken_modifier_phase_2 :
                     BossConfig.day_stalker_empowered_projectile_damage_taken_modifier_phase_1);
-            if (source.getAttacker() instanceof LivingEntity attacker && this.getHealth() < this.getMaxHealth() * BossConfig.day_stalker_projectile_cause_air_combustion_below_percent_health) {
-                AirCombustion airCombustion = new AirCombustion(this.getWorld(), this, 35f * BossConfig.day_stalker_damage_modifier, this.isPhaseTwo() ? 5f : 3f, 12);
-                airCombustion.setPos(attacker.getX(), attacker.getY(), attacker.getZ());
+            if (source.getEntity() instanceof LivingEntity attacker && this.getHealth() < this.getMaxHealth() * BossConfig.day_stalker_projectile_cause_air_combustion_below_percent_health) {
+                AirCombustion airCombustion = new AirCombustion(this.level(), this, 35f * BossConfig.day_stalker_damage_modifier, this.isPhaseTwo() ? 5f : 3f, 12);
+                airCombustion.setPosRaw(attacker.getX(), attacker.getY(), attacker.getZ());
                 airCombustion.setEmpowered(this.isEmpowered());
-                this.getWorld().spawnEntity(airCombustion);
+                this.level().addFreshEntity(airCombustion);
             }
         }
-        return super.damage(source, amount);
+        return super.hurt(source, amount);
     }
 
     @Override
-    public boolean hasNoGravity() {
+    public boolean isNoGravity() {
         return this.isFlying();
     }
 
     @Override
-    protected void fall(double heightDifference, boolean onGround, BlockState state, BlockPos landedPosition) {
+    protected void checkFallDamage(double heightDifference, boolean onGround, BlockState state, BlockPos landedPosition) {
         if (!this.isFlying()) {
-            super.fall(heightDifference, onGround, state, landedPosition);
+            super.checkFallDamage(heightDifference, onGround, state, landedPosition);
         }
     }
 
     @Override
-    public boolean isClimbing() {
-        return !this.isFlying() && super.isClimbing();
+    public boolean onClimbable() {
+        return !this.isFlying() && super.onClimbable();
     }
 
     @Override

@@ -1,8 +1,8 @@
 package net.soulsweaponry.items.abilities.abilitykeybind;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.client.registry.KeyBindRegistry;
 import net.soulsweaponry.items.abilities.IAbility;
 
@@ -16,10 +16,10 @@ public interface IKeybindAbility extends IAbility {
     }
 
     @Override
-    default List<Text> getBonusAbilityTooltip(ItemStack stack) {
+    default List<Component> getBonusAbilityTooltip(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.keybind_ability").formatted(Formatting.DARK_GRAY)
-                        .append(KeyBindRegistry.keybindAbility.getBoundKeyLocalizedText())
+                Component.translatable("tooltip.soulsweapons.keybind_ability").withStyle(ChatFormatting.DARK_GRAY)
+                        .append(KeyBindRegistry.keybindAbility.getTranslatedKeyMessage())
         );
     }
 }

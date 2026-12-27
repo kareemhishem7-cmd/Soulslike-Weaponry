@@ -1,8 +1,8 @@
 package net.soulsweaponry.items.sword;
 
-import net.minecraft.client.render.item.BuiltinModelItemRenderer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.client.renderer.item.DawnbreakerRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
@@ -37,7 +37,7 @@ public class Dawnbreaker extends ModdedSword implements GeoItem {
             (int) ConfigConstructor.dawnbreaker_explosion_fear_duration
     );
 
-    public Dawnbreaker(ToolMaterial toolMaterial, Settings settings) {
+    public Dawnbreaker(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.dawnbreaker_damage, ConfigConstructor.dawnbreaker_attack_speed, settings);
         this.addAbility(BLAZING_BLADE, DAWNBREAKER_EXPLOSION);
     }
@@ -56,7 +56,7 @@ public class Dawnbreaker extends ModdedSword implements GeoItem {
             private DawnbreakerRenderer renderer;
 
             @Override
-            public BuiltinModelItemRenderer getGeoItemRenderer() {
+            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
                 if (this.renderer == null)
                     this.renderer = new DawnbreakerRenderer();
 

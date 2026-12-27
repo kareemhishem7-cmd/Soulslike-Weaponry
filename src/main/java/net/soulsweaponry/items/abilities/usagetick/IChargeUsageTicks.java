@@ -1,33 +1,33 @@
 package net.soulsweaponry.items.abilities.usagetick;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.UseAction;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.stoppedusing.IChargeToUse;
 import net.soulsweaponry.util.WeaponUtil;
 
 public interface IChargeUsageTicks extends IChargeToUse {
 
     @Override
-    void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks);
+    void usageTick(Level world, LivingEntity user, ItemStack stack, int remainingUseTicks);
 
     default void stop(LivingEntity user, ItemStack stack, int ticksUsed) {
-        if (user instanceof PlayerEntity player) {
+        if (user instanceof Player player) {
             this.applyItemCooldown(stack.getItem(), player, this.getCooldown(stack, ticksUsed));
-            stack.damage(3, user, WeaponUtil.getActiveHandSlot(player));
+            stack.hurtAndBreak(3, user, WeaponUtil.getActiveHandSlot(player));
         }
     }
 
     @Override
-    default ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
+    default ItemStack finishUsing(ItemStack stack, Level world, LivingEntity user) {
         this.stop(user, stack, 0);
         return stack;
     }
 
     @Override
-    default void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
+    default void onStoppedUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks) {
         this.stop(user, stack, WeaponUtil.getChargeTime(stack, user, remainingUseTicks));
     }
 
@@ -42,5 +42,5 @@ public interface IChargeUsageTicks extends IChargeToUse {
     }
 
     @Override
-    UseAction getUseAction();
+    UseAnim getUseAction();
 }

@@ -1,10 +1,10 @@
 package net.soulsweaponry.mixin;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ArrowItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ArrowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.IHasAbilities;
 import net.soulsweaponry.items.abilities.customarrows.ICustomArrow;
 import org.jetbrains.annotations.Nullable;
@@ -19,12 +19,12 @@ import java.util.Optional;
 public class ArrowItemMixin {
 
     @Inject(method = "createArrow", at = @At("TAIL"), cancellable = true)
-    public void interceptCreateArrow(World world, ItemStack arrowStack, LivingEntity shooter, @Nullable ItemStack shotFrom, CallbackInfoReturnable<PersistentProjectileEntity> info) {
-        ItemStack bowStack = shooter.getStackInHand(shooter.getActiveHand());
+    public void interceptCreateArrow(Level world, ItemStack arrowStack, LivingEntity shooter, @Nullable ItemStack shotFrom, CallbackInfoReturnable<AbstractArrow> info) {
+        ItemStack bowStack = shooter.getItemInHand(shooter.getUsedItemHand());
         if (bowStack.getItem() instanceof IHasAbilities bow) {
             Optional<ICustomArrow> op = bow.findAbility(ICustomArrow.class);
             if (op.isPresent()) {
-                PersistentProjectileEntity projectile = op.get().getModifiedProjectile(world, bowStack, arrowStack, shooter, info.getReturnValue());
+                AbstractArrow projectile = op.get().getModifiedProjectile(world, bowStack, arrowStack, shooter, info.getReturnValue());
                 if (projectile != null) {
                     info.setReturnValue(projectile);
                     info.cancel();

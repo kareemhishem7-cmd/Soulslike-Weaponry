@@ -2,15 +2,15 @@ package net.soulsweaponry.api.trickweapon;
 
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
-import net.minecraft.resource.Resource;
-import net.minecraft.resource.ResourceManager;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.World;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.registry.ComponentRegistry;
 import net.soulsweaponry.util.WeaponUtil;
@@ -24,18 +24,18 @@ import java.util.Map;
 
 public class TrickWeaponUtil {
 
-    public static Map<Identifier, Identifier> itemMappings = new HashMap<>();
+    public static Map<ResourceLocation, ResourceLocation> itemMappings = new HashMap<>();
 
     public static void loadMappings(ResourceManager manager) {
         try {
             Gson gson = new Gson();
             Type type = new TypeToken<Map<String, Object>>() {}.getType();
-            Map<Identifier, Identifier> newMappings = new HashMap<>();
+            Map<ResourceLocation, ResourceLocation> newMappings = new HashMap<>();
             // Get all resources with the same path
-            List<Resource> resources = manager.getAllResources(Identifier.of(SoulsWeaponry.ModId, "trickweapons/item_mappings.json"));
+            List<Resource> resources = manager.getResourceStack(ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "trickweapons/item_mappings.json"));
             boolean shouldReplace = false;
             for (Resource resource : resources) {
-                try (var stream = resource.getInputStream(); InputStreamReader reader = new InputStreamReader(stream)) {
+                try (var stream = resource.open(); InputStreamReader reader = new InputStreamReader(stream)) {
                     Map<String, Object> rawJson = gson.fromJson(reader, type);
                     // Check if "replace" is specified and clear mappings if replace is true
                     Object replaceValue = rawJson.get("replace");
@@ -47,8 +47,8 @@ public class TrickWeaponUtil {
                         if ("replace".equals(entry.getKey())) continue;
                         String key = entry.getKey();
                         String value = entry.getValue().toString();
-                        Identifier keyId = Identifier.tryParse(key);
-                        Identifier valueId = Identifier.tryParse(value);
+                        ResourceLocation keyId = ResourceLocation.tryParse(key);
+                        ResourceLocation valueId = ResourceLocation.tryParse(value);
                         if (keyId != null && valueId != null) {
                             newMappings.put(keyId, valueId);
                         } else {
@@ -72,10 +72,10 @@ public class TrickWeaponUtil {
 
     @Nullable
     public static Item getMappedItem(Item heldItem) {
-        Identifier heldItemId = Registries.ITEM.getId(heldItem);
-        Identifier itemId = itemMappings.get(heldItemId);
+        ResourceLocation heldItemId = BuiltInRegistries.ITEM.getKey(heldItem);
+        ResourceLocation itemId = itemMappings.get(heldItemId);
         if (itemId != null) {
-            return Registries.ITEM.get(itemId);
+            return BuiltInRegistries.ITEM.get(itemId);
         }
         return null;
     }
@@ -84,30 +84,30 @@ public class TrickWeaponUtil {
     public static Item getMappedItem(ItemStack heldStack) {
         String mapped = heldStack.get(ComponentRegistry.MAPPED_TRICK_WEAPON);
         if (mapped != null) {
-            return Registries.ITEM.get(Identifier.tryParse(mapped));
+            return BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(mapped));
         } else {
             return getMappedItem(heldStack.getItem());
         }
     }
 
     @Nullable
-    public static Text getMappedItemName(ItemStack heldItem) {
+    public static Component getMappedItemName(ItemStack heldItem) {
         Item mappedItem = getMappedItem(heldItem);
         if (mappedItem != null) {
-            return mappedItem.getName();
+            return mappedItem.getDescription();
         }
         return null;
     }
 
     @Nullable
-    public static ItemStack getMappedStack(World world, ItemStack heldStack) {
+    public static ItemStack getMappedStack(Level world, ItemStack heldStack) {
         Item item = getMappedItem(heldStack);
         if (item == null) {
             return null;
         }
-        ItemStack outStack = item.getDefaultStack();
+        ItemStack outStack = item.getDefaultInstance();
         WeaponUtil.copyOverItemComponents(world, heldStack, outStack);
-        outStack.set(ComponentRegistry.MAPPED_TRICK_WEAPON, Registries.ITEM.getId(heldStack.getItem()).toString());
+        outStack.set(ComponentRegistry.MAPPED_TRICK_WEAPON, BuiltInRegistries.ITEM.getKey(heldStack.getItem()).toString());
         return outStack;
     }
 }

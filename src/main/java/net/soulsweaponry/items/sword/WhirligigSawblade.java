@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.sword;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.usagetick.Sawblade;
@@ -28,7 +28,7 @@ public class WhirligigSawblade extends ModdedSword {
             (int) ConfigConstructor.whirligig_sawblade_reduced_cooldown_per_level
     );
 
-    public WhirligigSawblade(ToolMaterial toolMaterial, Settings settings) {
+    public WhirligigSawblade(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.whirligig_sawblade_damage, ConfigConstructor.whirligig_sawblade_attack_speed, settings);
         this.addAbility(SAWBLADE);
     }

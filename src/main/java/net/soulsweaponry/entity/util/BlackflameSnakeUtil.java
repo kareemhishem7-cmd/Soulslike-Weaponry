@@ -1,38 +1,37 @@
 package net.soulsweaponry.entity.util;
 
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 public class BlackflameSnakeUtil {
 
     /**
      * Get two lists, one with the left side of the curve, the other with the right. Meant for easier spawning of entities
-     * so they spawn from the start position and stop at the end, unlike {@link #getAllPositions(float, float, Vec3d, Vec3d)}
+     * so they spawn from the start position and stop at the end, unlike {@link #getAllPositions(float, float, Vec3, Vec3)}
      * which returns all positions at once, making looping and spawning over them will spawn them on non-consistent positions.
      */
-    public static List<List<Vec3d>> getCurvedPositions(float entityYaw, float radius, Vec3d start, Vec3d end) {
-        List<List<Vec3d>> curvedPositions = new ArrayList<>();
+    public static List<List<Vec3>> getCurvedPositions(float entityYaw, float radius, Vec3 start, Vec3 end) {
+        List<List<Vec3>> curvedPositions = new ArrayList<>();
         curvedPositions.add(getPositionsFromSide(true, entityYaw, radius, start, end));
         curvedPositions.add(getPositionsFromSide(false, entityYaw, radius, start, end));
         return curvedPositions;
     }
 
-    public static List<Vec3d> getAllPositions(float yaw, float radius, Vec3d start, Vec3d end) {
-        ArrayList<Vec3d> positions = new ArrayList<>();
+    public static List<Vec3> getAllPositions(float yaw, float radius, Vec3 start, Vec3 end) {
+        ArrayList<Vec3> positions = new ArrayList<>();
         yaw += 90;
         double ra = Math.toRadians(yaw);
-        Vec3d s = start.add(Math.cos(ra) * radius, 0, Math.sin(ra) * radius);
-        Vec3d endLeft = null;
-        Vec3d endRight = null;
+        Vec3 s = start.add(Math.cos(ra) * radius, 0, Math.sin(ra) * radius);
+        Vec3 endLeft = null;
+        Vec3 endRight = null;
         for (int i = 90; i < 270; i++) {
             if (i % 8 == 0) {
                 double rad = Math.toRadians(yaw + i);
                 double x = radius * Math.cos(rad);
                 double z = radius * Math.sin(rad);
-                Vec3d pos = new Vec3d(x, 0, z).add(s);
+                Vec3 pos = new Vec3(x, 0, z).add(s);
                 if (i == 264) {
                     endLeft = pos;
                 }
@@ -43,19 +42,19 @@ public class BlackflameSnakeUtil {
             }
         }
         if (endLeft != null && endRight != null) {
-            Vec3d start1 = endLeft;
-            Vec3d between = new Vec3d(end.getX() - start1.getX(), end.getY() - start1.getY(), end.getZ() - start1.getZ());
-            int len = MathHelper.floor(between.length());
+            Vec3 start1 = endLeft;
+            Vec3 between = new Vec3(end.x() - start1.x(), end.y() - start1.y(), end.z() - start1.z());
+            int len = Mth.floor(between.length());
             for (int i = 0; i < len; i++) {
-                start1 = start1.add(between.multiply((double) 1 / len));
-                positions.add(new Vec3d(start1.getX(), start1.getY(), start1.getZ()));
+                start1 = start1.add(between.scale((double) 1 / len));
+                positions.add(new Vec3(start1.x(), start1.y(), start1.z()));
             }
-            Vec3d start2 = endRight;
-            Vec3d between2 = new Vec3d(end.getX() - start2.getX(), end.getY() - start2.getY(), end.getZ() - start2.getZ());
-            int len2 = MathHelper.floor(between2.length());
+            Vec3 start2 = endRight;
+            Vec3 between2 = new Vec3(end.x() - start2.x(), end.y() - start2.y(), end.z() - start2.z());
+            int len2 = Mth.floor(between2.length());
             for (int i = 0; i < len2; i++) {
-                start2 = start2.add(between2.multiply((double) 1 / len));
-                positions.add(new Vec3d(start2.getX(), start2.getY(), start2.getZ()));
+                start2 = start2.add(between2.scale((double) 1 / len));
+                positions.add(new Vec3(start2.x(), start2.y(), start2.z()));
             }
         }
         return positions;
@@ -63,19 +62,19 @@ public class BlackflameSnakeUtil {
 
     //int i = 180; i > 90; i-- right
     //int i = 180; i < 270; i++ left
-    public static List<Vec3d> getPositionsFromSide(boolean leftSide, float yaw, float radius, Vec3d start, Vec3d end) {
-        ArrayList<Vec3d> positions = new ArrayList<>();
+    public static List<Vec3> getPositionsFromSide(boolean leftSide, float yaw, float radius, Vec3 start, Vec3 end) {
+        ArrayList<Vec3> positions = new ArrayList<>();
         yaw += 90;
         double ra = Math.toRadians(yaw);
-        Vec3d s = start.add(Math.cos(ra) * radius, 0, Math.sin(ra) * radius);
-        Vec3d endPos = null;
+        Vec3 s = start.add(Math.cos(ra) * radius, 0, Math.sin(ra) * radius);
+        Vec3 endPos = null;
         int i = 180;
         while (leftSide ? i < 270 : i > 90) {
             if (i % 8 == 0) {
                 double rad = Math.toRadians(yaw + i);
                 double x = radius * Math.cos(rad);
                 double z = radius * Math.sin(rad);
-                Vec3d pos = new Vec3d(x, 0, z).add(s);
+                Vec3 pos = new Vec3(x, 0, z).add(s);
                 if (i == (leftSide ? 264 : 96)) {
                     endPos = pos;
                 }
@@ -93,13 +92,13 @@ public class BlackflameSnakeUtil {
         return positions;
     }
 
-    public static List<Vec3d> getPosOfLine(Vec3d targetPos, Vec3d end) {
-        ArrayList<Vec3d> positions = new ArrayList<>();
-        Vec3d between = new Vec3d(end.getX() - targetPos.getX(), end.getY() - targetPos.getY(), end.getZ() - targetPos.getZ());
-        int len = MathHelper.floor(between.length());
+    public static List<Vec3> getPosOfLine(Vec3 targetPos, Vec3 end) {
+        ArrayList<Vec3> positions = new ArrayList<>();
+        Vec3 between = new Vec3(end.x() - targetPos.x(), end.y() - targetPos.y(), end.z() - targetPos.z());
+        int len = Mth.floor(between.length());
         for (int j = 0; j < len; j++) {
-            targetPos = targetPos.add(between.multiply((double) 1 / len));
-            positions.add(new Vec3d(targetPos.getX(), targetPos.getY(), targetPos.getZ()));
+            targetPos = targetPos.add(between.scale((double) 1 / len));
+            positions.add(new Vec3(targetPos.x(), targetPos.y(), targetPos.z()));
         }
         return positions;
     }

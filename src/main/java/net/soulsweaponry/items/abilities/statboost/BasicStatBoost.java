@@ -1,9 +1,9 @@
 package net.soulsweaponry.items.abilities.statboost;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.world.World;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.util.PentaPredicate;
 import net.soulsweaponry.util.WeaponUtil;
@@ -11,15 +11,15 @@ import net.soulsweaponry.util.WeaponUtil;
 import java.util.List;
 
 public record BasicStatBoost(
-        PentaPredicate<ItemStack, World, Entity, Integer, Boolean> activatePredicate,
+        PentaPredicate<ItemStack, Level, Entity, Integer, Boolean> activatePredicate,
         float bonusDamage, float bonusDamagePerLvl,
         float bonusAttackSpeed, float bonusAttackSpeedPerLvl,
-        List<Text> tooltip
+        List<Component> tooltip
 ) implements IAbility {
 
     @Override
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
-        if (world.isClient) {
+    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
+        if (world.isClientSide) {
             return;
         }
         int lvl = WeaponUtil.getUpgradeLevel(stack);
@@ -33,7 +33,7 @@ public record BasicStatBoost(
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return this.tooltip;
     }
 }

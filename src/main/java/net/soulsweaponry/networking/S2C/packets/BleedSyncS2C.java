@@ -1,21 +1,21 @@
 package net.soulsweaponry.networking.S2C.packets;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 
-public record BleedSyncS2C(int bleedLevel) implements CustomPayload {
+public record BleedSyncS2C(int bleedLevel) implements CustomPacketPayload {
 
-    public static final Identifier ID = Identifier.of(SoulsWeaponry.ModId, "bleed_data_sync");
-    public static final CustomPayload.Id<BleedSyncS2C> TYPE = new CustomPayload.Id<>(ID);
-    public static final PacketCodec<RegistryByteBuf, BleedSyncS2C> CODEC =
-            PacketCodec.tuple(PacketCodecs.INTEGER, BleedSyncS2C::bleedLevel, BleedSyncS2C::new);
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "bleed_data_sync");
+    public static final CustomPacketPayload.Type<BleedSyncS2C> TYPE = new CustomPacketPayload.Type<>(ID);
+    public static final StreamCodec<RegistryFriendlyByteBuf, BleedSyncS2C> CODEC =
+            StreamCodec.composite(ByteBufCodecs.INT, BleedSyncS2C::bleedLevel, BleedSyncS2C::new);
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
 }

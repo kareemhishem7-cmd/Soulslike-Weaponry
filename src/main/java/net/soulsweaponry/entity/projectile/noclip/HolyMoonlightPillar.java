@@ -1,20 +1,21 @@
 package net.soulsweaponry.entity.projectile.noclip;
 
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.entity.*;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.particles.ParticleHandler;
 import net.soulsweaponry.registry.SoundRegistry;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Map;
@@ -24,19 +25,19 @@ public class HolyMoonlightPillar extends DamagingWarmupEntity implements GeoEnti
     private float knockUp = ConfigConstructor.holy_moonlight_moonfall_knockup;
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
 
-    public HolyMoonlightPillar(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
+    public HolyMoonlightPillar(EntityType<? extends AbstractArrow> entityType, Level world) {
         super(entityType, world);
     }
 
     @Override
     public void handleSoundStatus(byte status) {
-        this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), SoundRegistry.MOONLIGHT_BIG_EVENT, this.getSoundCategory(), 1f, 1f, false);
+        this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundRegistry.MOONLIGHT_BIG_EVENT, this.getSoundSource(), 1f, 1f, false);
     }
 
     @Override
     public void applyDamageEffects(boolean wasHit, LivingEntity target) {
         if (wasHit) {
-            target.addVelocity(0, this.getKnockup(), 0);
+            target.push(0, this.getKnockup(), 0);
         }
     }
 
@@ -44,8 +45,8 @@ public class HolyMoonlightPillar extends DamagingWarmupEntity implements GeoEnti
     public void onTrigger() {
         super.onTrigger();
         if (this.getParticleAmountMod() > 0) {
-            Map<ParticleEffect, Vec3d> map = Map.of(ParticleTypes.SOUL_FIRE_FLAME, this.getParticleVec(), ParticleTypes.LARGE_SMOKE, this.getParticleVec());
-            ParticleHandler.particleOutburstMap(this.getWorld(), Math.min(20 * (int) this.getParticleAmountMod(), 100), this.getX(), this.getY(), this.getZ(), map, 0.5f);
+            Map<ParticleOptions, Vec3> map = Map.of(ParticleTypes.SOUL_FIRE_FLAME, this.getParticleVec(), ParticleTypes.LARGE_SMOKE, this.getParticleVec());
+            ParticleHandler.particleOutburstMap(this.level(), Math.min(20 * (int) this.getParticleAmountMod(), 100), this.getX(), this.getY(), this.getZ(), map, 0.5f);
         }
     }
 
@@ -58,21 +59,21 @@ public class HolyMoonlightPillar extends DamagingWarmupEntity implements GeoEnti
     }
 
     @Override
-    public SoundCategory getSoundCategory() {
-        return SoundCategory.PLAYERS;
+    public SoundSource getSoundSource() {
+        return SoundSource.PLAYERS;
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains("Knockup")) {
             this.knockUp = nbt.getFloat("Knockup");
         }
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putFloat("Knockup", this.knockUp);
     }
 

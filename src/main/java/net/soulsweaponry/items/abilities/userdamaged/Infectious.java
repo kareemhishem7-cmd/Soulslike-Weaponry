@@ -1,14 +1,14 @@
 package net.soulsweaponry.items.abilities.userdamaged;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.particles.ParticleHandler;
 import net.soulsweaponry.registry.EffectRegistry;
@@ -24,46 +24,46 @@ import java.util.List;
  */
 public record Infectious(
         float damage, float bonusDamagePerLvl, float knockback, float bonusKnockbackPerLvl,
-        List<RegistryEntry<StatusEffect>> effectsOnTarget, int effectsDuration, float effectsDurationPerLvl,
+        List<Holder<MobEffect>> effectsOnTarget, int effectsDuration, float effectsDurationPerLvl,
         int effectsAmp, float effectsAmpPerLvl, int fireSeconds, int fireSecondsPerLvl
 ) implements IAbility {
 
     @Override
     public boolean onUserDamaged(DamageSource source, float amount, ItemStack stack, LivingEntity player) {
-        if (source.getAttacker() instanceof LivingEntity attacker && player.hasStatusEffect(EffectRegistry.LIFE_LEACH)) {
+        if (source.getEntity() instanceof LivingEntity attacker && player.hasEffect(EffectRegistry.LIFE_LEACH)) {
             int lvl = WeaponUtil.getUpgradeLevel(stack);
             int duration = (int) (this.effectsDuration + this.effectsDurationPerLvl * lvl);
             int amp = (int) (this.effectsAmp + this.effectsAmpPerLvl * lvl);
             int fire = this.fireSeconds + this.fireSecondsPerLvl * lvl;
             double x = player.getX() - attacker.getX();
             double z = player.getZ() - attacker.getZ();
-            attacker.damage(player.getDamageSources().wither(), this.damage + this.bonusDamagePerLvl * lvl);
-            attacker.takeKnockback(this.knockback + this.bonusKnockbackPerLvl * lvl, x, z);
-            this.effectsOnTarget.forEach(effect -> attacker.addStatusEffect(new StatusEffectInstance(effect, duration, amp)));
+            attacker.hurt(player.damageSources().wither(), this.damage + this.bonusDamagePerLvl * lvl);
+            attacker.knockback(this.knockback + this.bonusKnockbackPerLvl * lvl, x, z);
+            this.effectsOnTarget.forEach(effect -> attacker.addEffect(new MobEffectInstance(effect, duration, amp)));
             if (fire > 0) {
-                attacker.setOnFireFor(fire);
+                attacker.igniteForSeconds(fire);
             }
-            if (!player.getWorld().isClient) {
+            if (!player.level().isClientSide) {
                 for (int i = 0; i < 50; i++) {
-                    ParticleHandler.singleParticle(player.getWorld(), ParticleRegistry.BLACK_FLAME,
-                            player.getParticleX(1D), player.getBodyY(0.5) + player.getRandom().nextDouble() * 2 - 1D, player.getParticleZ(1D),
+                    ParticleHandler.singleParticle(player.level(), ParticleRegistry.BLACK_FLAME,
+                            player.getRandomX(1D), player.getY(0.5) + player.getRandom().nextDouble() * 2 - 1D, player.getRandomZ(1D),
                             player.getRandom().nextGaussian() * 0.1f, player.getRandom().nextGaussian() * 0.1f, player.getRandom().nextGaussian() * 0.1f);
                 }
             }
-            player.playSound(SoundEvents.ENTITY_WITHER_SHOOT, 1f, 1f);
+            player.playSound(SoundEvents.WITHER_SHOOT, 1f, 1f);
         }
         return true;
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         int fire = this.fireSeconds + this.fireSecondsPerLvl * WeaponUtil.getUpgradeLevel(stack);
-        List<Text> tooltip = new ArrayList<>();
-        tooltip.add(Text.translatable("tooltip.soulsweapons.infectious").formatted(Formatting.DARK_RED));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.infectious.1").formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.infectious.2").formatted(Formatting.GRAY));
+        List<Component> tooltip = new ArrayList<>();
+        tooltip.add(Component.translatable("tooltip.soulsweapons.infectious").withStyle(ChatFormatting.DARK_RED));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.infectious.1").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.infectious.2").withStyle(ChatFormatting.GRAY));
         if (fire > 0) {
-            tooltip.add(Text.translatable("tooltip.soulsweapons.infectious.3").formatted(Formatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.soulsweapons.infectious.3").withStyle(ChatFormatting.GRAY));
         }
         return tooltip;
     }

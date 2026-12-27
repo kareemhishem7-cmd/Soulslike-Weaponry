@@ -1,9 +1,9 @@
 package net.soulsweaponry.events;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.ActionResult;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
 import net.soulsweaponry.api.entitystats.EntityBleed;
 import net.soulsweaponry.api.entitystats.EntityFrost;
 import net.soulsweaponry.api.entitystats.EntityPosture;
@@ -18,16 +18,16 @@ import net.soulsweaponry.entitydata.PostureData;
 public class LivingEntityTickHandler implements LivingEntityTickCallback {
 
     @Override
-    public ActionResult tick(LivingEntity entity) {
+    public InteractionResult tick(LivingEntity entity) {
         int posture = PostureData.getPosture(entity);
         int bleed = BleedData.getBleed(entity);
         int frost = FrostData.getFrost(entity);
         boolean frostCoolingDown = FrostData.isFrostCoolingDown(entity);
         if (!EntityPosture.isPostureDisabled(entity) && posture >= EntityPosture.getMaxPostureLoss(entity) && EntityPosture.getMaxPostureLoss(entity) != 0) {
-            if (!entity.hasStatusEffect(EffectRegistry.POSTURE_BREAK)) {
-                entity.getWorld().playSound(null, entity.getBlockPos(), SoundRegistry.POSTURE_BREAK_EVENT, SoundCategory.PLAYERS, .5f, 1f);
+            if (!entity.hasEffect(EffectRegistry.POSTURE_BREAK)) {
+                entity.level().playSound(null, entity.blockPosition(), SoundRegistry.POSTURE_BREAK_EVENT, SoundSource.PLAYERS, .5f, 1f);
             }
-            entity.addStatusEffect(new StatusEffectInstance(EffectRegistry.POSTURE_BREAK, 60, 1));
+            entity.addEffect(new MobEffectInstance(EffectRegistry.POSTURE_BREAK, 60, 1));
             PostureData.setPosture((IEntityDataSaver) entity, 0);
         }
         if (!EntityBleed.isBleedDisabled(entity) && bleed >= EntityBleed.getMaxBleed(entity)) {
@@ -36,20 +36,20 @@ public class LivingEntityTickHandler implements LivingEntityTickCallback {
         if (!EntityFrost.isFrostBuildupDisabled(entity) && frost >= EntityFrost.getMaxFrostBuildup(entity) && !frostCoolingDown) {
             EntityFrost.triggerFrost(entity);
         }
-        if (!entity.getWorld().isClient) {
-            if (entity.age % ((int) ConfigConstructor.posture_loss_reduction_interval) == 0 && posture > 0) {
+        if (!entity.level().isClientSide) {
+            if (entity.tickCount % ((int) ConfigConstructor.posture_loss_reduction_interval) == 0 && posture > 0) {
                 PostureData.reducePosture(entity, (int) ConfigConstructor.posture_loss_reduction_amount);
             }
-            if (entity.age % ((int) ConfigConstructor.bleed_reduction_interval) == 0 && bleed > 0) {
+            if (entity.tickCount % ((int) ConfigConstructor.bleed_reduction_interval) == 0 && bleed > 0) {
                 BleedData.reduceBleed((IEntityDataSaver) entity, (int) ConfigConstructor.bleed_reduction_amount, EntityBleed.getMaxBleed(entity));
             }
-            if (entity.age % ((int) ConfigConstructor.frost_reduction_interval) == 0 && (!entity.hasStatusEffect(EffectRegistry.FREEZING) || frostCoolingDown)) {
+            if (entity.tickCount % ((int) ConfigConstructor.frost_reduction_interval) == 0 && (!entity.hasEffect(EffectRegistry.FREEZING) || frostCoolingDown)) {
                 int newFrost = FrostData.reduceFrost((IEntityDataSaver) entity, (int) ConfigConstructor.frost_reduction_amount, EntityFrost.getMaxFrostBuildup(entity));
                 if (newFrost <= 0) {
                     FrostData.setFrostCoolingDown((IEntityDataSaver) entity, false);
                 }
             }
         }
-        return ActionResult.PASS;
+        return InteractionResult.PASS;
     }
 }

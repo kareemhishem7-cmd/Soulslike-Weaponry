@@ -1,21 +1,21 @@
 package net.soulsweaponry.entity.ai.goal;
 
-import net.minecraft.block.Blocks;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.entity.projectile.SmallFireballEntity;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.SmallFireball;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.entity.mobs.AccursedLordBoss;
 import net.soulsweaponry.entity.mobs.AccursedLordBoss.AccursedLordAnimations;
@@ -42,13 +42,13 @@ public class AccursedLordGoal extends Goal {
 
     public AccursedLordGoal(AccursedLordBoss boss) {
         this.boss = boss;
-        this.setControls(EnumSet.of(Control.MOVE, Control.LOOK));
+        this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
     @Override
-    public boolean canStart() {
+    public boolean canUse() {
         LivingEntity target = this.boss.getTarget();
-        return target != null && target.isAlive() && this.boss.canTarget(target);
+        return target != null && target.isAlive() && this.boss.canAttack(target);
     }
 
     public void resetAttackCooldown(float cooldownModifier) {
@@ -66,7 +66,7 @@ public class AccursedLordGoal extends Goal {
     }
 
     private void damageTarget(LivingEntity target, DamageSource source, float amount) {
-        if (target.damage(source, this.getModifiedDamage(amount))) {
+        if (target.hurt(source, this.getModifiedDamage(amount))) {
             this.boss.heal(this.getModifiedDamage(amount)/5 + this.boss.getAttackers().size()*2);
         }
     }
@@ -108,7 +108,7 @@ public class AccursedLordGoal extends Goal {
         } else if (attack.equals(AccursedLordAnimations.DEATH) || attack.equals(AccursedLordAnimations.SPAWN) || attack.equals(AccursedLordAnimations.IDLE)) {
             attack = AccursedLordAnimations.SWORDSLAM;
         }
-        double distanceToEntity = this.boss.squaredDistanceTo(target);
+        double distanceToEntity = this.boss.distanceToSqr(target);
         switch (attack) {
             case FIREBALLS, WITHERBALLS -> {
                 if (distanceToEntity < this.getFollowRange() * this.getFollowRange()) {
@@ -128,8 +128,8 @@ public class AccursedLordGoal extends Goal {
                 }
             }
             case SWORDSLAM -> {
-                if (distanceToEntity < 40f && !this.cordsRegistered && target.getBlockPos() != null) {
-                    this.attackPos = target.getBlockPos();
+                if (distanceToEntity < 40f && !this.cordsRegistered && target.blockPosition() != null) {
+                    this.attackPos = target.blockPosition();
                     this.cordsRegistered = true;
                     this.boss.setAttackAnimation(attack);
                 } else if (this.attackCooldown < -30) {
@@ -141,7 +141,7 @@ public class AccursedLordGoal extends Goal {
     }
 
     private double getFollowRange() {
-        return this.boss.getAttributeValue(EntityAttributes.GENERIC_FOLLOW_RANGE);
+        return this.boss.getAttributeValue(Attributes.FOLLOW_RANGE);
     }
 
     public void tick() {
@@ -157,15 +157,15 @@ public class AccursedLordGoal extends Goal {
 
         LivingEntity target = this.boss.getTarget();
         if (target != null && !this.boss.getAttackAnimation().equals(AccursedLordAnimations.SPAWN) && !this.boss.getAttackAnimation().equals(AccursedLordAnimations.DEATH)) {
-            this.boss.setAttacking(true);
-            this.boss.getLookControl().lookAt(target.getX(), target.getEyeY(), target.getZ());
-            boolean entityInSight = this.boss.getVisibilityCache().canSee(target);
+            this.boss.setAggressive(true);
+            this.boss.getLookControl().setLookAt(target.getX(), target.getEyeY(), target.getZ());
+            boolean entityInSight = this.boss.getSensing().hasLineOfSight(target);
             if (entityInSight) {
                 this.targetNotVisibleTicks = 0;
             } else {
                 ++this.targetNotVisibleTicks;
             }
-            double distanceToEntity = this.boss.squaredDistanceTo(target);
+            double distanceToEntity = this.boss.distanceToSqr(target);
 
             if (this.attackCooldown > 0) this.boss.setAttackAnimation(AccursedLordAnimations.IDLE);
 
@@ -184,7 +184,7 @@ public class AccursedLordGoal extends Goal {
             }
 
             if (this.targetNotVisibleTicks < 5) {
-                this.boss.getMoveControl().moveTo(target.getX(), target.getY(), target.getZ(), 1.0D);
+                this.boss.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1.0D);
             }
             super.tick();
         }
@@ -194,10 +194,10 @@ public class AccursedLordGoal extends Goal {
         this.attackStatus++;
         if (this.attackStatus == 13 || this.attackStatus == 18 || this.attackStatus == 24) {
             this.summonLava(lavaRadius);
-            if (!this.boss.getWorld().isClient) {
-                ParticleHandler.particleOutburstMap(this.boss.getWorld(), 200, this.boss.getX(), this.boss.getY(), this.boss.getZ(), ParticleEvents.DARKIN_BLADE_SLAM_MAP, 1f);
+            if (!this.boss.level().isClientSide) {
+                ParticleHandler.particleOutburstMap(this.boss.level(), 200, this.boss.getX(), this.boss.getY(), this.boss.getZ(), ParticleEvents.DARKIN_BLADE_SLAM_MAP, 1f);
             }
-            this.boss.getWorld().playSound(null, this.boss.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 1f, 1f);
+            this.boss.level().playSound(null, this.boss.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1f, 1f);
             this.lavaRadius++;
         }
         if (this.attackStatus >= 25) {
@@ -214,9 +214,9 @@ public class AccursedLordGoal extends Goal {
             double z0 = this.boss.getZ();
             double x = x0 + r * Math.cos(theta * Math.PI / 180);
             double z = z0 + r * Math.sin(theta * Math.PI / 180);
-            BlockPos pos = BlockPos.ofFloored(x, this.boss.getY(), z);
-            if (this.boss.getWorld().getBlockState(pos).isAir()) {
-                this.boss.getWorld().setBlockState(pos, Blocks.LAVA.getDefaultState());
+            BlockPos pos = BlockPos.containing(x, this.boss.getY(), z);
+            if (this.boss.level().getBlockState(pos).isAir()) {
+                this.boss.level().setBlockAndUpdate(pos, Blocks.LAVA.defaultBlockState());
                 this.boss.lavaPos.add(pos);
             }
         }
@@ -226,14 +226,14 @@ public class AccursedLordGoal extends Goal {
     private void spinAttack() {
         this.attackStatus++;
         if (this.attackStatus >= 7 && this.attackStatus <= 40) {
-            Box chunkBox = new Box(this.boss.getBlockPos()).expand(6);
-            List<Entity> nearbyEntities = this.boss.getWorld().getOtherEntities(this.boss, chunkBox);
+            AABB chunkBox = new AABB(this.boss.blockPosition()).inflate(6);
+            List<Entity> nearbyEntities = this.boss.level().getEntities(this.boss, chunkBox);
             for (Entity nearbyEntity : nearbyEntities) {
                 if (nearbyEntity instanceof LivingEntity closestTarget) {
                     double x = closestTarget.getX() - (this.boss.getX());
                     double z = closestTarget.getZ() - this.boss.getZ();
-                    this.damageTarget(closestTarget, this.boss.getWorld().getDamageSources().mobAttack(this.boss), 10f);
-                    closestTarget.takeKnockback(4F, -x, -z);
+                    this.damageTarget(closestTarget, this.boss.level().damageSources().mobAttack(this.boss), 10f);
+                    closestTarget.knockback(4F, -x, -z);
                 }
             }
         }
@@ -248,21 +248,21 @@ public class AccursedLordGoal extends Goal {
         this.attackStatus++;
         if (this.attackStatus >= 16 && this.attackStatus <= 18) {
             if (this.attackStatus == 17) {
-                this.boss.getWorld().playSound(null, this.boss.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 5f, 1f);
+                this.boss.level().playSound(null, this.boss.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 5f, 1f);
             }
-            Box chunkBox = new Box(this.boss.getBlockPos()).expand(5);
-            List<Entity> nearbyEntities = this.boss.getWorld().getOtherEntities(this.boss, chunkBox);
+            AABB chunkBox = new AABB(this.boss.blockPosition()).inflate(5);
+            List<Entity> nearbyEntities = this.boss.level().getEntities(this.boss, chunkBox);
             for (Entity nearbyEntity : nearbyEntities) {
                 if (nearbyEntity instanceof LivingEntity closestTarget) {
                     double x = closestTarget.getX() - (this.boss.getX());
                     double z = closestTarget.getZ() - this.boss.getZ();
-                    closestTarget.takeKnockback(10F, -x, -z);
-                    this.damageTarget(closestTarget, this.boss.getWorld().getDamageSources().mobAttack(this.boss), 50f);
+                    closestTarget.knockback(10F, -x, -z);
+                    this.damageTarget(closestTarget, this.boss.level().damageSources().mobAttack(this.boss), 50f);
                 }
             }
-            if (!this.boss.getWorld().isClient) {
-                ParticleHandler.particleSphere(this.boss.getWorld(), 1000, this.boss.getX(), this.boss.getY() + .4f, this.boss.getZ(), ParticleTypes.FLAME, 1f);
-                ParticleHandler.particleOutburstMap(this.boss.getWorld(), 200, this.boss.getX(), this.boss.getY() + .1f, this.boss.getZ(), ParticleEvents.DAWNBREAKER_MAP, 1f);
+            if (!this.boss.level().isClientSide) {
+                ParticleHandler.particleSphere(this.boss.level(), 1000, this.boss.getX(), this.boss.getY() + .4f, this.boss.getZ(), ParticleTypes.FLAME, 1f);
+                ParticleHandler.particleOutburstMap(this.boss.level(), 200, this.boss.getX(), this.boss.getY() + .1f, this.boss.getZ(), ParticleEvents.DAWNBREAKER_MAP, 1f);
             }
         }
         if (this.attackStatus >= 30) {
@@ -277,8 +277,8 @@ public class AccursedLordGoal extends Goal {
         if (this.attackStatus == 20) {
             double x = target.getX() - (this.boss.getX());
             double z = target.getZ() - this.boss.getZ();
-            this.damageTarget(target, this.boss.getWorld().getDamageSources().mobAttack(this.boss), 5f);
-            target.takeKnockback(5F, x, z);
+            this.damageTarget(target, this.boss.level().damageSources().mobAttack(this.boss), 5f);
+            target.knockback(5F, x, z);
         }
         if (this.attackStatus >= 25) {
             this.attackStatus = 0;
@@ -289,23 +289,23 @@ public class AccursedLordGoal extends Goal {
 
     private void swordSlam() {
         this.attackStatus++;
-        this.boss.getLookControl().lookAt(this.attackPos.getX(), this.attackPos.getY(), this.attackPos.getZ());
-        this.boss.getNavigation().startMovingTo(this.attackPos.getX(), this.attackPos.getY(), this.attackPos.getZ(), 0.0D);
-        this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 20));
+        this.boss.getLookControl().setLookAt(this.attackPos.getX(), this.attackPos.getY(), this.attackPos.getZ());
+        this.boss.getNavigation().moveTo(this.attackPos.getX(), this.attackPos.getY(), this.attackPos.getZ(), 0.0D);
+        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
         
-        Box aoe = new Box(this.attackPos).expand(3);
-        List<Entity> entities = this.boss.getWorld().getOtherEntities(this.boss, aoe);
+        AABB aoe = new AABB(this.attackPos).inflate(3);
+        List<Entity> entities = this.boss.level().getEntities(this.boss, aoe);
         if (this.attackStatus == 17) {
-            if (!this.boss.getWorld().isClient) {
-                ParticleHandler.particleOutburstMap(this.boss.getWorld(), 200, this.attackPos.getX(), this.attackPos.getY(), this.attackPos.getZ(), ParticleEvents.DARKIN_BLADE_SLAM_MAP, 1f);
+            if (!this.boss.level().isClientSide) {
+                ParticleHandler.particleOutburstMap(this.boss.level(), 200, this.attackPos.getX(), this.attackPos.getY(), this.attackPos.getZ(), ParticleEvents.DARKIN_BLADE_SLAM_MAP, 1f);
             }
             for (Entity entity : entities) {
                 if (entity instanceof LivingEntity) {
-                    this.damageTarget((LivingEntity) entity, DamageSourceRegistry.create(this.boss.getWorld(), DamageSourceRegistry.OBLITERATED, this.boss), 30f);
-                    entity.setVelocity(entity.getVelocity().x, .3f, entity.getVelocity().z);
+                    this.damageTarget((LivingEntity) entity, DamageSourceRegistry.create(this.boss.level(), DamageSourceRegistry.OBLITERATED, this.boss), 30f);
+                    entity.setDeltaMovement(entity.getDeltaMovement().x, .3f, entity.getDeltaMovement().z);
                 }
             }
-            this.boss.getWorld().playSound(null, this.attackPos, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 1f, 1f);
+            this.boss.level().playSound(null, this.attackPos, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1f, 1f);
         }
         if (this.attackStatus >= 20) {
             this.resetAttackCooldown(.5f);
@@ -319,22 +319,22 @@ public class AccursedLordGoal extends Goal {
         int fireSprayCount = 8;
         this.attackStatus++;
         double e = target.getX() - (this.boss.getX());
-        double f = target.getBodyY(0.5D) - this.boss.getBodyY(1.0D);
+        double f = target.getY(0.5D) - this.boss.getY(1.0D);
         double g = target.getZ() - this.boss.getZ();
         if (this.attackStatus % 2 == 0 && this.attackStatus > 8) {
             double h = Math.sqrt(Math.sqrt(distanceToEntity)) * 0.5D;
-            this.boss.getWorld().playSound(null, this.boss.getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.HOSTILE, 2f, 1f);
+            this.boss.level().playSound(null, this.boss.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2f, 1f);
             for(int i = 0; i < fireSprayCount; ++i) {
-                new SmallFireballEntity(this.boss.getWorld(), this.boss, new Vec3d(e + this.boss.getRandom().nextGaussian() * h, f, g + this.boss.getRandom().nextGaussian() * h));
-                ProjectileEntity projectile = switch (entity) {
+                new SmallFireball(this.boss.level(), this.boss, new Vec3(e + this.boss.getRandom().nextGaussian() * h, f, g + this.boss.getRandom().nextGaussian() * h));
+                Projectile projectile = switch (entity) {
                     case FIREBALLS ->
-                            new SmallFireballEntity(this.boss.getWorld(), this.boss, new Vec3d(e + this.boss.getRandom().nextGaussian() * h, f, g + this.boss.getRandom().nextGaussian() * h));
+                            new SmallFireball(this.boss.level(), this.boss, new Vec3(e + this.boss.getRandom().nextGaussian() * h, f, g + this.boss.getRandom().nextGaussian() * h));
                     case WITHERBALLS ->
-                            new ShadowOrb(this.boss.getWorld(), this.boss, new Vec3d(e + this.boss.getRandom().nextGaussian() * h, f, g + this.boss.getRandom().nextGaussian() * h),
-                                    List.of(StatusEffects.WITHER, EffectRegistry.DECAY));
+                            new ShadowOrb(this.boss.level(), this.boss, new Vec3(e + this.boss.getRandom().nextGaussian() * h, f, g + this.boss.getRandom().nextGaussian() * h),
+                                    List.of(MobEffects.WITHER, EffectRegistry.DECAY));
                 };
-                projectile.setPosition(projectile.getX(), this.boss.getBodyY(1.0D) - 1.5D, projectile.getZ());
-                this.boss.getWorld().spawnEntity(projectile);
+                projectile.setPos(projectile.getX(), this.boss.getY(1.0D) - 1.5D, projectile.getZ());
+                this.boss.level().addFreshEntity(projectile);
             }
         }
         if (this.attackStatus >= 30) {

@@ -1,21 +1,22 @@
 package net.soulsweaponry.entity.ai.goal;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.RangedWeaponItem;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.phys.AABB;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.entity.mobs.DraugrBoss;
+import net.soulsweaponry.entity.mobs.DraugrBoss.States;
 import net.soulsweaponry.entitydata.BleedData;
 import net.soulsweaponry.registry.EffectRegistry;
 import net.soulsweaponry.registry.SoundRegistry;
@@ -42,7 +43,7 @@ public class DraugrBossGoal extends MeleeAttackGoal {
     public DraugrBossGoal(DraugrBoss boss) {
         super(boss, 1D, false);
         this.boss = boss;
-        this.setControls(EnumSet.of(Control.MOVE, Control.LOOK));
+        this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
     public void reset(float cooldownModifier, boolean shieldUp) {
@@ -56,39 +57,39 @@ public class DraugrBossGoal extends MeleeAttackGoal {
 
     public boolean applyDamage(LivingEntity target, float baseDamage) {
         float modified = baseDamage * BossConfig.old_champions_remains_damage_modifier;
-        if (this.boss.hasStatusEffect(StatusEffects.STRENGTH)) {
-            modified += 4 + Objects.requireNonNull(this.boss.getStatusEffect(StatusEffects.STRENGTH)).getAmplifier() * 4;
+        if (this.boss.hasEffect(MobEffects.DAMAGE_BOOST)) {
+            modified += 4 + Objects.requireNonNull(this.boss.getEffect(MobEffects.DAMAGE_BOOST)).getAmplifier() * 4;
         }
-        return target.damage(this.boss.getWorld().getDamageSources().mobAttack(this.boss), modified);
+        return target.hurt(this.boss.level().damageSources().mobAttack(this.boss), modified);
     }
 
     @Override
     public void stop() {
         super.stop();
-        this.boss.setAttacking(false);
+        this.boss.setAggressive(false);
         this.boss.updateDisableShield(false);
         this.reset(0, false);
     }
 
     protected boolean isInMeleeRange(LivingEntity target) {
-        double distanceToEntity = this.boss.squaredDistanceTo(target);
+        double distanceToEntity = this.boss.distanceToSqr(target);
         return distanceToEntity <= this.getSquaredMaxAttackDistance(target) * 2;
     }
 
     protected boolean isTargetRanged(LivingEntity target) {
-        return target.getHandItems().iterator().next().getItem() instanceof RangedWeaponItem;
+        return target.getHandSlots().iterator().next().getItem() instanceof ProjectileWeaponItem;
     }
 
     //TODO move this into parent class when it is made
     protected double getSquaredMaxAttackDistance(LivingEntity target) {
-        float reach = this.boss.getWidth() * 2.0F;
-        return reach * reach + target.getWidth();
+        float reach = this.boss.getBbWidth() * 2.0F;
+        return reach * reach + target.getBbWidth();
     }
 
     protected boolean isTargetHealing(LivingEntity target) {
-        ItemStack stack = target.getHandItems().iterator().next();
+        ItemStack stack = target.getHandSlots().iterator().next();
         if (target.isUsingItem()) {
-            switch (stack.getUseAction()) {
+            switch (stack.getUseAnimation()) {
                 case EAT, DRINK -> {
                     return true;
                 }
@@ -107,7 +108,7 @@ public class DraugrBossGoal extends MeleeAttackGoal {
         if (specificAttack != null) {
             attack = specificAttack;
         }
-        double distanceToEntity = this.boss.squaredDistanceTo(target);
+        double distanceToEntity = this.boss.distanceToSqr(target);
         if (this.boss.isShielding()) {
             switch (attack) {
                 case COUNTER, SHIELD_BASH, GROUND_SLAM, PARRY -> {
@@ -151,7 +152,7 @@ public class DraugrBossGoal extends MeleeAttackGoal {
     }
 
     public void tick() {
-        if (this.boss.isSpawning() || this.boss.isDead()) return;
+        if (this.boss.isSpawning() || this.boss.isDeadOrDying()) return;
         this.attackCooldown--;
         this.specialCooldown--;
         this.postureBreakTimer--;
@@ -161,13 +162,13 @@ public class DraugrBossGoal extends MeleeAttackGoal {
         super.tick();
         LivingEntity target = this.boss.getTarget();
         if (target != null) {
-            this.boss.setAttacking(true);
+            this.boss.setAggressive(true);
 
             if (this.boss.getHealth() <= this.boss.getMaxHealth() / 2.0F && !this.hasPostureBroken) {
                 this.hasPostureBroken = true;
                 this.postureBreakTimer = 50;
                 this.boss.setPostureBroken(true);
-                this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, 20));
+                this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 20));
             }
             if (postureBreakTimer < 0) {
                 this.boss.setPostureBroken(false);
@@ -203,7 +204,7 @@ public class DraugrBossGoal extends MeleeAttackGoal {
                 case GROUND_SLAM -> this.aoe(30, 14, 8f, 3f, List.of(), 4D, false);
                 case PARRY -> this.parry(target);
                 case BATTLE_CRY -> {
-                    this.aoe(50, 30, 0, 0, List.of(StatusEffects.SLOWNESS, StatusEffects.WEAKNESS), 10D, true);
+                    this.aoe(50, 30, 0, 0, List.of(MobEffects.MOVEMENT_SLOWDOWN, MobEffects.WEAKNESS), 10D, true);
                 }
                 case LEAP -> this.leapAttack(target, 18f, false);
                 case RUN_THRUST -> this.runThrust(target);
@@ -215,23 +216,23 @@ public class DraugrBossGoal extends MeleeAttackGoal {
     private void singleTarget(LivingEntity target, int maxTicks, int[] frames, float damage, float knockback,
                               boolean applyBleed, boolean disableShield, boolean shieldUpWhenDone) {
         this.attackStatus++;
-        this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 20, false, true));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20, false, true));
         if (disableShield) this.boss.updateDisableShield(true);
         for (int frame : frames) {
             if (attackStatus == frame && this.isInMeleeRange(target)) {
                 if (this.applyDamage(target, damage)) {
-                    this.boss.getWorld().playSound(null, target.getBlockPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.HOSTILE, 1f, 1f);
-                    if (!this.boss.getWorld().isClient) {
-                        ParticleHandler.singleParticle(this.boss.getWorld(), ParticleTypes.SWEEP_ATTACK, target.getX(), target.getEyeY(), target.getZ(), 0, 0, 0);
+                    this.boss.level().playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1f, 1f);
+                    if (!this.boss.level().isClientSide) {
+                        ParticleHandler.singleParticle(this.boss.level(), ParticleTypes.SWEEP_ATTACK, target.getX(), target.getEyeY(), target.getZ(), 0, 0, 0);
                     }
                     if (applyBleed) {
                         BleedData.addBleed(target, (int) BossConfig.old_champions_remains_bleed_applied);
-                        target.addStatusEffect(new StatusEffectInstance(EffectRegistry.BLEED, 200, 0));
+                        target.addEffect(new MobEffectInstance(EffectRegistry.BLEED, 200, 0));
                     }
                     if (knockback > 0) {
                         double x = target.getX() - this.boss.getX();
                         double z = target.getZ() - this.boss.getZ();
-                        target.takeKnockback(knockback, -x, -z);
+                        target.knockback(knockback, -x, -z);
                     }
                 }
             }
@@ -244,21 +245,21 @@ public class DraugrBossGoal extends MeleeAttackGoal {
     private void leapAttack(LivingEntity target, float damage, boolean stunTarget) {
         this.attackStatus++;
         this.boss.updateDisableShield(true);
-        this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 20, false, true));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20, false, true));
         if (attackStatus == 18) {
             double e = target.getX() - (this.boss.getX());
             double g = target.getZ() - this.boss.getZ();
-            this.boss.addVelocity(e/4, 0.35D, g/4);
+            this.boss.push(e/4, 0.35D, g/4);
         }
         if (attackStatus == 26) {
-            this.boss.getWorld().playSound(null, target.getBlockPos(), SoundEvents.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, SoundCategory.HOSTILE, 1f, 1f);
+            this.boss.level().playSound(null, target.blockPosition(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 1f, 1f);
             if (this.isInMeleeRange(target)) {
                 if (this.applyDamage(target, damage)) {
                     if (stunTarget) {
-                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 10));
+                        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 10));
                     }
-                    if (!this.boss.getWorld().isClient) {
-                        ParticleHandler.particleSphereList(this.boss.getWorld(), 10, target.getX(), target.getY(), target.getZ(), ParticleEvents.DARK_EXPLOSION_LIST, 0.3f);
+                    if (!this.boss.level().isClientSide) {
+                        ParticleHandler.particleSphereList(this.boss.level(), 10, target.getX(), target.getY(), target.getZ(), ParticleEvents.DARK_EXPLOSION_LIST, 0.3f);
                     }
                 }
             }
@@ -272,34 +273,34 @@ public class DraugrBossGoal extends MeleeAttackGoal {
         int[] frame = {26};
         this.singleTarget(target, 40, frame, 18f, 0, false, true, false);
         if (attackStatus == 8 && this.isInMeleeRange(target)) {
-            if (!target.hasStatusEffect(EffectRegistry.POSTURE_BREAK)) {
-                this.boss.getWorld().playSound(null, target.getBlockPos(), SoundRegistry.POSTURE_BREAK_EVENT, SoundCategory.HOSTILE, .5f, 1f);
+            if (!target.hasEffect(EffectRegistry.POSTURE_BREAK)) {
+                this.boss.level().playSound(null, target.blockPosition(), SoundRegistry.POSTURE_BREAK_EVENT, SoundSource.HOSTILE, .5f, 1f);
             }
-            target.addStatusEffect(new StatusEffectInstance(EffectRegistry.POSTURE_BREAK, 40, 0));
+            target.addEffect(new MobEffectInstance(EffectRegistry.POSTURE_BREAK, 40, 0));
         }
     }
 
-    private void aoe(int maxTicks, int frame, float damage, float knockback, List<RegistryEntry<StatusEffect>> effects, double boxSize, boolean shieldUpWhenDone) {
+    private void aoe(int maxTicks, int frame, float damage, float knockback, List<Holder<MobEffect>> effects, double boxSize, boolean shieldUpWhenDone) {
         this.attackStatus++;
-        this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 20, false, true));
-        if (!effects.isEmpty() && (attackStatus == 12 || attackStatus == 20)) this.boss.getWorld().playSound(null, this.boss.getBlockPos(), SoundRegistry.SWORD_HIT_SHIELD_EVENT, SoundCategory.HOSTILE, 1f, 1f);
+        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20, false, true));
+        if (!effects.isEmpty() && (attackStatus == 12 || attackStatus == 20)) this.boss.level().playSound(null, this.boss.blockPosition(), SoundRegistry.SWORD_HIT_SHIELD_EVENT, SoundSource.HOSTILE, 1f, 1f);
         if (attackStatus == frame) {
             if (damage > 0) {
-                if (!this.boss.getWorld().isClient) {
-                    ParticleHandler.particleOutburstMap(this.boss.getWorld(), 300, this.boss.getX(), this.boss.getY(), this.boss.getZ(), ParticleEvents.OBLITERATE_MAP, 1f);
+                if (!this.boss.level().isClientSide) {
+                    ParticleHandler.particleOutburstMap(this.boss.level(), 300, this.boss.getX(), this.boss.getY(), this.boss.getZ(), ParticleEvents.OBLITERATE_MAP, 1f);
                 }
-                this.boss.getWorld().playSound(null, this.boss.getBlockPos(), SoundEvents.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, SoundCategory.HOSTILE, 0.8f, 1f);
+                this.boss.level().playSound(null, this.boss.blockPosition(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 0.8f, 1f);
             }
-            for (Entity entity : this.boss.getWorld().getOtherEntities(this.boss, this.boss.getBoundingBox().expand(boxSize))) {
+            for (Entity entity : this.boss.level().getEntities(this.boss, this.boss.getBoundingBox().inflate(boxSize))) {
                 if (entity instanceof LivingEntity living) {
-                    for (RegistryEntry<StatusEffect> effect : effects) {
-                        living.addStatusEffect(new StatusEffectInstance(effect, 200, 0));
+                    for (Holder<MobEffect> effect : effects) {
+                        living.addEffect(new MobEffectInstance(effect, 200, 0));
                     }
                     if (damage > 0) {
                         this.applyDamage(living, damage);
                         double x = living.getX() - this.boss.getX();
                         double z = living.getZ() - this.boss.getZ();
-                        living.takeKnockback(knockback, -x, -z);
+                        living.knockback(knockback, -x, -z);
                     }
                 }
             }
@@ -314,11 +315,11 @@ public class DraugrBossGoal extends MeleeAttackGoal {
 
     private void backstep(LivingEntity target) {
         this.attackStatus++;
-        this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 20, false, true));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20, false, true));
         if (attackStatus == 6) {
             double e = target.getX() - (this.boss.getX());
             double g = target.getZ() - this.boss.getZ();
-            this.boss.addVelocity(-e/4, 0.35D, -g/4);
+            this.boss.push(-e/4, 0.35D, -g/4);
         }
         if (attackStatus >= 30) {
             this.reset(0f, true);
@@ -328,17 +329,17 @@ public class DraugrBossGoal extends MeleeAttackGoal {
     private void runThrust(LivingEntity target) {
         this.attackStatus++;
         if (attackStatus <= 10) {
-            this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 5, 3));
+            this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 5, 3));
         } else {
-            this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 20, false, true));
+            this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20, false, true));
         }
         if (attackStatus == 13 && this.isInMeleeRange(target)) {
             if (this.applyDamage(target, 16f)) {
                 BleedData.addBleed(target, (int) BossConfig.old_champions_remains_bleed_applied);
-                target.addStatusEffect(new StatusEffectInstance(EffectRegistry.BLEED, 100, 0));
-                this.boss.getWorld().playSound(null, target.getBlockPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.HOSTILE, 1f, 1f);
-                if (!this.boss.getWorld().isClient) {
-                    ParticleHandler.singleParticle(this.boss.getWorld(), ParticleTypes.SWEEP_ATTACK, target.getX(), target.getEyeY(), target.getZ(), 0, 0, 0);
+                target.addEffect(new MobEffectInstance(EffectRegistry.BLEED, 100, 0));
+                this.boss.level().playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1f, 1f);
+                if (!this.boss.level().isClientSide) {
+                    ParticleHandler.singleParticle(this.boss.level(), ParticleTypes.SWEEP_ATTACK, target.getX(), target.getEyeY(), target.getZ(), 0, 0, 0);
                 }
             }
         }
@@ -349,21 +350,21 @@ public class DraugrBossGoal extends MeleeAttackGoal {
 
     private void heavyBlow(LivingEntity target) {
         this.attackStatus++;
-        this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 20, false, true));
-        if (attackStatus == 1 && target.getBlockPos() != null) this.boss.setTargetPos(target.getBlockPos());
+        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20, false, true));
+        if (attackStatus == 1 && target.blockPosition() != null) this.boss.setTargetPos(target.blockPosition());
         BlockPos pos = this.boss.getTargetPos();
         if (pos != null && isPosNotNullish(pos)) {
-            this.boss.getLookControl().lookAt(pos.getX(), pos.getY(), pos.getZ());
+            this.boss.getLookControl().setLookAt(pos.getX(), pos.getY(), pos.getZ());
         }
         if (attackStatus == 24 && pos != null && isPosNotNullish(pos)) {
-            this.boss.getWorld().playSound(null, pos, SoundEvents.ENTITY_WITHER_BREAK_BLOCK, SoundCategory.HOSTILE, 1f, 1f);
-            if (!this.boss.getWorld().isClient) {
-                ParticleHandler.particleSphereList(this.boss.getWorld(), 100, pos.getX(), pos.getY(), pos.getZ(), ParticleEvents.DARK_EXPLOSION_LIST, 0.3f);
+            this.boss.level().playSound(null, pos, SoundEvents.WITHER_BREAK_BLOCK, SoundSource.HOSTILE, 1f, 1f);
+            if (!this.boss.level().isClientSide) {
+                ParticleHandler.particleSphereList(this.boss.level(), 100, pos.getX(), pos.getY(), pos.getZ(), ParticleEvents.DARK_EXPLOSION_LIST, 0.3f);
             }
-            for (Entity entity : this.boss.getWorld().getOtherEntities(this.boss, new Box(pos).expand(1D))) {
+            for (Entity entity : this.boss.level().getEntities(this.boss, new AABB(pos).inflate(1D))) {
                 if (entity instanceof LivingEntity living) {
                     this.applyDamage(living, 25f);
-                    living.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 80, 1));
+                    living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
                 }
             }
         }
@@ -377,5 +378,5 @@ public class DraugrBossGoal extends MeleeAttackGoal {
     }
 
     @Override
-    protected void attack(LivingEntity target) {}
+    protected void checkAndPerformAttack(LivingEntity target) {}
 }

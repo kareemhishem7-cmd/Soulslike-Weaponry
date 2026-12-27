@@ -1,12 +1,12 @@
 package net.soulsweaponry.items.abilities.userdamaged;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.ChainLightning;
 import net.soulsweaponry.items.abilities.IAbility;
@@ -29,12 +29,12 @@ public record ElectricCherry(float chance, float baseDamage, float damagePerAmp,
         if (user.getRandom().nextFloat() < this.chance) {
             float radius = this.baseRange + this.rangePerAmp * (amp + 1);
             float damage = this.baseDamage + this.damagePerAmp * (amp + 1);
-            ChainLightning.trigger(attacker.getWorld(), attacker, user, damage, radius, (target) -> target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, this.stunDuration, 20)));
+            ChainLightning.trigger(attacker.level(), attacker, user, damage, radius, (target) -> target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, this.stunDuration, 20)));
 
-            user.getWorld().playSound(null, user.getBlockPos(), SoundRegistry.STORMVEIL_THORNS, SoundCategory.PLAYERS, 1f, 1f);
-            if (!user.getWorld().isClient) {
+            user.level().playSound(null, user.blockPosition(), SoundRegistry.STORMVEIL_THORNS, SoundSource.PLAYERS, 1f, 1f);
+            if (!user.level().isClientSide) {
                 for (int i = 0; i < 50; i++) {
-                    ParticleHandler.singleParticle(user.getWorld(), ParticleRegistry.SOUL_SPARK, user.getParticleX(1D), user.getBodyY(0.5) + user.getRandom().nextDouble() * 2 - 1D, user.getParticleZ(1D),
+                    ParticleHandler.singleParticle(user.level(), ParticleRegistry.SOUL_SPARK, user.getRandomX(1D), user.getY(0.5) + user.getRandom().nextDouble() * 2 - 1D, user.getRandomZ(1D),
                             user.getRandom().nextGaussian() / 10f, user.getRandom().nextGaussian() / 10f, user.getRandom().nextGaussian() / 10f);
                 }
             }
@@ -42,12 +42,12 @@ public record ElectricCherry(float chance, float baseDamage, float damagePerAmp,
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.electric_cherry").formatted(Formatting.AQUA),
-                Text.translatable("tooltip.soulsweapons.electric_cherry.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.electric_cherry.2").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.electric_cherry.3").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.electric_cherry").withStyle(ChatFormatting.AQUA),
+                Component.translatable("tooltip.soulsweapons.electric_cherry.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.electric_cherry.2").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.electric_cherry.3").withStyle(ChatFormatting.GRAY)
         );
     }
 }

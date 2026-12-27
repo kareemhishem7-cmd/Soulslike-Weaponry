@@ -1,16 +1,15 @@
 package net.soulsweaponry.client.model.entity.projectile;
 
 import com.google.common.collect.ImmutableList;
-
-import net.minecraft.client.model.ModelData;
-import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.model.ModelPartBuilder;
-import net.minecraft.client.model.ModelPartData;
-import net.minecraft.client.model.ModelTransform;
-import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.entity.model.EntityModel;
-import net.minecraft.client.util.math.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.soulsweaponry.entity.projectile.arrow.ChargedArrow;
 
 public class ChargedArrowModelUnused extends EntityModel<ChargedArrow>{
@@ -21,18 +20,18 @@ public class ChargedArrowModelUnused extends EntityModel<ChargedArrow>{
         this.base = modelPart;
     }
 
-    public static TexturedModelData getTexturedModelData() {
-        ModelData modelData = new ModelData();
-        ModelPartData modelPartData = modelData.getRoot();
-        modelPartData.addChild("1", ModelPartBuilder.create().uv(0,0).cuboid(-1.0F, 0.0F, -6.0F, 1.0F, 1.0F, 8.0F, false), ModelTransform.NONE);
-        modelPartData.addChild("2", ModelPartBuilder.create().uv(10,0).cuboid(-1.0F, -2.0F, 0.0F, 1.0F, 1.0F, 2.0F, false), ModelTransform.NONE);
-        modelPartData.addChild("3", ModelPartBuilder.create().uv(10,0).cuboid(-3.0F, 0.0F, 0.0F, 1.0F, 1.0F, 2.0F, false), ModelTransform.NONE);
-        modelPartData.addChild("4", ModelPartBuilder.create().uv(10,0).cuboid(-1.0F, 2.0F, 0.0F, 1.0F, 1.0F, 2.0F, false), ModelTransform.NONE);
-        modelPartData.addChild("5", ModelPartBuilder.create().uv(10,0).cuboid(1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 2.0F, false), ModelTransform.NONE);
-        modelPartData.addChild("6", ModelPartBuilder.create().uv(0,9).cuboid(-3.0F, 0.0F, -1.0F, 5.0F, 1.0F, 1.0F, false), ModelTransform.NONE);
-        modelPartData.addChild("7", ModelPartBuilder.create().uv(0,0).cuboid(-1.0F, -2.0F, -1.0F, 1.0F, 5.0F, 1.0F, false), ModelTransform.NONE);
-        modelPartData.addChild("tip", ModelPartBuilder.create().uv(10,3).cuboid(-1.0F, 1F, 1F, 1.0F, 2.0F, 2.0F, false), ModelTransform.rotation(-0.7854F, 0.0F, 0.0F));
-        return TexturedModelData.of(modelData, 16, 16); //-6
+    public static LayerDefinition getTexturedModelData() {
+        MeshDefinition modelData = new MeshDefinition();
+        PartDefinition modelPartData = modelData.getRoot();
+        modelPartData.addOrReplaceChild("1", CubeListBuilder.create().texOffs(0,0).addBox(-1.0F, 0.0F, -6.0F, 1.0F, 1.0F, 8.0F, false), PartPose.ZERO);
+        modelPartData.addOrReplaceChild("2", CubeListBuilder.create().texOffs(10,0).addBox(-1.0F, -2.0F, 0.0F, 1.0F, 1.0F, 2.0F, false), PartPose.ZERO);
+        modelPartData.addOrReplaceChild("3", CubeListBuilder.create().texOffs(10,0).addBox(-3.0F, 0.0F, 0.0F, 1.0F, 1.0F, 2.0F, false), PartPose.ZERO);
+        modelPartData.addOrReplaceChild("4", CubeListBuilder.create().texOffs(10,0).addBox(-1.0F, 2.0F, 0.0F, 1.0F, 1.0F, 2.0F, false), PartPose.ZERO);
+        modelPartData.addOrReplaceChild("5", CubeListBuilder.create().texOffs(10,0).addBox(1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 2.0F, false), PartPose.ZERO);
+        modelPartData.addOrReplaceChild("6", CubeListBuilder.create().texOffs(0,9).addBox(-3.0F, 0.0F, -1.0F, 5.0F, 1.0F, 1.0F, false), PartPose.ZERO);
+        modelPartData.addOrReplaceChild("7", CubeListBuilder.create().texOffs(0,0).addBox(-1.0F, -2.0F, -1.0F, 1.0F, 5.0F, 1.0F, false), PartPose.ZERO);
+        modelPartData.addOrReplaceChild("tip", CubeListBuilder.create().texOffs(10,3).addBox(-1.0F, 1F, 1F, 1.0F, 2.0F, 2.0F, false), PartPose.rotation(-0.7854F, 0.0F, 0.0F));
+        return LayerDefinition.create(modelData, 16, 16); //-6
     }
 
     @Override
@@ -42,7 +41,7 @@ public class ChargedArrowModelUnused extends EntityModel<ChargedArrow>{
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+    public void renderToBuffer(PoseStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
         ImmutableList.of(this.base).forEach((modelRenderer) -> {
             modelRenderer.render(matrices, vertices, light, overlay, color);
         });

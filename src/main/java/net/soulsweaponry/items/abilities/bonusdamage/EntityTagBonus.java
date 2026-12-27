@@ -1,11 +1,11 @@
 package net.soulsweaponry.items.abilities.bonusdamage;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.tag.TagKey;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.util.WeaponUtil;
 
@@ -23,9 +23,9 @@ public abstract class EntityTagBonus implements IAbility {
 
     @Override
     public float getBonusAttackDamage(Entity target, float baseAttackDamage, DamageSource damageSource) {
-        if (target.getType().isIn(this.tag)) {
-            if (damageSource.getAttacker() instanceof PlayerEntity player) {
-                ItemStack stack = player.getMainHandStack();
+        if (target.getType().is(this.tag)) {
+            if (damageSource.getEntity() instanceof Player player) {
+                ItemStack stack = player.getMainHandItem();
                 return this.getTotalBonus(stack);
             }
         }

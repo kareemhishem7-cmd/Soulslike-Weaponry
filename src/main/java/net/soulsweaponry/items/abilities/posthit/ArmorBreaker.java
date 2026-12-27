@@ -1,10 +1,10 @@
 package net.soulsweaponry.items.abilities.posthit;
 
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IAbility;
 
 import java.util.List;
@@ -19,9 +19,9 @@ public record ArmorBreaker(int bonusArmorStackDamage) implements IAbility {
                 EquipmentSlot.LEGS,
                 EquipmentSlot.FEET
         }) {
-            ItemStack armorStack = target.getEquippedStack(slot);
-            if (!armorStack.isEmpty() && armorStack.isDamageable()) {
-                armorStack.damage(
+            ItemStack armorStack = target.getItemBySlot(slot);
+            if (!armorStack.isEmpty() && armorStack.isDamageableItem()) {
+                armorStack.hurtAndBreak(
                         this.bonusArmorStackDamage,
                         target,
                         slot
@@ -31,10 +31,10 @@ public record ArmorBreaker(int bonusArmorStackDamage) implements IAbility {
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.armor_breaker").formatted(Formatting.WHITE),
-                Text.translatable("tooltip.soulsweapons.armor_breaker.1").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.armor_breaker").withStyle(ChatFormatting.WHITE),
+                Component.translatable("tooltip.soulsweapons.armor_breaker.1").withStyle(ChatFormatting.GRAY)
         );
     }
 }

@@ -1,11 +1,11 @@
 package net.soulsweaponry.items.abilities.inventorytick;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.registry.ComponentRegistry;
 
@@ -19,13 +19,13 @@ import java.util.Optional;
 public class Luminate implements IAbility {
 
     @Override
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
+    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
         this.setActive(stack, this.isHostileAround(world, entity));
     }
 
-    private boolean isHostileAround(World world, Entity holder) {
-        for (Entity around : world.getOtherEntities(holder, holder.getBoundingBox().expand(16))) {
-            if (around instanceof HostileEntity) {
+    private boolean isHostileAround(Level world, Entity holder) {
+        for (Entity around : world.getEntities(holder, holder.getBoundingBox().inflate(16))) {
+            if (around instanceof Monster) {
                 return true;
             }
         }
@@ -41,10 +41,10 @@ public class Luminate implements IAbility {
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.luminate").formatted(Formatting.AQUA),
-                Text.translatable("tooltip.soulsweapons.luminate.1").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.luminate").withStyle(ChatFormatting.AQUA),
+                Component.translatable("tooltip.soulsweapons.luminate.1").withStyle(ChatFormatting.GRAY)
         );
     }
 }

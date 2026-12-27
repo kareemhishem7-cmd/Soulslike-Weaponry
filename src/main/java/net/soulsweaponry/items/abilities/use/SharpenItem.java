@@ -1,15 +1,15 @@
 package net.soulsweaponry.items.abilities.use;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.items.abilities.IHasAbilities;
 import net.soulsweaponry.items.abilities.ISharpened;
@@ -25,29 +25,29 @@ import java.util.Optional;
 public class SharpenItem implements IAbility {
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand, ItemStack stack) {
-        for (Hand offHand : Hand.values()) {
-            ItemStack swordStack = user.getStackInHand(offHand);
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+        for (InteractionHand offHand : InteractionHand.values()) {
+            ItemStack swordStack = user.getItemInHand(offHand);
             if (swordStack.getItem() instanceof IHasAbilities hasAbilities) {
                 Optional<ISharpened> op = hasAbilities.findAbility(ISharpened.class);
                 if (op.isPresent() && !ISharpened.isEmpowered(swordStack)) {
                     swordStack.set(ComponentRegistry.SHARPENED_STRIKES, op.get().getMaxEmpoweredStrikes(swordStack));
-                    stack.damage(1, user, LivingEntity.getSlotForHand(hand));
-                    world.playSound(user, user.getBlockPos(), SoundRegistry.SHARPEN_EVENT, SoundCategory.PLAYERS, .5f, 1f);
-                    world.playSound(user, user.getBlockPos(), SoundEvents.ENTITY_GUARDIAN_ATTACK, SoundCategory.PLAYERS, .5f, 1f);
-                    return TypedActionResult.success(user.getStackInHand(hand));
+                    stack.hurtAndBreak(1, user, LivingEntity.getSlotForHand(hand));
+                    world.playSound(user, user.blockPosition(), SoundRegistry.SHARPEN_EVENT, SoundSource.PLAYERS, .5f, 1f);
+                    world.playSound(user, user.blockPosition(), SoundEvents.GUARDIAN_ATTACK, SoundSource.PLAYERS, .5f, 1f);
+                    return InteractionResultHolder.success(user.getItemInHand(hand));
                 }
             }
         }
-        return TypedActionResult.fail(user.getStackInHand(hand));
+        return InteractionResultHolder.fail(user.getItemInHand(hand));
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.sharpen_item").formatted(Formatting.AQUA),
-                Text.translatable("tooltip.soulsweapons.sharpen_item.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.sharpen_item.2").formatted(Formatting.DARK_GRAY, Formatting.ITALIC)
+                Component.translatable("tooltip.soulsweapons.sharpen_item").withStyle(ChatFormatting.AQUA),
+                Component.translatable("tooltip.soulsweapons.sharpen_item.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.sharpen_item.2").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC)
         );
     }
 }

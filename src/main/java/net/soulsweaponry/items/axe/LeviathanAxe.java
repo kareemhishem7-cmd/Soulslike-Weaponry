@@ -1,8 +1,8 @@
 package net.soulsweaponry.items.axe;
 
-import net.minecraft.client.render.item.BuiltinModelItemRenderer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.client.renderer.item.LeviathanAxeRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.posthit.Permafrost;
@@ -29,7 +29,7 @@ public class LeviathanAxe extends ModdedAxe implements GeoItem {
             ConfigConstructor.leviathan_axe_projectile_speed_bonus_per_level
     );
 
-    public LeviathanAxe(ToolMaterial toolMaterial, Settings settings) {
+    public LeviathanAxe(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.leviathan_axe_damage, ConfigConstructor.leviathan_axe_attack_speed, settings);
         this.addAbility(PERMAFROST, THROW_LEVIATHAN_AXE);
     }
@@ -53,7 +53,7 @@ public class LeviathanAxe extends ModdedAxe implements GeoItem {
             private LeviathanAxeRenderer renderer;
 
             @Override
-            public BuiltinModelItemRenderer getGeoItemRenderer() {
+            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
                 if (this.renderer == null)
                     this.renderer = new LeviathanAxeRenderer();
 

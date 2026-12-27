@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.entity.projectile;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.entity.projectile.NightSkull;
 import software.bernie.geckolib.model.GeoModel;
@@ -8,18 +8,18 @@ import software.bernie.geckolib.model.GeoModel;
 public class NightSkullModel extends GeoModel<NightSkull> {
 
     @Override
-    public Identifier getAnimationResource(NightSkull animatable) {
-        return Identifier.of(SoulsWeaponry.ModId, "animations/entity/night_skull.animation.json");
+    public ResourceLocation getAnimationResource(NightSkull animatable) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "animations/entity/night_skull.animation.json");
     }
 
     @Override
-    public Identifier getModelResource(NightSkull object) {
-        return Identifier.of(SoulsWeaponry.ModId, "geo/entity/night_skull.geo.json");
+    public ResourceLocation getModelResource(NightSkull object) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/entity/night_skull.geo.json");
 
     }
 
     @Override
-    public Identifier getTextureResource(NightSkull object) {
-        return Identifier.of(SoulsWeaponry.ModId, "textures/entity/night_skull.png");
+    public ResourceLocation getTextureResource(NightSkull object) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/night_skull.png");
     }
 }

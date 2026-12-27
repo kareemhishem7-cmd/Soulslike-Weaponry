@@ -1,23 +1,23 @@
 package net.soulsweaponry.networking.C2S.packets;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 
-public record KeybindAbilityC2S() implements CustomPayload {
+public record KeybindAbilityC2S() implements CustomPacketPayload {
 
-    public static final Identifier ID = Identifier.of(SoulsWeaponry.ModId, "keybind_ability");
-    public static final CustomPayload.Id<KeybindAbilityC2S> TYPE = new CustomPayload.Id<>(ID);
-    public static final PacketCodec<RegistryByteBuf, KeybindAbilityC2S> CODEC =
-            PacketCodec.of(
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "keybind_ability");
+    public static final CustomPacketPayload.Type<KeybindAbilityC2S> TYPE = new CustomPacketPayload.Type<>(ID);
+    public static final StreamCodec<RegistryFriendlyByteBuf, KeybindAbilityC2S> CODEC =
+            StreamCodec.ofMember(
                     (pkt, buf) -> { },
                     buf -> new KeybindAbilityC2S()
             );
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
 }

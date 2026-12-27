@@ -1,18 +1,18 @@
 package net.soulsweaponry.items.abilities.use;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.entity.projectile.DragonStaffProjectile;
 import net.soulsweaponry.entity.projectile.GrowingFireball;
 import net.soulsweaponry.entity.projectile.WitheredWabbajackProjectile;
@@ -34,43 +34,43 @@ public record ShootRandomProjectile(
     private static final List<LuckChosenObject<EntityType<?>>> PROJECTILES = new ArrayList<>();
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand, ItemStack stack) {
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
         this.applyItemCooldown(stack.getItem(), user, 1);
-        world.playSound(user, user.getX(), user.getY(), user.getZ(), SoundEvents.ENTITY_ENDER_DRAGON_SHOOT, SoundCategory.NEUTRAL,
+        world.playSound(user, user.getX(), user.getY(), user.getZ(), SoundEvents.ENDER_DRAGON_SHOOT, SoundSource.NEUTRAL,
                 0.5f, 2f / (world.getRandom().nextFloat() * 0.4F + 0.8F));
-        if (!world.isClient) {
+        if (!world.isClientSide) {
             EntityType<?> type = this.calculateProjectile(user);
             Entity entity = type.create(world);
             int luckFactor = (int) (WeaponUtil.getLuckFactor(user) + this.baseLuckFactor
                                 + WeaponUtil.getUpgradeLevel(stack) * this.bonusLuckFactorPerLvl);
-            if (entity instanceof ProjectileEntity projectile) {
+            if (entity instanceof Projectile projectile) {
                 projectile.setOwner(user);
                 if (entity instanceof DragonStaffProjectile dragonStaffProjectile) {
                     dragonStaffProjectile.setCloudRadius(2f + user.getRandom().nextFloat() * luckFactor);
                 }
-                projectile.setPos(user.getX(), user.getEyeY(), user.getZ());
+                projectile.setPosRaw(user.getX(), user.getEyeY(), user.getZ());
                 if (entity instanceof GrowingFireball ball) {
                     float power = 1f + user.getRandom().nextFloat() * 10 * luckFactor;
-                    int duration = user.getRandom().nextBetween(10, 100 + 20 * luckFactor);
-                    float speed = user.getRandom().nextBetween(25, 300 + 20 * luckFactor) / 100f;
+                    int duration = user.getRandom().nextIntBetweenInclusive(10, 100 + 20 * luckFactor);
+                    float speed = user.getRandom().nextIntBetweenInclusive(25, 300 + 20 * luckFactor) / 100f;
                     ball.setMaxAge(duration);
                     ball.setRadiusGrowth(power / (float) duration);
-                    ball.setVelocity(user, user.getPitch(), user.getYaw(), 0.0f, speed, 0f);
+                    ball.shootFromRotation(user, user.getXRot(), user.getYRot(), 0.0f, speed, 0f);
                 } else {
-                    projectile.setVelocity(user, user.getPitch(), user.getYaw(), 0.0f, this.projectileSpeed, 0f);
+                    projectile.shootFromRotation(user, user.getXRot(), user.getYRot(), 0.0f, this.projectileSpeed, 0f);
                 }
                 if (projectile instanceof WitheredWabbajackProjectile witheredWabbajackProjectile) {
                     witheredWabbajackProjectile.setCollisionAttributes(this.collisionAttributes);
                     witheredWabbajackProjectile.setEntityHitAttributes(this.entityHitAttributes);
                 }
-                world.spawnEntity(entity);
-                stack.damage(1, user, LivingEntity.getSlotForHand(hand));
+                world.addFreshEntity(entity);
+                stack.hurtAndBreak(1, user, LivingEntity.getSlotForHand(hand));
             }
             for (LuckChosenObject<EntityType<?>> luckChosenEntity : PROJECTILES) {
                 luckChosenEntity.setLuckFactor(10);
             }
         }
-        return TypedActionResult.success(stack, world.isClient());
+        return InteractionResultHolder.sidedSuccess(stack, world.isClientSide());
     }
 
     private EntityType<?> calculateProjectile(LivingEntity user) {
@@ -109,12 +109,12 @@ public record ShootRandomProjectile(
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.wabbajack").formatted(Formatting.DARK_RED, Formatting.OBFUSCATED),
-                Text.translatable("tooltip.soulsweapons.wabbajack_description").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.lucky").formatted(Formatting.DARK_GREEN),
-                Text.translatable("tooltip.soulsweapons.lucky_description_1").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.wabbajack").withStyle(ChatFormatting.DARK_RED, ChatFormatting.OBFUSCATED),
+                Component.translatable("tooltip.soulsweapons.wabbajack_description").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.lucky").withStyle(ChatFormatting.DARK_GREEN),
+                Component.translatable("tooltip.soulsweapons.lucky_description_1").withStyle(ChatFormatting.GRAY)
         );
     }
 

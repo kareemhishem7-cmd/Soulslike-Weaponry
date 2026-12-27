@@ -1,16 +1,16 @@
 package net.soulsweaponry.items.abilities;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ShieldItem;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.UseAction;
-import net.minecraft.world.World;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.util.WeaponUtil;
 
@@ -26,16 +26,16 @@ public final class HasAbilitiesHooks {
         return true;
     }
 
-    public static TypedActionResult<ItemStack> use(IHasAbilities self, World world, PlayerEntity user, Hand hand) {
-        if (self.isDisabled(user.getStackInHand(hand))) {
+    public static InteractionResultHolder<ItemStack> use(IHasAbilities self, Level world, Player user, InteractionHand hand) {
+        if (self.isDisabled(user.getItemInHand(hand))) {
             self.notifyDisabled(user);
-            return TypedActionResult.fail(user.getStackInHand(hand));
+            return InteractionResultHolder.fail(user.getItemInHand(hand));
         }
 
-        ItemStack itemStack = user.getStackInHand(hand);
+        ItemStack itemStack = user.getItemInHand(hand);
 
-        boolean sneaking = user.isSneaking();
-        boolean offhand = hand == Hand.OFF_HAND;
+        boolean sneaking = user.isShiftKeyDown();
+        boolean offhand = hand == InteractionHand.OFF_HAND;
         boolean hasSneakAbility = self.hasSneakToUseAbility();
         boolean hasOffhandAbility = self.hasOffhandToUseAbility();
 
@@ -65,15 +65,15 @@ public final class HasAbilitiesHooks {
 
         // Charging ability
         if (hasChargeInThisMode) {
-            if (ConfigConstructor.prioritize_off_hand_shield_over_weapon && user.getOffHandStack().getItem() instanceof ShieldItem) {
-                return TypedActionResult.fail(itemStack);
-            } else if (itemStack.getDamage() >= itemStack.getMaxDamage() - 1) {
-                return TypedActionResult.fail(itemStack);
+            if (ConfigConstructor.prioritize_off_hand_shield_over_weapon && user.getOffhandItem().getItem() instanceof ShieldItem) {
+                return InteractionResultHolder.fail(itemStack);
+            } else if (itemStack.getDamageValue() >= itemStack.getMaxDamage() - 1) {
+                return InteractionResultHolder.fail(itemStack);
             } else if (self.preventUse(itemStack, user)) {
-                return TypedActionResult.fail(itemStack);
+                return InteractionResultHolder.fail(itemStack);
             } else {
-                user.setCurrentHand(hand);
-                return TypedActionResult.consume(itemStack);
+                user.startUsingItem(hand);
+                return InteractionResultHolder.consume(itemStack);
             }
         }
 
@@ -87,7 +87,7 @@ public final class HasAbilitiesHooks {
         boolean sawFail = false;
 
         for (var a : abilities) {
-            TypedActionResult<ItemStack> r;
+            InteractionResultHolder<ItemStack> r;
             if (hasSneakAbility && sneaking) {
                 r = a.sneakingUse(world, user, hand, out);
             } else if (hasOffhandAbility && offhand) {
@@ -95,7 +95,7 @@ public final class HasAbilitiesHooks {
             } else {
                 r = a.use(world, user, hand, out);
             }
-            out = r.getValue();
+            out = r.getObject();
             switch (r.getResult()) {
                 case SUCCESS -> sawSuccess = true;
                 case CONSUME -> sawConsume = true;
@@ -107,26 +107,26 @@ public final class HasAbilitiesHooks {
         }
 
         if (sawSuccess) {
-            return TypedActionResult.success(out, world.isClient());
+            return InteractionResultHolder.sidedSuccess(out, world.isClientSide());
         }
         if (sawConsume) {
-            return TypedActionResult.consume(out);
+            return InteractionResultHolder.consume(out);
         }
         if (sawSuccessNoItemUsed) {
-            return new TypedActionResult<>(ActionResult.SUCCESS_NO_ITEM_USED, out);
+            return new InteractionResultHolder<>(InteractionResult.SUCCESS_NO_ITEM_USED, out);
         }
         if (sawConsumePartial) {
-            return new TypedActionResult<>(ActionResult.CONSUME_PARTIAL, out);
+            return new InteractionResultHolder<>(InteractionResult.CONSUME_PARTIAL, out);
         }
         if (sawFail) {
-            return TypedActionResult.fail(out);
+            return InteractionResultHolder.fail(out);
         }
-        return TypedActionResult.pass(out);
+        return InteractionResultHolder.pass(out);
     }
 
-    public static void onStoppedUsing(IHasAbilities self, ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
-        boolean sneaking = user.isSneaking();
-        boolean offhand = user.getOffHandStack().isOf(stack.getItem());
+    public static void onStoppedUsing(IHasAbilities self, ItemStack stack, Level world, LivingEntity user, int remainingUseTicks) {
+        boolean sneaking = user.isShiftKeyDown();
+        boolean offhand = user.getOffhandItem().is(stack.getItem());
         int fixedTicks = WeaponUtil.getChargeTime(stack, user, remainingUseTicks);
 
         // Only look at charge abilities when deciding the mode.
@@ -166,30 +166,30 @@ public final class HasAbilitiesHooks {
         return (float) self.getAbilities().stream().mapToDouble(a -> a.getBonusAttackDamage(target, baseAttackDamage, damageSource)).sum();
     }
 
-    public static UseAction getUseAction(IHasAbilities self, ItemStack stack) {
-        UseAction best = UseAction.NONE;
+    public static UseAnim getUseAction(IHasAbilities self, ItemStack stack) {
+        UseAnim best = UseAnim.NONE;
         int bestPrio = Integer.MIN_VALUE;
 
         for (IAbility a : self.getAbilities()) {
             if (a.isSneakAbility() || a.isOffhandAbility()) {
                 continue;
             }
-            UseAction hint = a.getUseAction();
+            UseAnim hint = a.getUseAction();
             int pr = a.useActionPriority();
-            if (hint != UseAction.NONE && pr > bestPrio) {
+            if (hint != UseAnim.NONE && pr > bestPrio) {
                 best = hint;
                 bestPrio = pr;
             }
         }
-        if (best != UseAction.NONE) {
+        if (best != UseAnim.NONE) {
             return best;
         }
-        return self.hasChargeToUseAbility() ? UseAction.SPEAR : UseAction.NONE;
+        return self.hasChargeToUseAbility() ? UseAnim.SPEAR : UseAnim.NONE;
     }
 
     public static int getMaxUseTime(IHasAbilities self, ItemStack stack, LivingEntity user) {
-        boolean sneaking = user.isSneaking();
-        boolean offhand = user.getOffHandStack().isOf(stack.getItem());
+        boolean sneaking = user.isShiftKeyDown();
+        boolean offhand = user.getOffhandItem().is(stack.getItem());
 
         List<IAbility> abilities = self.getAbilities();
         boolean hasSneakCharge = abilities.stream()
@@ -239,8 +239,8 @@ public final class HasAbilitiesHooks {
         return hasCharge ? 72000 : 0;
     }
 
-    public static void inventoryTick(IHasAbilities self, ItemStack stack, World world, Entity entity, int slot, boolean selected) {
-        if (entity instanceof PlayerEntity player && self.preventUse(stack, player)) {
+    public static void inventoryTick(IHasAbilities self, ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
+        if (entity instanceof Player player && self.preventUse(stack, player)) {
             return;
         }
         if (!self.isDisabled(stack)) {
@@ -248,9 +248,9 @@ public final class HasAbilitiesHooks {
         }
     }
 
-    public static ActionResult useOnEntity(IHasAbilities self, ItemStack stack, PlayerEntity user, LivingEntity entity, Hand hand) {
+    public static InteractionResult useOnEntity(IHasAbilities self, ItemStack stack, Player user, LivingEntity entity, InteractionHand hand) {
         if (self.isDisabled(stack) || self.preventUse(stack, user)) {
-            return ActionResult.FAIL;
+            return InteractionResult.FAIL;
         }
         boolean sawSuccess = false;
         boolean sawConsume = false;
@@ -259,7 +259,7 @@ public final class HasAbilitiesHooks {
         boolean sawFail = false;
 
         for (var a : self.getAbilities()) {
-            ActionResult result = a.useOnEntity(stack, user, entity, hand);
+            InteractionResult result = a.useOnEntity(stack, user, entity, hand);
             switch (result) {
                 case SUCCESS -> sawSuccess = true;
                 case CONSUME -> sawConsume = true;
@@ -270,26 +270,26 @@ public final class HasAbilitiesHooks {
             }
         }
         if (sawSuccess) {
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         if (sawConsume) {
-            return ActionResult.CONSUME;
+            return InteractionResult.CONSUME;
         }
         if (sawSuccessNoItemUsed) {
-            return ActionResult.SUCCESS_NO_ITEM_USED;
+            return InteractionResult.SUCCESS_NO_ITEM_USED;
         }
         if (sawConsumePartial) {
-            return ActionResult.CONSUME_PARTIAL;
+            return InteractionResult.CONSUME_PARTIAL;
         }
         if (sawFail) {
-            return ActionResult.FAIL;
+            return InteractionResult.FAIL;
         }
-        return ActionResult.PASS;
+        return InteractionResult.PASS;
     }
 
-    public static void usageTick(IHasAbilities self, World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
-        boolean sneaking = user.isSneaking();
-        boolean offhand = user.getOffHandStack().isOf(stack.getItem());
+    public static void usageTick(IHasAbilities self, Level world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
+        boolean sneaking = user.isShiftKeyDown();
+        boolean offhand = user.getOffhandItem().is(stack.getItem());
 
         boolean hasSneakChargeAbility = self.getAbilities().stream()
                 .anyMatch(a -> a.isChargeToUse() && a.isSneakAbility());
@@ -315,7 +315,7 @@ public final class HasAbilitiesHooks {
         }
     }
 
-    public static ItemStack finishUsing(IHasAbilities self, ItemStack stack, World world, LivingEntity user) {
+    public static ItemStack finishUsing(IHasAbilities self, ItemStack stack, Level world, LivingEntity user) {
         if (self.isDisabled(stack)) {
             return stack;
         }

@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.entity.projectile;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.entity.projectile.noclip.MoltenMetal;
 import software.bernie.geckolib.model.GeoModel;
@@ -8,17 +8,17 @@ import software.bernie.geckolib.model.GeoModel;
 public class MoltenMetalModel extends GeoModel<MoltenMetal> {
 
     @Override
-    public Identifier getModelResource(MoltenMetal moltenMetal) {
-        return Identifier.of(SoulsWeaponry.ModId, "geo/entity/molten_metal.geo.json");
+    public ResourceLocation getModelResource(MoltenMetal moltenMetal) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/entity/molten_metal.geo.json");
     }
 
     @Override
-    public Identifier getTextureResource(MoltenMetal moltenMetal) {
-        return Identifier.of(SoulsWeaponry.ModId, "textures/entity/molten_metal.png");
+    public ResourceLocation getTextureResource(MoltenMetal moltenMetal) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/molten_metal.png");
     }
 
     @Override
-    public Identifier getAnimationResource(MoltenMetal moltenMetal) {
+    public ResourceLocation getAnimationResource(MoltenMetal moltenMetal) {
         return null;
     }
 }

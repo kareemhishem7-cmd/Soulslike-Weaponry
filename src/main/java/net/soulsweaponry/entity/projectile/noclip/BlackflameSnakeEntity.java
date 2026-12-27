@@ -1,17 +1,17 @@
 package net.soulsweaponry.entity.projectile.noclip;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.entity.mobs.NightProwler;
 import net.soulsweaponry.particles.ParticleEvents;
 import net.soulsweaponry.particles.ParticleHandler;
@@ -24,13 +24,13 @@ import java.util.UUID;
 public class BlackflameSnakeEntity extends NoClipEntity {
 
     private boolean hasHitPlayer;
-    private static final TrackedData<Optional<UUID>> TARGET_UUID = DataTracker.registerData(BlackflameSnakeEntity.class, TrackedDataHandlerRegistry.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> TARGET_UUID = SynchedEntityData.defineId(BlackflameSnakeEntity.class, EntityDataSerializers.OPTIONAL_UUID);
 
-    public BlackflameSnakeEntity(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
+    public BlackflameSnakeEntity(EntityType<? extends AbstractArrow> entityType, Level world) {
         super(entityType, world);
     }
 
-    public BlackflameSnakeEntity(World world) {
+    public BlackflameSnakeEntity(Level world) {
         super(EntityRegistry.BLACKFLAME_SNAKE_ENTITY, world);
     }
 
@@ -38,63 +38,63 @@ public class BlackflameSnakeEntity extends NoClipEntity {
     public void tick() {
         super.tick();
         Entity target;
-        if (!this.getWorld().isClient) {
-            if ((target = this.getSavedTarget((ServerWorld) this.getWorld())) != null) {
+        if (!this.level().isClientSide) {
+            if ((target = this.getSavedTarget((ServerLevel) this.level())) != null) {
                 double f = target.getX() - this.getX();
-                double g = (target.getBodyY(0.5) - (this.getBodyY(0.5D))) / 4f;
+                double g = (target.getY(0.5) - (this.getY(0.5D))) / 4f;
                 double h = target.getZ() - this.getZ();
-                this.setVelocity(f, g, h, 0.3f, 1f);
-                this.velocityModified = true;
+                this.shoot(f, g, h, 0.3f, 1f);
+                this.hurtMarked = true;
             }
-            if (this.age % 4 == 0) {
-                for (Entity entity : this.getWorld().getOtherEntities(this, this.getBoundingBox())) {
-                    if (entity instanceof LivingEntity living && !this.isOwner(living) && !(entity instanceof NightProwler)) {
-                        if (living.damage(this.getWorld().getDamageSources().mobProjectile(this, (LivingEntity) this.getOwner()), (float) this.getDamage())) {
-                            living.addVelocity(0, 1.5f, 0);
-                            if (living instanceof PlayerEntity) {
+            if (this.tickCount % 4 == 0) {
+                for (Entity entity : this.level().getEntities(this, this.getBoundingBox())) {
+                    if (entity instanceof LivingEntity living && !this.ownedBy(living) && !(entity instanceof NightProwler)) {
+                        if (living.hurt(this.level().damageSources().mobProjectile(this, (LivingEntity) this.getOwner()), (float) this.getBaseDamage())) {
+                            living.push(0, 1.5f, 0);
+                            if (living instanceof Player) {
                                 this.hasHitPlayer = true;
                             }
                         }
                     }
                 }
-                this.playSound(SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1f, 1f);
+                this.playSound(SoundEvents.GENERIC_EXPLODE.value(), 1f, 1f);
             }
         } else {
-            if (this.age % 4 == 0) {
-                ParticleHandler.particleOutburstMap(this.getWorld(), 100, this.getX(), this.getY(), this.getZ(), ParticleEvents.BLACKFLAME_SNAKE_PARTICLE_MAP, 1f);
+            if (this.tickCount % 4 == 0) {
+                ParticleHandler.particleOutburstMap(this.level(), 100, this.getX(), this.getY(), this.getZ(), ParticleEvents.BLACKFLAME_SNAKE_PARTICLE_MAP, 1f);
             }
         }
-        if (this.age > 100 || this.hasHitPlayer) {
-            this.getWorld().createExplosion(this, this.getX(), this.getY(), this.getZ(), 2f, true, World.ExplosionSourceType.TNT);
+        if (this.tickCount > 100 || this.hasHitPlayer) {
+            this.level().explode(this, this.getX(), this.getY(), this.getZ(), 2f, true, Level.ExplosionInteraction.TNT);
             this.discard();
         }
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(TARGET_UUID, Optional.empty());
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(TARGET_UUID, Optional.empty());
     }
 
     public void setTargetUuid(@Nullable UUID uuid) {
-        this.dataTracker.set(TARGET_UUID, Optional.ofNullable(uuid));
+        this.entityData.set(TARGET_UUID, Optional.ofNullable(uuid));
     }
 
     public UUID getTargetUuid() {
-        return this.dataTracker.get(TARGET_UUID).orElse(null);
+        return this.entityData.get(TARGET_UUID).orElse(null);
     }
 
     @Nullable
-    public Entity getSavedTarget(ServerWorld world) {
+    public Entity getSavedTarget(ServerLevel world) {
         return world.getEntity(this.getTargetUuid());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         UUID uUID = null;
-        if (nbt.containsUuid("TargetUuid")) {
-            uUID = nbt.getUuid("TargetUuid");
+        if (nbt.hasUUID("TargetUuid")) {
+            uUID = nbt.getUUID("TargetUuid");
         }
         if (uUID != null) {
             try {
@@ -107,10 +107,10 @@ public class BlackflameSnakeEntity extends NoClipEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         if (this.getTargetUuid() != null) {
-            nbt.putUuid("TargetUuid", this.getTargetUuid());
+            nbt.putUUID("TargetUuid", this.getTargetUuid());
         }
         nbt.putBoolean("HasHitPlayer", this.hasHitPlayer);
     }

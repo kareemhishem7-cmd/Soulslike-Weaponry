@@ -1,20 +1,20 @@
 package net.soulsweaponry.items.abilities.usagetick;
 
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.UseAction;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.entitydata.BleedData;
 import net.soulsweaponry.registry.EffectRegistry;
 import net.soulsweaponry.util.WeaponUtil;
@@ -30,29 +30,29 @@ public record Sawblade(
 ) implements IChargeUsageTicks {
 
     @Override
-    public void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
+    public void usageTick(Level world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
         if (remainingUseTicks > 0) {
-            Vec3d vecBlocksAway = user.getRotationVector().multiply(this.range).add((user).getPos());
-            Box chunkBox = new Box(user.getX(), user.getY(), user.getZ(), vecBlocksAway.x, vecBlocksAway.y + 1, vecBlocksAway.z).expand(this.boxExpansion);
-            List<Entity> nearbyEntities = world.getOtherEntities(user, chunkBox);
+            Vec3 vecBlocksAway = user.getLookAngle().scale(this.range).add((user).position());
+            AABB chunkBox = new AABB(user.getX(), user.getY(), user.getZ(), vecBlocksAway.x, vecBlocksAway.y + 1, vecBlocksAway.z).inflate(this.boxExpansion);
+            List<Entity> nearbyEntities = world.getEntities(user, chunkBox);
             int lvl = WeaponUtil.getUpgradeLevel(stack);
             float damage = this.damage + bonusDamagePerLvl * lvl;
             int duration = this.bleedDuration + this.bleedDurationPerLvl * lvl;
             int amp = (int) (this.bleedAmp + this.bleedAmpPerLvl * lvl);
             for (Entity nearbyEntity : nearbyEntities) {
-                if (nearbyEntity instanceof LivingEntity target && world instanceof ServerWorld serverWorld) {
-                    if (target.damage(world.getDamageSources().mobAttack(user), damage
-                            + EnchantmentHelper.getDamage(serverWorld, stack, target, world.getDamageSources().mobAttack(user), 0) * this.bonusEnchantDamageMod)) {
-                        world.playSound(null, user.getBlockPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 1f, 1f);
-                        target.takeKnockback(this.knockback, 0, 0);
+                if (nearbyEntity instanceof LivingEntity target && world instanceof ServerLevel serverWorld) {
+                    if (target.hurt(world.damageSources().mobAttack(user), damage
+                            + EnchantmentHelper.modifyDamage(serverWorld, stack, target, world.damageSources().mobAttack(user), 0) * this.bonusEnchantDamageMod)) {
+                        world.playSound(null, user.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1f, 1f);
+                        target.knockback(this.knockback, 0, 0);
                         BleedData.addBleed(target, (int) (this.bleed + this.bleedPerLvl * lvl));
-                        target.addStatusEffect(new StatusEffectInstance(EffectRegistry.BLEED, duration, amp));
+                        target.addEffect(new MobEffectInstance(EffectRegistry.BLEED, duration, amp));
                     }
                 }
             }
-            world.addParticle(ParticleTypes.SWEEP_ATTACK, vecBlocksAway.getX(), vecBlocksAway.getY() + 1F, vecBlocksAway.getZ(), user.getRandom().nextInt(10) - 5, user.getRandom().nextInt(10) - 5, user.getRandom().nextInt(10) - 5);
+            world.addParticle(ParticleTypes.SWEEP_ATTACK, vecBlocksAway.x(), vecBlocksAway.y() + 1F, vecBlocksAway.z(), user.getRandom().nextInt(10) - 5, user.getRandom().nextInt(10) - 5, user.getRandom().nextInt(10) - 5);
         } else {
-            user.stopUsingItem();
+            user.releaseUsingItem();
         }
     }
 
@@ -67,16 +67,16 @@ public record Sawblade(
     }
 
     @Override
-    public UseAction getUseAction() {
-        return UseAction.BOW;
+    public UseAnim getUseAction() {
+        return UseAnim.BOW;
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.sawblade").formatted(Formatting.DARK_RED),
-                Text.translatable("tooltip.soulsweapons.sawblade.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.sawblade.2").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.sawblade").withStyle(ChatFormatting.DARK_RED),
+                Component.translatable("tooltip.soulsweapons.sawblade.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.sawblade.2").withStyle(ChatFormatting.GRAY)
         );
     }
 }

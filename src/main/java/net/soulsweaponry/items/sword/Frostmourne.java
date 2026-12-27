@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.sword;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.SoulHarvestingItem;
 import net.soulsweaponry.items.abilities.posthit.Permafrost;
@@ -29,7 +29,7 @@ public class Frostmourne extends SoulHarvestingItem {
             ConfigConstructor.frostmourne_summon_max_bonus_attack_damage
     );
 
-    public Frostmourne(ToolMaterial toolMaterial, Settings settings) {
+    public Frostmourne(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.frostmourne_damage, ConfigConstructor.frostmourne_attack_speed, settings);
         this.addAbility(PERMAFROST, SOUL_RELEASE_RANDOM_BASED);
     }

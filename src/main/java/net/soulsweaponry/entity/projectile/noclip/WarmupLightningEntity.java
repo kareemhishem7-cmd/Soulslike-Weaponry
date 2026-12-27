@@ -1,15 +1,15 @@
 package net.soulsweaponry.entity.projectile.noclip;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.level.Level;
 
 public class WarmupLightningEntity extends DamagingWarmupEntity {
 
-    public WarmupLightningEntity(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
+    public WarmupLightningEntity(EntityType<? extends AbstractArrow> entityType, Level world) {
         super(entityType, world);
-        this.setDamage(0);
+        this.setBaseDamage(0);
         this.setEventId(DamagingWarmupEntityEvents.SPAWN_LIGHTNING);
     }
 

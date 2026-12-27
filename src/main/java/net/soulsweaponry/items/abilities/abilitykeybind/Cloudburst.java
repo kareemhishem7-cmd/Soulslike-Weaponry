@@ -1,21 +1,21 @@
 package net.soulsweaponry.items.abilities.abilitykeybind;
 
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.stat.Stats;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.entity.projectile.arrow.ChargedArrow;
 import net.soulsweaponry.registry.EffectRegistry;
 import net.soulsweaponry.util.WeaponUtil;
@@ -30,66 +30,66 @@ public record Cloudburst(
 ) implements IKeybindAbility {
 
     @Override
-    public void useKeybindAbilityServer(ServerWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {
+    public void useKeybindAbilityServer(ServerLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {
         if (!this.hasCooldownEffect(player)) {
             int lvl = WeaponUtil.getUpgradeLevel(stack);
             if (!player.isCreative()) {
                 int cooldown = Math.max(this.minCooldown, this.cooldown - lvl * this.reducedCooldownPerLvl);
-                player.addStatusEffect(new StatusEffectInstance(EffectRegistry.COOLDOWN, cooldown, 0));
+                player.addEffect(new MobEffectInstance(EffectRegistry.COOLDOWN, cooldown, 0));
             }
-            ItemStack arrowStack = player.getProjectileType(stack);
+            ItemStack arrowStack = player.getProjectile(stack);
             if (arrowStack.isEmpty()) {
                 arrowStack = new ItemStack(Items.ARROW);
             }
-            if (player.getAttacking() != null && !player.getAttacking().isTeammate(player) && !player.getAttacking().equals(player)) {
-                LivingEntity target = player.getAttacking();
+            if (player.getLastHurtMob() != null && !player.getLastHurtMob().isAlliedTo(player) && !player.getLastHurtMob().equals(player)) {
+                LivingEntity target = player.getLastHurtMob();
                 double x = target.getX() - player.getX();
-                double y = target.getEyeY() - player.getBodyY(1f);
+                double y = target.getEyeY() - player.getY(1f);
                 double z = target.getZ() - player.getZ();
-                this.shootArrow(world, stack, arrowStack, player, new Vec3d(x, y, z));
+                this.shootArrow(world, stack, arrowStack, player, new Vec3(x, y, z));
             } else {
                 this.shootArrow(world, stack, arrowStack, player, null);
             }
         }
     }
 
-    public void shootArrow(ServerWorld world, ItemStack stack, ItemStack arrowStack, PlayerEntity player, @Nullable Vec3d currentTargetPos) {
+    public void shootArrow(ServerLevel world, ItemStack stack, ItemStack arrowStack, Player player, @Nullable Vec3 currentTargetPos) {
         int lvl = WeaponUtil.getUpgradeLevel(stack);
         float velocity = this.velocity + this.velocityPerLvl * lvl;
         double damage = (this.damage + this.damagePerLvl * lvl) / velocity;
         ChargedArrow chargedArrow = new ChargedArrow(world, player, arrowStack, stack, true);
-        chargedArrow.setPos(player.getX(), player.getY() + 1.5F, player.getZ());
+        chargedArrow.setPosRaw(player.getX(), player.getY() + 1.5F, player.getZ());
         if (currentTargetPos != null) {
-            chargedArrow.setVelocity(currentTargetPos.getX(), currentTargetPos.getY(), currentTargetPos.getZ(), velocity, 1f);
+            chargedArrow.shoot(currentTargetPos.x(), currentTargetPos.y(), currentTargetPos.z(), velocity, 1f);
         } else {
-            chargedArrow.setVelocity(player, player.getPitch(), player.getYaw(), 0.0F, velocity, 1.0F);
+            chargedArrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, velocity, 1.0F);
         }
-        chargedArrow.setCritical(true);
-        chargedArrow.setDamage(damage);
-        chargedArrow.pickupType = PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY;
-        world.spawnEntity(chargedArrow);
+        chargedArrow.setCritArrow(true);
+        chargedArrow.setBaseDamage(damage);
+        chargedArrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
+        world.addFreshEntity(chargedArrow);
 
-        stack.damage(1, player, WeaponUtil.getActiveHandSlot(player));
-        world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_ARROW_SHOOT, SoundCategory.PLAYERS, 1.0F, 1.0F / (world.getRandom().nextFloat() * 0.4F + 1.2F) + 0.5F);
-        player.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, (int) (this.speedDuration + this.speedDurationPerLvl * lvl), (int) (this.speedAmp + this.speedAmpPerLvl * lvl)));
+        stack.hurtAndBreak(1, player, WeaponUtil.getActiveHandSlot(player));
+        world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F / (world.getRandom().nextFloat() * 0.4F + 1.2F) + 0.5F);
+        player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, (int) (this.speedDuration + this.speedDurationPerLvl * lvl), (int) (this.speedAmp + this.speedAmpPerLvl * lvl)));
     }
 
     @Override
-    public void useKeybindAbilityClient(ClientWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {
+    public void useKeybindAbilityClient(ClientLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {
         if (!this.hasCooldownEffect(player)) {
             WeaponUtil.launchTarget(player, 2f, false);
         }
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.cloudburst").formatted(Formatting.AQUA),
-                Text.translatable("tooltip.soulsweapons.cloudburst.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.cloudburst.2").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.cloudburst.3").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.cloudburst.4").formatted(Formatting.DARK_GRAY)
+                Component.translatable("tooltip.soulsweapons.cloudburst").withStyle(ChatFormatting.AQUA),
+                Component.translatable("tooltip.soulsweapons.cloudburst.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.cloudburst.2").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.cloudburst.3").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.cloudburst.4").withStyle(ChatFormatting.DARK_GRAY)
         );
     }
 }

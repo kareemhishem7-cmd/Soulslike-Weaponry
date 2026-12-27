@@ -1,8 +1,8 @@
 package net.soulsweaponry.client.renderer.entity.mobs;
 
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.util.math.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.soulsweaponry.client.model.entity.mobs.ChaosMonarchModel;
 import net.soulsweaponry.entity.mobs.ChaosMonarch;
 import net.soulsweaponry.util.CustomDeathHandler;
@@ -16,7 +16,7 @@ public class ChaosMonarchRenderer extends GeoEntityRenderer<ChaosMonarch> {
     int[] rgbColorFour = {255, 163, 236};
     double[] translation = {0, 4, 0};
 
-    public ChaosMonarchRenderer(EntityRendererFactory.Context ctx) {
+    public ChaosMonarchRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new ChaosMonarchModel());
         this.shadowRadius = 0.7F;
     }
@@ -27,8 +27,8 @@ public class ChaosMonarchRenderer extends GeoEntityRenderer<ChaosMonarch> {
     }
 
     @Override
-    public void render(ChaosMonarch entity, float entityYaw, float partialTicks, MatrixStack stack,
-            VertexConsumerProvider bufferIn, int packedLightIn) {
+    public void render(ChaosMonarch entity, float entityYaw, float partialTicks, PoseStack stack,
+            MultiBufferSource bufferIn, int packedLightIn) {
         super.render(entity, entityYaw, partialTicks, stack, bufferIn, packedLightIn);
         //TODO find other method
         CustomDeathHandler.renderDeathLight(entity, entityYaw, partialTicks, stack, this.translation, bufferIn, packedLightIn, 

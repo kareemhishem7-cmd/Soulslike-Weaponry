@@ -1,21 +1,21 @@
 package net.soulsweaponry.items.abilities.abilitykeybind;
 
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.particle.ItemStackParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.Box;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.phys.AABB;
 import net.soulsweaponry.entity.projectile.noclip.WarmupLightningEntity;
 import net.soulsweaponry.registry.EntityRegistry;
 import net.soulsweaponry.util.WeaponUtil;
@@ -30,22 +30,22 @@ public record CircleLightningCall(
 ) implements IKeybindAbility {
 
     @Override
-    public void useKeybindAbilityServer(ServerWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {
+    public void useKeybindAbilityServer(ServerLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {
         if (this.isCoolingDown(player, stack)) {
             return;
         }
         int lvl = WeaponUtil.getUpgradeLevel(stack);
-        Box box = player.getBoundingBox().expand(3);
-        List<Entity> entities = world.getOtherEntities(player, box);
+        AABB box = player.getBoundingBox().inflate(3);
+        List<Entity> entities = world.getEntities(player, box);
         for (Entity entity : entities) {
             float damage = this.baseSmashDamage + this.bonusSmashDamagePerLvl * lvl;
             if (entity instanceof LivingEntity living) {
-                entity.damage(world.getDamageSources().mobAttack(player),
-                         damage + this.enchantBonusSmashDamageMultiplier * EnchantmentHelper.getDamage(world, stack, living, world.getDamageSources().playerAttack(player), 0));
-                entity.addVelocity(0, .25f, 0);
+                entity.hurt(world.damageSources().mobAttack(player),
+                         damage + this.enchantBonusSmashDamageMultiplier * EnchantmentHelper.modifyDamage(world, stack, living, world.damageSources().playerAttack(player), 0));
+                entity.push(0, .25f, 0);
             }
         }
-        world.playSoundFromEntity(null, player, SoundEvents.ENTITY_LIGHTNING_BOLT_IMPACT, SoundCategory.PLAYERS, .75f, 1f);
+        world.playSound(null, player, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, .75f, 1f);
         float thetaStep = 360f / this.lightningPerCircle;
         for (int i = 1; i < this.lightningCircleAmount + 1; i++) {
             float r = this.rangeBetweenCircles * i;
@@ -55,18 +55,18 @@ public record CircleLightningCall(
                 double x = x0 + r * Math.cos(theta * Math.PI / 180);
                 double z = z0 + r * Math.sin(theta * Math.PI / 180);
                 WarmupLightningEntity entity = new WarmupLightningEntity(EntityRegistry.WARMUP_LIGHTNING, world);
-                entity.setPos(x, player.getY(), z);
+                entity.setPosRaw(x, player.getY(), z);
                 entity.setWarmup(2 + i * 8);
                 entity.setOwner(player);
-                world.spawnEntity(entity);
+                world.addFreshEntity(entity);
             }
         }
         this.applyItemCooldown(stack.getItem(), player, Math.max(this.minCooldown, this.cooldown - lvl * this.reducedCooldownPerLvl));
-        stack.damage(3, player, WeaponUtil.getActiveHandSlot(player));
+        stack.hurtAndBreak(3, player, WeaponUtil.getActiveHandSlot(player));
     }
 
     @Override
-    public void useKeybindAbilityClient(ClientWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {
+    public void useKeybindAbilityClient(ClientLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {
         if (this.isCoolingDown(player, stack)) {
             return;
         }
@@ -76,19 +76,19 @@ public record CircleLightningCall(
             double newX = player.getRandom().nextDouble() - 0.5D + player.getRandom().nextGaussian() * 0.15D + d;
             double newZ = player.getRandom().nextDouble() - 0.5D + player.getRandom().nextGaussian() * 0.15D + e;
             double newY = player.getRandom().nextDouble() - 0.5D + player.getRandom().nextDouble() * 0.5D;
-            world.addParticle(new ItemStackParticleEffect(ParticleTypes.ITEM, Items.STONE.getDefaultStack()), player.getX(), player.getY(), player.getZ(), newX, newY/2, newZ);
-            world.addParticle(new ItemStackParticleEffect(ParticleTypes.ITEM, Items.DIRT.getDefaultStack()), player.getX(), player.getY(), player.getZ(), newX, newY/2, newZ);
+            world.addParticle(new ItemParticleOption(ParticleTypes.ITEM, Items.STONE.getDefaultInstance()), player.getX(), player.getY(), player.getZ(), newX, newY/2, newZ);
+            world.addParticle(new ItemParticleOption(ParticleTypes.ITEM, Items.DIRT.getDefaultInstance()), player.getX(), player.getY(), player.getZ(), newX, newY/2, newZ);
             world.addParticle(ParticleTypes.LARGE_SMOKE, player.getX(), player.getY(), player.getZ(), newX, newY/8, newZ);
             world.addParticle(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(), player.getZ(), newX*10, newY*2, newZ*10);
         }
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.lightning_call").formatted(Formatting.GOLD),
-                Text.translatable("tooltip.soulsweapons.mjolnir_lightning_call.description.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.mjolnir_lightning_call.description.2").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.lightning_call").withStyle(ChatFormatting.GOLD),
+                Component.translatable("tooltip.soulsweapons.mjolnir_lightning_call.description.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.mjolnir_lightning_call.description.2").withStyle(ChatFormatting.GRAY)
         );
     }
 }

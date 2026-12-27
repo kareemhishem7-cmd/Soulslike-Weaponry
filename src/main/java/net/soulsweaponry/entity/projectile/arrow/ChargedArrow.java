@@ -1,14 +1,14 @@
 package net.soulsweaponry.entity.projectile.arrow;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.registry.EntityRegistry;
 
@@ -16,17 +16,17 @@ public class ChargedArrow extends ModArrow {
 
     private boolean scaleDamageHp;
 
-    public ChargedArrow(EntityType<? extends ChargedArrow> entityType, World world) {
+    public ChargedArrow(EntityType<? extends ChargedArrow> entityType, Level world) {
         super(entityType, world);
         this.scaleDamageHp = false;
     }
 
-    public ChargedArrow(World world, double x, double y, double z, ItemStack arrowStack, ItemStack weaponStack, boolean scaleDamageHp) {
+    public ChargedArrow(Level world, double x, double y, double z, ItemStack arrowStack, ItemStack weaponStack, boolean scaleDamageHp) {
         super(EntityRegistry.CHARGED_ARROW_ENTITY_TYPE, x, y, z, world, arrowStack, weaponStack);
         this.scaleDamageHp = scaleDamageHp;
     }
 
-    public ChargedArrow(World world, LivingEntity owner, ItemStack arrowStack, ItemStack weaponStack, boolean scaleDamageHp) {
+    public ChargedArrow(Level world, LivingEntity owner, ItemStack arrowStack, ItemStack weaponStack, boolean scaleDamageHp) {
         super(EntityRegistry.CHARGED_ARROW_ENTITY_TYPE, owner, world, arrowStack, weaponStack);
         this.scaleDamageHp = scaleDamageHp;
     }
@@ -34,42 +34,42 @@ public class ChargedArrow extends ModArrow {
     @Override
     public void tick() {
         if (!this.inGround) {
-            Vec3d vec3d = this.getVelocity();
+            Vec3 vec3d = this.getDeltaMovement();
             double e = vec3d.x;
             double f = vec3d.y;
             double g = vec3d.z;
             for (int i = 0; i < 4; ++i) {
-                this.getWorld().addParticle(this.getParticleType(), this.getX() + e * (double)i / 4.0D, this.getY() + f * (double)i / 4.0D, this.getZ() + g * (double)i / 4.0D, -e, -f + 0.2D, -g);
+                this.level().addParticle(this.getParticleType(), this.getX() + e * (double)i / 4.0D, this.getY() + f * (double)i / 4.0D, this.getZ() + g * (double)i / 4.0D, -e, -f + 0.2D, -g);
             }
         }
         super.tick();
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains("scaleDmg")) {
             this.scaleDamageHp = nbt.getBoolean("scaleDmg");
         }
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putBoolean("scaleDmg", this.scaleDamageHp);
     }
 
     @Override
-    protected void onEntityHit(EntityHitResult entityHitResult) {
+    protected void onHitEntity(EntityHitResult entityHitResult) {
         if (this.scaleDamageHp && entityHitResult.getEntity() instanceof LivingEntity target) {
             float percentMissingHp = 100f - (target.getHealth() / target.getMaxHealth()) * 100f;
             float increase = 1f + (percentMissingHp / 100f);
-            this.setDamage(this.getDamage() * increase);
+            this.setBaseDamage(this.getBaseDamage() * increase);
         }
-        super.onEntityHit(entityHitResult);
+        super.onHitEntity(entityHitResult);
     }
 
-    protected ParticleEffect getParticleType() {
+    protected ParticleOptions getParticleType() {
         return ParticleTypes.GLOW;
     }
 

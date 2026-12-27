@@ -1,7 +1,7 @@
 package net.soulsweaponry.api.entitystats;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.registry.tag.EntityTypeTags;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.entity.LivingEntity;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entitydata.FrostData;
 import net.soulsweaponry.entitydata.IEntityDataSaver;
@@ -27,7 +27,7 @@ public class EntityFrost {
      * buildup cannot be applied during cooldown
      */
     public static void triggerFrost(LivingEntity entity) {
-        Permafrost.iceExplosion(entity.getWorld(), entity.getBlockPos(), entity, ConfigConstructor.frost_base_damage,
+        Permafrost.iceExplosion(entity.level(), entity.blockPosition(), entity, ConfigConstructor.frost_base_damage,
                 (int) ConfigConstructor.frost_permafrost_spread_effect_amp, ConfigConstructor.frost_percent_health_damage, ConfigConstructor.frost_explosion_range);
         FrostData.setFrostCoolingDown((IEntityDataSaver) entity, true);
     }
@@ -56,7 +56,7 @@ public class EntityFrost {
         float base = EntityStatsUtil.getStats(entity)
                 .map(s -> s.frost_buildup_resistance)
                 .orElse(ConfigConstructor.base_frost_buildup_resistance_unless_overridden);
-        var inst = entity.getAttributeInstance(AttributeRegistry.FROST_BUILDUP_RESISTANCE);
+        var inst = entity.getAttribute(AttributeRegistry.FROST_BUILDUP_RESISTANCE);
         float bonus = inst != null ? (float) inst.getValue() : 0f;
         return base + bonus;
     }
@@ -68,7 +68,7 @@ public class EntityFrost {
         float base = EntityStatsUtil.getStats(entity)
                 .map(s -> s.frost_damage_resistance)
                 .orElse(ConfigConstructor.base_frost_damage_resistance_unless_overridden);
-        var inst = entity.getAttributeInstance(AttributeRegistry.FROST_DAMAGE_RESISTANCE);
+        var inst = entity.getAttribute(AttributeRegistry.FROST_DAMAGE_RESISTANCE);
         float bonus = inst != null ? (float) inst.getValue() : 0f;
         return base + bonus;
     }
@@ -80,7 +80,7 @@ public class EntityFrost {
      */
     public static boolean isFrostBuildupDisabled(LivingEntity entity) {
         Optional<EntityStats> op = EntityStatsUtil.getStats(entity);
-        return entity.getType().isIn(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES) || ConfigConstructor.disable_frost_buildup_mechanic_for_all_mobs
+        return entity.getType().is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES) || ConfigConstructor.disable_frost_buildup_mechanic_for_all_mobs
                 || (op.isPresent() && op.get().max_frost_buildup < 0);
     }
 }

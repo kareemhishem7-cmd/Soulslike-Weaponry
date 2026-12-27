@@ -1,10 +1,10 @@
 package net.soulsweaponry.entitydata;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.soulsweaponry.api.entitystats.EntityPosture;
 import net.soulsweaponry.networking.S2C.packets.MaxPostureSyncS2C;
 import net.soulsweaponry.networking.S2C.packets.PostureSyncS2C;
@@ -15,7 +15,7 @@ public class PostureData {
     public static final String MAX_POSTURE_ID = "max_posture";
 
     public static void addPostureLoss(LivingEntity entity, int amount) {
-        if (!EntityPosture.isPostureDisabled(entity) && !entity.isDead() && !entity.getWorld().isClient) {
+        if (!EntityPosture.isPostureDisabled(entity) && !entity.isDeadOrDying() && !entity.level().isClientSide) {
             if (amount > 0) {
                 amount = EntityPosture.getPostureLoss(entity, amount);
             }
@@ -24,7 +24,7 @@ public class PostureData {
     }
 
     private static void addPostureLoss(IEntityDataSaver entity, int amount, int max) {
-        NbtCompound nbt = entity.getPersistentData();
+        CompoundTag nbt = entity.getPersistentData();
         if (!nbt.contains(POSTURE_ID)) {
             nbt.putInt(POSTURE_ID, 0);
         }
@@ -35,8 +35,8 @@ public class PostureData {
             posture = Math.min(posture + amount, max);
         }
         nbt.putInt(POSTURE_ID, posture);
-        if (entity instanceof ServerPlayerEntity) {
-            syncData(posture, (ServerPlayerEntity) entity);
+        if (entity instanceof ServerPlayer) {
+            syncData(posture, (ServerPlayer) entity);
         }
     }
 
@@ -53,14 +53,14 @@ public class PostureData {
     }
 
     public static void setPosture(IEntityDataSaver entity, int amount) {
-        NbtCompound nbt = entity.getPersistentData();
+        CompoundTag nbt = entity.getPersistentData();
         nbt.putInt(POSTURE_ID, amount);
-        if (entity instanceof ServerPlayerEntity) {
-            syncData(amount, (ServerPlayerEntity) entity);
+        if (entity instanceof ServerPlayer) {
+            syncData(amount, (ServerPlayer) entity);
         }
     }
 
-    public static void syncData(int data, ServerPlayerEntity entity) {
+    public static void syncData(int data, ServerPlayer entity) {
         ServerPlayNetworking.send(entity, new PostureSyncS2C(data));
     }
 
@@ -69,7 +69,7 @@ public class PostureData {
      * The value is updated server side and then applied to the entity client side
      * when getting the max posture from {@link EntityPosture}.
      */
-    public static int getMaxPosture(PlayerEntity entity) {
+    public static int getMaxPosture(Player entity) {
         IEntityDataSaver target = (IEntityDataSaver)entity;
         if (!target.getPersistentData().contains(MAX_POSTURE_ID)) {
             target.getPersistentData().putInt(MAX_POSTURE_ID, 0);
@@ -77,15 +77,15 @@ public class PostureData {
         return target.getPersistentData().getInt(MAX_POSTURE_ID);
     }
 
-    public static void updateMaxPosture(PlayerEntity entity, int amount) {
-        NbtCompound nbt = ((IEntityDataSaver)entity).getPersistentData();
+    public static void updateMaxPosture(Player entity, int amount) {
+        CompoundTag nbt = ((IEntityDataSaver)entity).getPersistentData();
         nbt.putInt(MAX_POSTURE_ID, amount);
-        if (entity instanceof ServerPlayerEntity) {
-            syncMaxPosture(amount, (ServerPlayerEntity) entity);
+        if (entity instanceof ServerPlayer) {
+            syncMaxPosture(amount, (ServerPlayer) entity);
         }
     }
 
-    public static void syncMaxPosture(int data, ServerPlayerEntity entity) {
+    public static void syncMaxPosture(int data, ServerPlayer entity) {
         ServerPlayNetworking.send(entity, new MaxPostureSyncS2C(data));
     }
 }

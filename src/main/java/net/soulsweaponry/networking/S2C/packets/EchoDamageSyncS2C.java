@@ -1,23 +1,23 @@
 package net.soulsweaponry.networking.S2C.packets;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 
-public record EchoDamageSyncS2C(float echoDamage, float savedDamageMod) implements CustomPayload {
+public record EchoDamageSyncS2C(float echoDamage, float savedDamageMod) implements CustomPacketPayload {
 
-    public static final Identifier ID = Identifier.of(SoulsWeaponry.ModId, "echo_damage_sync");
-    public static final Id<EchoDamageSyncS2C> TYPE = new Id<>(ID);
-    public static final PacketCodec<RegistryByteBuf, EchoDamageSyncS2C> CODEC =
-            PacketCodec.tuple(PacketCodecs.FLOAT, EchoDamageSyncS2C::echoDamage,
-                    PacketCodecs.FLOAT, EchoDamageSyncS2C::savedDamageMod,
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "echo_damage_sync");
+    public static final Type<EchoDamageSyncS2C> TYPE = new Type<>(ID);
+    public static final StreamCodec<RegistryFriendlyByteBuf, EchoDamageSyncS2C> CODEC =
+            StreamCodec.composite(ByteBufCodecs.FLOAT, EchoDamageSyncS2C::echoDamage,
+                    ByteBufCodecs.FLOAT, EchoDamageSyncS2C::savedDamageMod,
                     EchoDamageSyncS2C::new);
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
 }

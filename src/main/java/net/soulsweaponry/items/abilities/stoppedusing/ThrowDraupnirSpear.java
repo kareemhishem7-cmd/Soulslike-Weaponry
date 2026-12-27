@@ -1,14 +1,14 @@
 package net.soulsweaponry.items.abilities.stoppedusing;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.entity.projectile.DraupnirSpearEntity;
 import net.soulsweaponry.items.abilities.abilitykeybind.ExplodeSavedEntities;
 import net.soulsweaponry.util.WeaponUtil;
@@ -18,16 +18,16 @@ import java.util.List;
 public record ThrowDraupnirSpear(float projectileSpeed, int minCooldown, int cooldown, int reducedCooldownPerLvl) implements IChargeToUse {
 
     @Override
-    public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int ticksUsed) {
-        if (user instanceof PlayerEntity playerEntity && !this.isCoolingDown(playerEntity, stack) && ticksUsed >= 10) {
+    public void onStoppedUsing(ItemStack stack, Level world, LivingEntity user, int ticksUsed) {
+        if (user instanceof Player playerEntity && !this.isCoolingDown(playerEntity, stack) && ticksUsed >= 10) {
             DraupnirSpearEntity entity = new DraupnirSpearEntity(world, playerEntity, stack);
-            entity.setVelocity(playerEntity, playerEntity.getPitch(), playerEntity.getYaw(), 0.0F, this.projectileSpeed, 1.0F);
-            entity.pickupType = PersistentProjectileEntity.PickupPermission.DISALLOWED;
-            world.spawnEntity(entity);
-            world.playSoundFromEntity(null, entity, SoundEvents.ITEM_TRIDENT_THROW.value(), SoundCategory.PLAYERS, 1.0F, 1.0F);
+            entity.shootFromRotation(playerEntity, playerEntity.getXRot(), playerEntity.getYRot(), 0.0F, this.projectileSpeed, 1.0F);
+            entity.pickup = AbstractArrow.Pickup.DISALLOWED;
+            world.addFreshEntity(entity);
+            world.playSound(null, entity, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
             ExplodeSavedEntities.saveEntityOnItem(stack, entity);
             this.applyItemCooldown(stack.getItem(), playerEntity, this.getScaledCooldownThrow(stack));
-            stack.damage(1, playerEntity, WeaponUtil.getActiveHandSlot(playerEntity));
+            stack.hurtAndBreak(1, playerEntity, WeaponUtil.getActiveHandSlot(playerEntity));
         }
     }
 
@@ -36,10 +36,10 @@ public record ThrowDraupnirSpear(float projectileSpeed, int minCooldown, int coo
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.spear_arsenal").formatted(Formatting.GOLD),
-                Text.translatable("tooltip.soulsweapons.spear_arsenal.1").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.spear_arsenal").withStyle(ChatFormatting.GOLD),
+                Component.translatable("tooltip.soulsweapons.spear_arsenal.1").withStyle(ChatFormatting.GRAY)
         );
     }
 }

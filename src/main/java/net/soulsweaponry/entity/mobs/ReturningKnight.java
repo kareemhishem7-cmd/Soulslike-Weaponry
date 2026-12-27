@@ -1,31 +1,36 @@
 package net.soulsweaponry.entity.mobs;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityStatuses;
-import net.minecraft.entity.EntityType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.entity.ai.goal.*;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.boss.BossBar;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.entity.ai.goal.ReturningKnightGoal;
 import net.soulsweaponry.registry.ParticleRegistry;
@@ -48,18 +53,18 @@ public class ReturningKnight extends BossEntity implements GeoEntity {
     public int deathTicks;
     private final List<UUID> healers = new ArrayList<>();
     
-    public ReturningKnight(EntityType<? extends ReturningKnight> entityType, World world) {
-        super(entityType, world, BossBar.Color.BLUE);
+    public ReturningKnight(EntityType<? extends ReturningKnight> entityType, Level world) {
+        super(entityType, world, BossEvent.BossBarColor.BLUE);
     }
 
-    private static final TrackedData<Boolean> OBLITERATE = DataTracker.registerData(ReturningKnight.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> BLIND = DataTracker.registerData(ReturningKnight.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> SUMMON = DataTracker.registerData(ReturningKnight.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> RUPTURE = DataTracker.registerData(ReturningKnight.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> UNBREAKABLE = DataTracker.registerData(ReturningKnight.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> SPAWN = DataTracker.registerData(ReturningKnight.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> DEATH = DataTracker.registerData(ReturningKnight.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> MACE_OF_SPADES = DataTracker.registerData(ReturningKnight.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> OBLITERATE = SynchedEntityData.defineId(ReturningKnight.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> BLIND = SynchedEntityData.defineId(ReturningKnight.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SUMMON = SynchedEntityData.defineId(ReturningKnight.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> RUPTURE = SynchedEntityData.defineId(ReturningKnight.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> UNBREAKABLE = SynchedEntityData.defineId(ReturningKnight.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SPAWN = SynchedEntityData.defineId(ReturningKnight.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DEATH = SynchedEntityData.defineId(ReturningKnight.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> MACE_OF_SPADES = SynchedEntityData.defineId(ReturningKnight.class, EntityDataSerializers.BOOLEAN);
 
 
     private PlayState predicate(AnimationState<?> state) {
@@ -79,7 +84,7 @@ public class ReturningKnight extends BossEntity implements GeoEntity {
             state.getController().setAnimation(RawAnimation.begin().thenPlay("rupture"));
         } else if (this.getMaceOfSpades()) {
             state.getController().setAnimation(RawAnimation.begin().thenPlay("mace_of_spades"));
-        } else if (this.isAttacking()) {
+        } else if (this.isAggressive()) {
             state.getController().setAnimation(RawAnimation.begin().thenPlay("walk"));
         } else {
             state.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
@@ -88,37 +93,37 @@ public class ReturningKnight extends BossEntity implements GeoEntity {
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(OBLITERATE, false);
-        builder.add(BLIND, false);
-        builder.add(SUMMON, false);
-        builder.add(RUPTURE, false);
-        builder.add(UNBREAKABLE, false);
-        builder.add(SPAWN, false);
-        builder.add(DEATH, false);
-        builder.add(MACE_OF_SPADES, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(OBLITERATE, false);
+        builder.define(BLIND, false);
+        builder.define(SUMMON, false);
+        builder.define(RUPTURE, false);
+        builder.define(UNBREAKABLE, false);
+        builder.define(SPAWN, false);
+        builder.define(DEATH, false);
+        builder.define(MACE_OF_SPADES, false);
     }
 
-    public static DefaultAttributeContainer.Builder createBossAttributes() {
-        return HostileEntity.createHostileAttributes()
-        .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 50D)
-        .add(EntityAttributes.GENERIC_MAX_HEALTH, BossConfig.returning_knight_health)
-        .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.15D)
-        .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 15.0D)
-        .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0D)
-        .add(EntityAttributes.GENERIC_ARMOR, BossConfig.returning_knight_armor);
+    public static AttributeSupplier.Builder createBossAttributes() {
+        return Monster.createMonsterAttributes()
+        .add(Attributes.FOLLOW_RANGE, 50D)
+        .add(Attributes.MAX_HEALTH, BossConfig.returning_knight_health)
+        .add(Attributes.MOVEMENT_SPEED, 0.15D)
+        .add(Attributes.ATTACK_DAMAGE, 15.0D)
+        .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
+        .add(Attributes.ARMOR, BossConfig.returning_knight_armor);
     }
 
     @Override
-	protected void initGoals() {
-        this.goalSelector.add(0, new SwimGoal(this));
-        this.goalSelector.add(1, new ReturningKnightGoal(this));
-        this.goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 12.0F));
-        this.goalSelector.add(8, new LookAroundGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-        this.targetSelector.add(5, (new RevengeGoal(this)).setGroupRevenge());
-		super.initGoals();
+	protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new ReturningKnightGoal(this));
+        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(5, (new HurtByTargetGoal(this)).setAlertOthers());
+		super.registerGoals();
 	}
 
     @Override
@@ -137,101 +142,101 @@ public class ReturningKnight extends BossEntity implements GeoEntity {
     }
 
     @Override
-    public void updatePostDeath() {
+    public void tickDeath() {
         this.deathTicks++;
-        if (this.deathTicks >= this.getTicksUntilDeath() && !this.getWorld().isClient()) {
-            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_DEATH_PARTICLES);
-            CustomDeathHandler.deathExplosionEvent(this.getWorld(), this.getPos(), SoundRegistry.DAWNBREAKER_EVENT, ParticleTypes.LARGE_SMOKE, ParticleRegistry.NIGHTFALL_PARTICLE);
+        if (this.deathTicks >= this.getTicksUntilDeath() && !this.level().isClientSide()) {
+            this.level().broadcastEntityEvent(this, EntityEvent.POOF);
+            CustomDeathHandler.deathExplosionEvent(this.level(), this.position(), SoundRegistry.DAWNBREAKER_EVENT, ParticleTypes.LARGE_SMOKE, ParticleRegistry.NIGHTFALL_PARTICLE);
             this.remove(RemovalReason.KILLED);
         }
     }
 
     public void setObliterate(boolean bl) {
-        this.dataTracker.set(OBLITERATE, bl);
+        this.entityData.set(OBLITERATE, bl);
     }
 
     public boolean getObliterate() {
-        return this.dataTracker.get(OBLITERATE);
+        return this.entityData.get(OBLITERATE);
     }
 
     public void setBlind(boolean bl) {
-        this.dataTracker.set(BLIND, bl);
+        this.entityData.set(BLIND, bl);
     }
 
     public boolean getBlind() {
-        return this.dataTracker.get(BLIND);
+        return this.entityData.get(BLIND);
     }
 
     public void setSummon(boolean bl) {
-        this.dataTracker.set(SUMMON, bl);
+        this.entityData.set(SUMMON, bl);
     }
 
     public boolean getSummon() {
-        return this.dataTracker.get(SUMMON);
+        return this.entityData.get(SUMMON);
     }
 
     public void setRupture(boolean bl) {
-        this.dataTracker.set(RUPTURE, bl);
+        this.entityData.set(RUPTURE, bl);
     }
 
     public boolean getRupture() {
-        return this.dataTracker.get(RUPTURE);
+        return this.entityData.get(RUPTURE);
     }
 
     public void setMaceOfSpades(boolean bl) {
-        this.dataTracker.set(MACE_OF_SPADES, bl);
+        this.entityData.set(MACE_OF_SPADES, bl);
     }
 
     public boolean getMaceOfSpades() {
-        return this.dataTracker.get(MACE_OF_SPADES);
+        return this.entityData.get(MACE_OF_SPADES);
     }
 
     public void setUnbreakable(boolean bl) {
-        this.dataTracker.set(UNBREAKABLE, bl);
+        this.entityData.set(UNBREAKABLE, bl);
     }
 
     public boolean getUnbreakable() {
-        return this.dataTracker.get(UNBREAKABLE);
+        return this.entityData.get(UNBREAKABLE);
     }
 
     public void setSpawning(boolean bl) {
-        this.dataTracker.set(SPAWN, bl);
+        this.entityData.set(SPAWN, bl);
     }
 
     @Override
     public boolean isSpawning() {
-        return this.dataTracker.get(SPAWN);
+        return this.entityData.get(SPAWN);
     }
 
     public void setDeath(boolean bl) {
-        this.dataTracker.set(DEATH, bl);
+        this.entityData.set(DEATH, bl);
     }
 
     public boolean getDeath() {
-        return this.dataTracker.get(DEATH);
+        return this.entityData.get(DEATH);
     }
 
     @Override
-    public void tickMovement() {
-        super.tickMovement();
+    public void aiStep() {
+        super.aiStep();
 
         if (this.isSpawning()) {
             this.spawnTicks++;
             
             for(int i = 0; i < 50; ++i) {
-                Random random = this.getRandom();
-                BlockPos pos = this.getBlockPos();
+                RandomSource random = this.getRandom();
+                BlockPos pos = this.blockPosition();
                 double d = random.nextGaussian() * 0.05D;
                 double e = random.nextGaussian() * 0.05D;
                 double newX = random.nextDouble() - 0.5D + random.nextGaussian() * 0.15D + d;
                 double newZ = random.nextDouble() - 0.5D + random.nextGaussian() * 0.15D + e;
                 double newY = random.nextDouble() - 0.5D + random.nextDouble() * 0.5D;
-                getWorld().addParticle(ParticleTypes.SOUL, pos.getX(), pos.getY(), pos.getZ(), newX/2, newY/2, newZ/2);
-                getWorld().addParticle(ParticleTypes.LARGE_SMOKE, pos.getX(), pos.getY(), pos.getZ(), newX/2, newY/2, newZ/2);
+                level().addParticle(ParticleTypes.SOUL, pos.getX(), pos.getY(), pos.getZ(), newX/2, newY/2, newZ/2);
+                level().addParticle(ParticleTypes.LARGE_SMOKE, pos.getX(), pos.getY(), pos.getZ(), newX/2, newY/2, newZ/2);
             }
             
             if (this.spawnTicks % 10 == 0) {
-                this.getWorld().playSound(null, this.getBlockPos(), SoundEvents.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, SoundCategory.HOSTILE, 1f, 1f);
+                this.level().playSound(null, this.blockPosition(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 1f, 1f);
             }
             if (this.spawnTicks >= 80) {
                 this.setSpawning(false);
@@ -240,8 +245,8 @@ public class ReturningKnight extends BossEntity implements GeoEntity {
 
         //Unbreakable particles
         if (this.getHealth() <= this.getMaxHealth() / 2.0F && !this.getDeath()) {
-            this.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 10, 0));
-            this.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 10, this.getAttackingPlayers().size() >= 3 ? 3 : 2));
+            this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 10, 0));
+            this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 10, this.getAttackingPlayers().size() >= 3 ? 3 : 2));
 
             double d = this.random.nextGaussian() * 0.05D;
             double e = this.random.nextGaussian() * 0.05D;
@@ -249,21 +254,21 @@ public class ReturningKnight extends BossEntity implements GeoEntity {
                 double newX = this.random.nextDouble() - 0.5D + this.random.nextGaussian() * 0.15D + d;
                 double newZ = this.random.nextDouble() - 0.5D + this.random.nextGaussian() * 0.15D + e;
                 double newY = this.random.nextDouble() - 0.5D + this.random.nextDouble() * 0.5D;
-                this.getWorld().addParticle(ParticleTypes.WAX_OFF, this.getX(), this.getY() + 5.5f, this.getZ(), newX*25, newY*18, newZ*25);
+                this.level().addParticle(ParticleTypes.WAX_OFF, this.getX(), this.getY() + 5.5f, this.getZ(), newX*25, newY*18, newZ*25);
             }
         }
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         if (this.isInvulnerableTo(source)) {
            return false;
         } else {
-            Entity entity = source.getSource();
-            if (entity instanceof ProjectileEntity projectile && !this.isProjectileWhitelisted(projectile)) {
+            Entity entity = source.getDirectEntity();
+            if (entity instanceof Projectile projectile && !this.isProjectileWhitelisted(projectile)) {
                 return false;
             }
-            return super.damage(source, amount);
+            return super.hurt(source, amount);
         }
     }
 
@@ -278,17 +283,17 @@ public class ReturningKnight extends BossEntity implements GeoEntity {
     }
 
     @Override
-    public boolean disablesShield() {
+    public boolean canDisableShield() {
         return BossConfig.returning_knight_disables_shields;
     }
 
     @Override
-    public boolean hasInvertedHealingAndHarm() {
+    public boolean isInvertedHealAndHarm() {
         return BossConfig.returning_knight_has_inverted_heal_and_harm;
     }
 
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return BossConfig.returning_knight_is_fire_immune;
     }
 
@@ -307,22 +312,22 @@ public class ReturningKnight extends BossEntity implements GeoEntity {
     }
 
     @Override
-    protected void mobTick() {
-        super.mobTick();
+    protected void customServerAiStep() {
+        super.customServerAiStep();
         //Reflect all projectiles
         //Box chunkBox = new Box(this.getX() - 4, this.getEyeY() - 2, this.getZ() - 4, this.getX() + 4, this.getEyeY() + 2, this.getZ() + 4);
-        Box chunkBox = this.getBoundingBox().expand(3);
-        List<Entity> nearbyEntities = this.getWorld().getOtherEntities(this, chunkBox);
+        AABB chunkBox = this.getBoundingBox().inflate(3);
+        List<Entity> nearbyEntities = this.level().getEntities(this, chunkBox);
         for (Entity entity : nearbyEntities) {
-            if (entity instanceof PersistentProjectileEntity projectile && !this.isProjectileWhitelisted(projectile)) {
-                projectile.setVelocity(-projectile.getVelocity().getX(), -projectile.getVelocity().getY(), -projectile.getVelocity().getZ());
+            if (entity instanceof AbstractArrow projectile && !this.isProjectileWhitelisted(projectile)) {
+                projectile.setDeltaMovement(-projectile.getDeltaMovement().x(), -projectile.getDeltaMovement().y(), -projectile.getDeltaMovement().z());
             }
         }
         this.breakSurroundingBlocks();
     }
 
     public boolean hasHealersAlive() {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.level() instanceof ServerLevel serverWorld) {
             // Use iterator for safely removing of the uuids of entities that don't exist anymore
             Iterator<UUID> iterator = this.healers.iterator();
             while (iterator.hasNext()) {

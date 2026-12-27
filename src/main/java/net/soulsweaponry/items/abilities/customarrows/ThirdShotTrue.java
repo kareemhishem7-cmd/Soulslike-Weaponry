@@ -1,12 +1,12 @@
 package net.soulsweaponry.items.abilities.customarrows;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.UseAction;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entity.projectile.arrow.TrueDamageArrow;
 import net.soulsweaponry.registry.ComponentRegistry;
@@ -21,7 +21,7 @@ public record ThirdShotTrue(
 ) implements ICustomArrow {
 
     @Override
-    public PersistentProjectileEntity getModifiedProjectile(World world, ItemStack bowStack, ItemStack arrowStack, LivingEntity shooter, PersistentProjectileEntity originalArrow) {
+    public AbstractArrow getModifiedProjectile(Level world, ItemStack bowStack, ItemStack arrowStack, LivingEntity shooter, AbstractArrow originalArrow) {
         Integer firedShots = bowStack.get(ComponentRegistry.KRAKEN_SLAYER_SHOTS_COUNTER);
         int lvl = WeaponUtil.getUpgradeLevel(bowStack);
         int stacksPerShot = this.getStacksAddedPerShot(lvl);
@@ -29,7 +29,7 @@ public record ThirdShotTrue(
             if (firedShots >= this.maxStacksUntilTrigger) {
                 TrueDamageArrow projectile = new TrueDamageArrow(world, shooter, arrowStack, bowStack);
                 projectile.setTrueDamage(this.getTrueDamage(lvl));
-                projectile.setDamage(originalArrow.getDamage());
+                projectile.setBaseDamage(originalArrow.getBaseDamage());
                 bowStack.set(ComponentRegistry.KRAKEN_SLAYER_SHOTS_COUNTER, stacksPerShot);
                 return projectile;
             } else {
@@ -50,26 +50,26 @@ public record ThirdShotTrue(
     }
 
     @Override
-    public UseAction getUseAction() {
-        for (UseAction action : UseAction.values()) {
+    public UseAnim getUseAction() {
+        for (UseAnim action : UseAnim.values()) {
             if (action.toString().equals(this.useAction)) {
                 return action;
             }
         }
-        return UseAction.SPEAR;
+        return UseAnim.SPEAR;
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         int lvl = WeaponUtil.getUpgradeLevel(stack);
-        List<Text> tooltip = new ArrayList<>();
-        tooltip.add(Text.translatable("tooltip.soulsweapons.third_shot").formatted(Formatting.GOLD));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.third_shot.1", this.getStacksAddedPerShot(lvl),
-                this.maxStacksUntilTrigger).formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.third_shot.2",
-                String.format("%.1f", this.getTrueDamage(lvl))).formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.third_shot.3", String.format("%.0f",
-                (1f - ConfigConstructor.kraken_slayer_player_true_damage_taken_modifier) * 100) + "%").formatted(Formatting.DARK_GRAY));
+        List<Component> tooltip = new ArrayList<>();
+        tooltip.add(Component.translatable("tooltip.soulsweapons.third_shot").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.third_shot.1", this.getStacksAddedPerShot(lvl),
+                this.maxStacksUntilTrigger).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.third_shot.2",
+                String.format("%.1f", this.getTrueDamage(lvl))).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.third_shot.3", String.format("%.0f",
+                (1f - ConfigConstructor.kraken_slayer_player_true_damage_taken_modifier) * 100) + "%").withStyle(ChatFormatting.DARK_GRAY));
         return tooltip;
     }
 }

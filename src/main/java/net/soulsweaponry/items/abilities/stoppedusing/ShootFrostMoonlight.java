@@ -1,9 +1,9 @@
 package net.soulsweaponry.items.abilities.stoppedusing;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.entity.projectile.MoonlightProjectile;
 import net.soulsweaponry.registry.EffectRegistry;
 import net.soulsweaponry.registry.EntityRegistry;
@@ -28,7 +28,7 @@ public class ShootFrostMoonlight extends ShootMoonlight {
     }
 
     @Override
-    public MoonlightProjectile createMoonlightProjectile(World world, LivingEntity user, ItemStack stack, int projectileNr, int lvl) {
+    public MoonlightProjectile createMoonlightProjectile(Level world, LivingEntity user, ItemStack stack, int projectileNr, int lvl) {
         int duration = (int) (this.permafrostDuration + this.bonusDurationPerLvl * lvl);
         int amp = (int) (this.permafrostAmp + this.bonusAmpPerLvl * lvl);
         MoonlightProjectile entity = super.createMoonlightProjectile(world, user, stack, projectileNr, lvl);

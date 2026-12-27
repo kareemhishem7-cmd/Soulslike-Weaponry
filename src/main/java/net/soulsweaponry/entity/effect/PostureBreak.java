@@ -1,27 +1,27 @@
 package net.soulsweaponry.entity.effect;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectCategory;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.soulsweaponry.registry.EffectRegistry;
 
-public class PostureBreak extends StatusEffect {
+public class PostureBreak extends MobEffect {
 
     public PostureBreak() {
-        super(StatusEffectCategory.HARMFUL, 0x1c0000);
+        super(MobEffectCategory.HARMFUL, 0x1c0000);
     }
 
     @Override
-    public void onApplied(LivingEntity entity, int amplifier) {
-        super.onApplied(entity, amplifier);
-        if (entity.getWorld().isClient) {
+    public void onEffectStarted(LivingEntity entity, int amplifier) {
+        super.onEffectStarted(entity, amplifier);
+        if (entity.level().isClientSide) {
             return;
         }
-        int duration = entity.hasStatusEffect(EffectRegistry.POSTURE_BREAK) ? entity.getStatusEffect(EffectRegistry.POSTURE_BREAK).getDuration() : 60;
-        entity.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, duration, 3));
-        entity.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, duration, 9));
-        entity.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, duration, 9));
+        int duration = entity.hasEffect(EffectRegistry.POSTURE_BREAK) ? entity.getEffect(EffectRegistry.POSTURE_BREAK).getDuration() : 60;
+        entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 3));
+        entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, 9));
+        entity.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, duration, 9));
     }
 }

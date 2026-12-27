@@ -2,10 +2,10 @@ package net.soulsweaponry.items.armor;
 
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
-import net.minecraft.component.type.AttributeModifiersComponent;
-import net.minecraft.item.ArmorItem;
-import net.minecraft.item.ArmorMaterial;
-import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.items.abilities.IHasAbilities;
 import net.soulsweaponry.items.abilities.armorattributes.BleedResistance;
@@ -18,7 +18,7 @@ public abstract class ModdedArmor extends ArmorItem implements IHasAbilities {
 
     protected final List<IAbility> abilities = new ArrayList<>();
 
-    public ModdedArmor(RegistryEntry<ArmorMaterial> material, Type type, Settings settings) {
+    public ModdedArmor(Holder<ArmorMaterial> material, Type type, Properties settings) {
         super(material, type, settings);
         PostureResistance postureResistances = new PostureResistance(this.getPostureBuildupResistances(), this.getBasePostureIncrease());
         BleedResistance bleedResistances = new BleedResistance(this.getBleedBuildupResistances(), this.getBleedDamageResistances());
@@ -30,10 +30,10 @@ public abstract class ModdedArmor extends ArmorItem implements IHasAbilities {
         return this.abilities;
     }
 
-    private final Supplier<AttributeModifiersComponent> attributeModifiers = Suppliers.memoize(() -> this.applyArmorAttributeModifiers(super.getAttributeModifiers(), this.type.getEquipmentSlot()).build());
+    private final Supplier<ItemAttributeModifiers> attributeModifiers = Suppliers.memoize(() -> this.applyArmorAttributeModifiers(super.getDefaultAttributeModifiers(), this.type.getSlot()).build());
 
     @Override
-    public AttributeModifiersComponent getAttributeModifiers() {
+    public ItemAttributeModifiers getDefaultAttributeModifiers() {
         return this.attributeModifiers.get();
     }
 

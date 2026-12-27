@@ -1,20 +1,20 @@
 package net.soulsweaponry.items.abilities.targetdeath;
 
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
-import net.minecraft.component.ComponentType;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.passive.PassiveEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.RangedWeaponItem;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.particles.ParticleEvents;
 import net.soulsweaponry.particles.ParticleHandler;
 import net.soulsweaponry.registry.ComponentRegistry;
@@ -53,8 +53,8 @@ public class SoulHarvestTransform extends SoulHarvest {
 
     @Override
     public void handleKill(LivingEntity target, ItemStack stack) {
-        int amount = target.getType().isIn(ConventionalEntityTypeTags.BOSSES) ? 20 : 1;
-        if (target.getType().isIn(ModTags.Entities.RANGED_MOBS) || target.getMainHandStack().getItem() instanceof RangedWeaponItem || target instanceof PassiveEntity) {
+        int amount = target.getType().is(ConventionalEntityTypeTags.BOSSES) ? 20 : 1;
+        if (target.getType().is(ModTags.Entities.RANGED_MOBS) || target.getMainHandItem().getItem() instanceof ProjectileWeaponItem || target instanceof AgeableMob) {
             this.addAmount(stack, amount, ComponentRegistry.BLUE_SOULS);
         } else {
             this.addAmount(stack, amount, ComponentRegistry.RED_SOULS);
@@ -62,20 +62,20 @@ public class SoulHarvestTransform extends SoulHarvest {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
-        if (!world.isClient && entity instanceof PlayerEntity player && entity.age % 20 == 0) {
-            if (this.getSouls(stack) >= this.maxSouls && slot == player.getInventory().selectedSlot) {
+    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
+        if (!world.isClientSide && entity instanceof Player player && entity.tickCount % 20 == 0) {
+            if (this.getSouls(stack) >= this.maxSouls && slot == player.getInventory().selected) {
                 ParticleHandler.particleSphere(world, 1000, entity.getX(), entity.getY() + .1f, entity.getZ(), ParticleTypes.FLAME, 1f);
                 ParticleHandler.particleOutburstMap(world, 200, entity.getX(), entity.getY() + .1f, entity.getZ(), ParticleEvents.DAWNBREAKER_MAP, 1f);
-                world.playSound(null, entity.getBlockPos(), SoundRegistry.DAWNBREAKER_EVENT, SoundCategory.HOSTILE, 0.8f, 1f);
+                world.playSound(null, entity.blockPosition(), SoundRegistry.DAWNBREAKER_EVENT, SoundSource.HOSTILE, 0.8f, 1f);
                 Item item = this.redWeapon.get();
                 if (this.getDominantType(stack).equals(SoulType.BLUE)) {
                     item = this.blueWeapon.get();
                 }
                 ItemStack newStack = new ItemStack(item);
                 WeaponUtil.copyOverItemComponents(world, stack, newStack);
-                player.getInventory().setStack(slot, newStack);
-                player.playerScreenHandler.sendContentUpdates();
+                player.getInventory().setItem(slot, newStack);
+                player.inventoryMenu.broadcastChanges();
             }
             float damage = WeaponUtil.getBaseAttackDamage(stack);
             float attackSpeed = WeaponUtil.getBaseAttackSpeed(stack);
@@ -83,7 +83,7 @@ public class SoulHarvestTransform extends SoulHarvest {
         }
     }
 
-    public void addAmount(ItemStack stack, int amount, ComponentType<Integer> soulType) {
+    public void addAmount(ItemStack stack, int amount, DataComponentType<Integer> soulType) {
         amount += Optional.ofNullable(stack.get(soulType)).orElse(0);
         stack.set(soulType, amount);
     }
@@ -116,15 +116,15 @@ public class SoulHarvestTransform extends SoulHarvest {
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
-        List<Text> tooltip = new ArrayList<>();
-        tooltip.add(Text.translatable("tooltip.soulsweapons.transformation").formatted(Formatting.LIGHT_PURPLE));
+    public List<Component> getTooltipAbilities(ItemStack stack) {
+        List<Component> tooltip = new ArrayList<>();
+        tooltip.add(Component.translatable("tooltip.soulsweapons.transformation").withStyle(ChatFormatting.LIGHT_PURPLE));
         for (int i = 1; i <= 7; i++) {
-            tooltip.add(Text.translatable("tooltip.soulsweapons.transformation." + i).formatted(Formatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.soulsweapons.transformation." + i).withStyle(ChatFormatting.GRAY));
         }
-        tooltip.add(Text.translatable("tooltip.soulsweapons.transformation.8").formatted(Formatting.GRAY)
-                .append(Text.literal(MathHelper.floor(((float)this.getSouls(stack)/ this.maxSouls) * 100) + "%")
-                        .formatted(this.getDominantType(stack).equals(SoulType.BLUE) ? Formatting.AQUA : Formatting.RED)));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.transformation.8").withStyle(ChatFormatting.GRAY)
+                .append(Component.literal(Mth.floor(((float)this.getSouls(stack)/ this.maxSouls) * 100) + "%")
+                        .withStyle(this.getDominantType(stack).equals(SoulType.BLUE) ? ChatFormatting.AQUA : ChatFormatting.RED)));
         return tooltip;
     }
 

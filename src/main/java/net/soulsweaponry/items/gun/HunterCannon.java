@@ -1,6 +1,6 @@
 package net.soulsweaponry.items.gun;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.use.ShootCannonball;
 
@@ -26,7 +26,7 @@ public class HunterCannon extends GunItem {
             ConfigConstructor.hunter_cannon_bullets_bypass_entity_invincibility_frames
     );
 
-    public HunterCannon(Settings settings) {
+    public HunterCannon(Properties settings) {
         super(settings);
         this.addAbility(SHOOT_SILVER_CANNONBALL);
     }

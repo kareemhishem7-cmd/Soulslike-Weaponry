@@ -1,19 +1,19 @@
 package net.soulsweaponry.entity.projectile;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.projectile.DragonFireballEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldEvents;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.DragonFireball;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entity.AreaEffectSphere;
 import net.soulsweaponry.registry.EffectRegistry;
@@ -21,7 +21,7 @@ import net.soulsweaponry.registry.EntityRegistry;
 
 import java.util.List;
 
-public class DragonStaffProjectile extends DragonFireballEntity {
+public class DragonStaffProjectile extends DragonFireball {
 
     private float radius = 2f;
     private int maxAge = 100;
@@ -30,35 +30,35 @@ public class DragonStaffProjectile extends DragonFireballEntity {
     private int effectDuration = 50;
     private int effectAmp = (int) ConfigConstructor.dragon_staff_projectile_cloud_effect_amp;
 
-    public DragonStaffProjectile(EntityType<? extends DragonStaffProjectile> entityType, World world) {
+    public DragonStaffProjectile(EntityType<? extends DragonStaffProjectile> entityType, Level world) {
         super(entityType, world);
     }
 
-    public DragonStaffProjectile(World world, LivingEntity user) {
+    public DragonStaffProjectile(Level world, LivingEntity user) {
         super(EntityRegistry.DRAGON_STAFF_PROJECTILE, world);
         this.setOwner(user);
-        this.setRotation(user.getYaw(), user.getPitch());
+        this.setRot(user.getYRot(), user.getXRot());
     }
 
     @Override
-    protected void onCollision(HitResult hitResult) {
+    protected void onHit(HitResult hitResult) {
         HitResult.Type type = hitResult.getType();
         if (type == HitResult.Type.ENTITY) {
-            this.onEntityHit((EntityHitResult)hitResult);
-            this.getWorld().emitGameEvent(GameEvent.PROJECTILE_LAND, hitResult.getPos(), GameEvent.Emitter.of(this, null));
+            this.onHitEntity((EntityHitResult)hitResult);
+            this.level().gameEvent(GameEvent.PROJECTILE_LAND, hitResult.getLocation(), GameEvent.Context.of(this, null));
         } else if (type == HitResult.Type.BLOCK) {
             BlockHitResult blockHitResult = (BlockHitResult)hitResult;
-            this.onBlockHit(blockHitResult);
+            this.onHitBlock(blockHitResult);
             BlockPos blockPos = blockHitResult.getBlockPos();
-            this.getWorld().emitGameEvent(GameEvent.PROJECTILE_LAND, blockPos, GameEvent.Emitter.of(this, this.getWorld().getBlockState(blockPos)));
+            this.level().gameEvent(GameEvent.PROJECTILE_LAND, blockPos, GameEvent.Context.of(this, this.level().getBlockState(blockPos)));
         }
         this.detonate();
     }
 
     private void detonate() {
-        if (!this.getWorld().isClient) {
-            List<LivingEntity> list = this.getWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox().expand(4.0, 2.0, 4.0));
-            AreaEffectSphere areaEffectCloudEntity = new AreaEffectSphere(this.getWorld(), this.getX(), this.getY(), this.getZ());
+        if (!this.level().isClientSide) {
+            List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0, 2.0, 4.0));
+            AreaEffectSphere areaEffectCloudEntity = new AreaEffectSphere(this.level(), this.getX(), this.getY(), this.getZ());
             Entity entity = this.getOwner();
             if (entity instanceof LivingEntity) {
                 areaEffectCloudEntity.setOwner((LivingEntity)entity);
@@ -67,17 +67,17 @@ public class DragonStaffProjectile extends DragonFireballEntity {
             areaEffectCloudEntity.setRadius(this.radius);
             areaEffectCloudEntity.setDuration(this.duration);
             areaEffectCloudEntity.setRadiusGrowth(this.radiusGrowth / (float) areaEffectCloudEntity.getDuration());
-            areaEffectCloudEntity.addEffect(new StatusEffectInstance(EffectRegistry.HALLOWED_DRAGON_MIST, this.effectDuration, this.effectAmp));
+            areaEffectCloudEntity.addEffect(new MobEffectInstance(EffectRegistry.HALLOWED_DRAGON_MIST, this.effectDuration, this.effectAmp));
             if (!list.isEmpty()) {
                 for (LivingEntity livingEntity : list) {
-                    double d = this.squaredDistanceTo(livingEntity);
+                    double d = this.distanceToSqr(livingEntity);
                     if (!(d < 16.0)) continue;
-                    areaEffectCloudEntity.setPosition(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
+                    areaEffectCloudEntity.setPos(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
                     break;
                 }
             }
-            this.getWorld().syncWorldEvent(WorldEvents.DRAGON_BREATH_CLOUD_SPAWNS, this.getBlockPos(), this.isSilent() ? -1 : 1);
-            this.getWorld().spawnEntity(areaEffectCloudEntity);
+            this.level().levelEvent(LevelEvent.PARTICLES_DRAGON_FIREBALL_SPLASH, this.blockPosition(), this.isSilent() ? -1 : 1);
+            this.level().addFreshEntity(areaEffectCloudEntity);
             this.discard();
         }
     }
@@ -109,14 +109,14 @@ public class DragonStaffProjectile extends DragonFireballEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.age > this.maxAge) {
+        if (this.tickCount > this.maxAge) {
             this.detonate();
         }
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains("sphereRadius")) {
             this.radius = nbt.getFloat("sphereRadius");
         }
@@ -138,8 +138,8 @@ public class DragonStaffProjectile extends DragonFireballEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putFloat("sphereRadius", this.radius);
         nbt.putInt("projectileMaxAge", this.maxAge);
         nbt.putInt("cloudDuration", this.duration);

@@ -6,9 +6,9 @@ import me.shedaniel.rei.api.client.registry.category.CategoryRegistry;
 import me.shedaniel.rei.api.client.registry.display.DisplayRegistry;
 import me.shedaniel.rei.api.client.registry.screen.ScreenRegistry;
 import me.shedaniel.rei.api.common.util.EntryStacks;
-import net.minecraft.block.Blocks;
-import net.minecraft.client.gui.screen.ingame.SmithingScreen;
-import net.minecraft.recipe.RecipeType;
+import net.minecraft.client.gui.screens.inventory.SmithingScreen;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Blocks;
 import net.soulsweaponry.recipe.ItemUpgradeRecipe;
 
 public class SoulsWeaponryREIClientPlugin implements REIClientPlugin {

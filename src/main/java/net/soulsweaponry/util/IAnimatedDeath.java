@@ -1,6 +1,6 @@
 package net.soulsweaponry.util;
 
-import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.world.damagesource.DamageSource;
 
 public interface IAnimatedDeath {
 

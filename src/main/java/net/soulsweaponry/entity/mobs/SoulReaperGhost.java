@@ -1,36 +1,36 @@
 package net.soulsweaponry.entity.mobs;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.TameableEntity;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.soulsweaponry.config.BossConfig;
 
 public class SoulReaperGhost extends Remnant {
 
-    public SoulReaperGhost(EntityType<? extends TameableEntity> entityType, World world) {
+    public SoulReaperGhost(EntityType<? extends TamableAnimal> entityType, Level world) {
         super(entityType, world);
     }
 
-    public static DefaultAttributeContainer.Builder createGhostAttributes() {
-        return MobEntity.createMobAttributes()
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 30D)
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, BossConfig.familiar_ghost_health)
-                .add(EntityAttributes.GENERIC_ARMOR, BossConfig.familiar_ghost_armor)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3000000003D)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 2.0D);
+    public static AttributeSupplier.Builder createGhostAttributes() {
+        return Mob.createMobAttributes()
+                .add(Attributes.FOLLOW_RANGE, 30D)
+                .add(Attributes.MAX_HEALTH, BossConfig.familiar_ghost_health)
+                .add(Attributes.ARMOR, BossConfig.familiar_ghost_armor)
+                .add(Attributes.MOVEMENT_SPEED, 0.3000000003D)
+                .add(Attributes.ATTACK_DAMAGE, 2.0D);
     }
 
     @Override
-    public void tickMovement() {
-        super.tickMovement();
-        this.getWorld().addParticle(ParticleTypes.SOUL, this.getParticleX(0.5D), this.getRandomBodyY(), this.getParticleZ(0.5D), 0.0D, 0.0D, 0.0D);
+    public void aiStep() {
+        super.aiStep();
+        this.level().addParticle(ParticleTypes.SOUL, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0.0D, 0.0D, 0.0D);
     }
 
     @Override

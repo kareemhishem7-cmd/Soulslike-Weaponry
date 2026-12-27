@@ -1,9 +1,9 @@
 package net.soulsweaponry.items.sword;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.stoppedusing.ShootMoonlight;
@@ -20,7 +20,7 @@ public class MoonlightGreatsword extends ModdedSword {
             ConfigConstructor.moonlight_greatsword_projectile_bonus_damage_per_level
     );
 
-    public MoonlightGreatsword(ToolMaterial toolMaterial, Settings settings) {
+    public MoonlightGreatsword(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.moonlight_greatsword_damage, ConfigConstructor.moonlight_greatsword_attack_speed, settings);
         this.addAbility(SHOOT_MOONLIGHT);
     }
@@ -31,11 +31,11 @@ public class MoonlightGreatsword extends ModdedSword {
     }
 
     @Override
-    public List<Text> getItemLore() {
+    public List<Component> getItemLore() {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.moonlight_greatsword.part_1").formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.moonlight_greatsword.part_2").formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.moonlight_greatsword.part_3").formatted(Formatting.DARK_GRAY)
+                Component.translatable("tooltip.soulsweapons.moonlight_greatsword.part_1").withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.moonlight_greatsword.part_2").withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.moonlight_greatsword.part_3").withStyle(ChatFormatting.DARK_GRAY)
         );
     }
 }

@@ -1,12 +1,12 @@
 package net.soulsweaponry.items.armor;
 
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ArmorMaterial;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.inventorytick.BasicInventoryTickAbility;
 import net.soulsweaponry.items.abilities.predicate.FullSetEquipped;
@@ -26,13 +26,13 @@ public class SoulRobesArmor extends ModdedArmor {
     );
     private static final BasicInventoryTickAbility MAGIC_RESISTANCE = new BasicInventoryTickAbility(
             (stack, world, entity, slot, selected) -> {
-                entity.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION,
+                entity.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION,
                                 (int) ConfigConstructor.soul_robes_armor_fortified_night_vision_duration,
                                 (int) (ConfigConstructor.soul_robes_armor_fortified_night_vision_amp),
                                 false, false
                         )
                 );
-                entity.addStatusEffect(new StatusEffectInstance(EffectRegistry.MAGIC_RESISTANCE,
+                entity.addEffect(new MobEffectInstance(EffectRegistry.MAGIC_RESISTANCE,
                                 (int) ConfigConstructor.soul_robes_armor_fortified_magic_resistance_duration,
                                 (int) (ConfigConstructor.soul_robes_armor_fortified_magic_resistance_amp
                                         + ConfigConstructor.soul_robes_armor_fortified_magic_resistance_amp_per_level * WeaponUtil.getUpgradeLevel(stack)),
@@ -42,14 +42,14 @@ public class SoulRobesArmor extends ModdedArmor {
 
             },
             List.of(
-                    Text.translatable("tooltip.soulsweapons.fortified").formatted(Formatting.BLUE),
-                    Text.translatable("tooltip.soulsweapons.fortified.1",
-                            Text.of(StatusEffects.NIGHT_VISION.value().getName().copy().append(", ")
-                                    .append(EffectRegistry.MAGIC_RESISTANCE.value().getName()))).formatted(Formatting.GRAY)
+                    Component.translatable("tooltip.soulsweapons.fortified").withStyle(ChatFormatting.BLUE),
+                    Component.translatable("tooltip.soulsweapons.fortified.1",
+                            Component.translationArg(MobEffects.NIGHT_VISION.value().getDisplayName().copy().append(", ")
+                                    .append(EffectRegistry.MAGIC_RESISTANCE.value().getDisplayName()))).withStyle(ChatFormatting.GRAY)
             ), 20
     );
 
-    public SoulRobesArmor(RegistryEntry<ArmorMaterial> material, Type slot, Settings settings) {
+    public SoulRobesArmor(Holder<ArmorMaterial> material, Type slot, Properties settings) {
         super(material, slot, settings);
         this.addAbility(SET_BONUS, MAGIC_RESISTANCE);
     }

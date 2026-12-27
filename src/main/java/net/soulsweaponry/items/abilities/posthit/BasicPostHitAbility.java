@@ -1,8 +1,8 @@
 package net.soulsweaponry.items.abilities.posthit;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IAbility;
 import org.apache.logging.log4j.util.TriConsumer;
 
@@ -10,7 +10,7 @@ import java.util.List;
 
 public record BasicPostHitAbility(
         TriConsumer<ItemStack, LivingEntity, LivingEntity> postHit,
-        List<Text> tooltip
+        List<Component> tooltip
 ) implements IAbility {
 
     @Override
@@ -19,7 +19,7 @@ public record BasicPostHitAbility(
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return this.tooltip;
     }
 }

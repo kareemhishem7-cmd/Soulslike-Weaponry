@@ -1,23 +1,23 @@
 package net.soulsweaponry.entity.projectile;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.entity.EntityDimensions;
-import net.minecraft.entity.EntityPose;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.RegistryOps;
-import net.minecraft.world.World;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.registry.ParticleRegistry;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -26,81 +26,81 @@ import org.slf4j.Logger;
  * Parent class containing common variables & fields that may be used by the child, such as
  * particles, bounding box size, max age, etc.
  */
-public abstract class ModPersistentProjectile extends PersistentProjectileEntity {
+public abstract class ModPersistentProjectile extends AbstractArrow {
 
     // NB: Variables that are used client side (i.e. particle types, particle count, etc.) NEED to be data tracked! maxAge is used server side only so that's fine
     private static final Logger LOGGER = LogUtils.getLogger();
     private boolean allowArrowSticking;
     private DamageSource damageSource = null;
-    private static final TrackedData<Float> WIDTH = DataTracker.registerData(ModPersistentProjectile.class, TrackedDataHandlerRegistry.FLOAT);
-    private static final TrackedData<Float> HEIGHT = DataTracker.registerData(ModPersistentProjectile.class, TrackedDataHandlerRegistry.FLOAT);
-    private static final TrackedData<Integer> DESPAWN_PARTICLE_COUNT = DataTracker.registerData(ModPersistentProjectile.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<Byte> TRAIL_PARTICLE_COUNT = DataTracker.registerData(ModPersistentProjectile.class, TrackedDataHandlerRegistry.BYTE);
-    private static final TrackedData<Byte> AREA_PARTICLE_COUNT = DataTracker.registerData(ModPersistentProjectile.class, TrackedDataHandlerRegistry.BYTE);
-    private static final TrackedData<Float> DESPAWN_PARTICLE_EXPANSION = DataTracker.registerData(ModPersistentProjectile.class, TrackedDataHandlerRegistry.FLOAT);
-    private static final TrackedData<ParticleEffect> DESPAWN_PARTICLE = DataTracker.registerData(ModPersistentProjectile.class, TrackedDataHandlerRegistry.PARTICLE);
-    private static final TrackedData<ParticleEffect> TRAIL_PARTICLE = DataTracker.registerData(ModPersistentProjectile.class, TrackedDataHandlerRegistry.PARTICLE);
-    private static final TrackedData<ParticleEffect> AREA_PARTICLE = DataTracker.registerData(ModPersistentProjectile.class, TrackedDataHandlerRegistry.PARTICLE);
-    private static final TrackedData<Integer> MAX_AGE = DataTracker.registerData(ModPersistentProjectile.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Float> WIDTH = SynchedEntityData.defineId(ModPersistentProjectile.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> HEIGHT = SynchedEntityData.defineId(ModPersistentProjectile.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> DESPAWN_PARTICLE_COUNT = SynchedEntityData.defineId(ModPersistentProjectile.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Byte> TRAIL_PARTICLE_COUNT = SynchedEntityData.defineId(ModPersistentProjectile.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> AREA_PARTICLE_COUNT = SynchedEntityData.defineId(ModPersistentProjectile.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Float> DESPAWN_PARTICLE_EXPANSION = SynchedEntityData.defineId(ModPersistentProjectile.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<ParticleOptions> DESPAWN_PARTICLE = SynchedEntityData.defineId(ModPersistentProjectile.class, EntityDataSerializers.PARTICLE);
+    private static final EntityDataAccessor<ParticleOptions> TRAIL_PARTICLE = SynchedEntityData.defineId(ModPersistentProjectile.class, EntityDataSerializers.PARTICLE);
+    private static final EntityDataAccessor<ParticleOptions> AREA_PARTICLE = SynchedEntityData.defineId(ModPersistentProjectile.class, EntityDataSerializers.PARTICLE);
+    private static final EntityDataAccessor<Integer> MAX_AGE = SynchedEntityData.defineId(ModPersistentProjectile.class, EntityDataSerializers.INT);
 
-    public ModPersistentProjectile(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
+    public ModPersistentProjectile(EntityType<? extends AbstractArrow> entityType, Level world) {
         super(entityType, world);
         this.setBoundingBoxWidth(entityType.getDimensions().width());
         this.setBoundingBoxHeight(entityType.getDimensions().height());
     }
 
-    public ModPersistentProjectile(EntityType<? extends PersistentProjectileEntity> type, LivingEntity owner, World world, ItemStack projectileStack, @Nullable ItemStack weapon) {
+    public ModPersistentProjectile(EntityType<? extends AbstractArrow> type, LivingEntity owner, Level world, ItemStack projectileStack, @Nullable ItemStack weapon) {
         super(type, owner, world, projectileStack, weapon);
         this.setBoundingBoxWidth(type.getDimensions().width());
         this.setBoundingBoxHeight(type.getDimensions().height());
     }
 
-    public ModPersistentProjectile(EntityType<? extends PersistentProjectileEntity> type, double x, double y, double z, World world, ItemStack projectileStack, @Nullable ItemStack weapon) {
+    public ModPersistentProjectile(EntityType<? extends AbstractArrow> type, double x, double y, double z, Level world, ItemStack projectileStack, @Nullable ItemStack weapon) {
         super(type, x, y, z, world, projectileStack, weapon);
         this.setBoundingBoxWidth(type.getDimensions().width());
         this.setBoundingBoxHeight(type.getDimensions().height());
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(WIDTH, 1.85f);
-        builder.add(HEIGHT, 1.85f);
-        builder.add(DESPAWN_PARTICLE_COUNT, 75);
-        builder.add(TRAIL_PARTICLE_COUNT, (byte) 4);
-        builder.add(AREA_PARTICLE_COUNT, (byte) 0);
-        builder.add(DESPAWN_PARTICLE_EXPANSION, 0.125f);
-        builder.add(DESPAWN_PARTICLE, ParticleTypes.SOUL_FIRE_FLAME);
-        builder.add(TRAIL_PARTICLE, ParticleTypes.GLOW);
-        builder.add(AREA_PARTICLE, ParticleRegistry.NIGHTFALL_PARTICLE);
-        builder.add(MAX_AGE, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(WIDTH, 1.85f);
+        builder.define(HEIGHT, 1.85f);
+        builder.define(DESPAWN_PARTICLE_COUNT, 75);
+        builder.define(TRAIL_PARTICLE_COUNT, (byte) 4);
+        builder.define(AREA_PARTICLE_COUNT, (byte) 0);
+        builder.define(DESPAWN_PARTICLE_EXPANSION, 0.125f);
+        builder.define(DESPAWN_PARTICLE, ParticleTypes.SOUL_FIRE_FLAME);
+        builder.define(TRAIL_PARTICLE, ParticleTypes.GLOW);
+        builder.define(AREA_PARTICLE, ParticleRegistry.NIGHTFALL_PARTICLE);
+        builder.define(MAX_AGE, 0);
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void onSyncedDataUpdated(EntityDataAccessor<?> data) {
         if (WIDTH.equals(data) || HEIGHT.equals(data)) {
-            this.calculateDimensions();
+            this.refreshDimensions();
         }
-        super.onTrackedDataSet(data);
+        super.onSyncedDataUpdated(data);
     }
 
     @Override
-    public EntityDimensions getDimensions(EntityPose pose) {
-        return EntityDimensions.changing(this.getBoundingBoxWidth(), this.getBoundingBoxHeight());
+    public EntityDimensions getDimensions(Pose pose) {
+        return EntityDimensions.scalable(this.getBoundingBoxWidth(), this.getBoundingBoxHeight());
     }
 
     @Override
-    public void calculateDimensions() {
+    public void refreshDimensions() {
         double d = this.getX();
         double e = this.getY();
         double f = this.getZ();
-        super.calculateDimensions();
-        this.setPosition(d, e, f);
+        super.refreshDimensions();
+        this.setPos(d, e, f);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains("BoundingBoxWidth")) {
             this.setBoundingBoxWidth(nbt.getFloat("BoundingBoxWidth"));
         }
@@ -111,21 +111,21 @@ public abstract class ModPersistentProjectile extends PersistentProjectileEntity
             this.setMaxAge(nbt.getInt("MaxAge"));
         }
 
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        if (nbt.contains("AreaParticle", NbtElement.COMPOUND_TYPE)) {
-            ParticleTypes.TYPE_CODEC
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        if (nbt.contains("AreaParticle", Tag.TAG_COMPOUND)) {
+            ParticleTypes.CODEC
                     .parse(registryOps, nbt.get("AreaParticle"))
                     .resultOrPartial(string -> LOGGER.warn("Failed to parse soulsweapons projectile AreaParticle options: '{}'", string))
                     .ifPresent(this::setAreaParticle);
         }
-        if (nbt.contains("TrailParticle", NbtElement.COMPOUND_TYPE)) {
-            ParticleTypes.TYPE_CODEC
+        if (nbt.contains("TrailParticle", Tag.TAG_COMPOUND)) {
+            ParticleTypes.CODEC
                     .parse(registryOps, nbt.get("TrailParticle"))
                     .resultOrPartial(string -> LOGGER.warn("Failed to parse soulsweapons projectile TrailParticle options: '{}'", string))
                     .ifPresent(this::setTrailParticle);
         }
-        if (nbt.contains("DespawnParticle", NbtElement.COMPOUND_TYPE)) {
-            ParticleTypes.TYPE_CODEC
+        if (nbt.contains("DespawnParticle", Tag.TAG_COMPOUND)) {
+            ParticleTypes.CODEC
                     .parse(registryOps, nbt.get("DespawnParticle"))
                     .resultOrPartial(string -> LOGGER.warn("Failed to parse soulsweapons projectile DespawnParticle options: '{}'", string))
                     .ifPresent(this::setDespawnParticle);
@@ -145,15 +145,15 @@ public abstract class ModPersistentProjectile extends PersistentProjectileEntity
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putFloat("BoundingBoxWidth", this.getBoundingBoxWidth());
         nbt.putFloat("BoundingBoxHeight", this.getBoundingBoxHeight());
         nbt.putInt("MaxAge", this.getMaxAge());
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        nbt.put("AreaParticle", ParticleTypes.TYPE_CODEC.encodeStart(registryOps, this.getAreaParticle()).getOrThrow());
-        nbt.put("TrailParticle", ParticleTypes.TYPE_CODEC.encodeStart(registryOps, this.getTrailParticle()).getOrThrow());
-        nbt.put("DespawnParticle", ParticleTypes.TYPE_CODEC.encodeStart(registryOps, this.getDespawnParticle()).getOrThrow());
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        nbt.put("AreaParticle", ParticleTypes.CODEC.encodeStart(registryOps, this.getAreaParticle()).getOrThrow());
+        nbt.put("TrailParticle", ParticleTypes.CODEC.encodeStart(registryOps, this.getTrailParticle()).getOrThrow());
+        nbt.put("DespawnParticle", ParticleTypes.CODEC.encodeStart(registryOps, this.getDespawnParticle()).getOrThrow());
         nbt.putByte("AreaParticleCount", this.getAreaParticleCount());
         nbt.putByte("TrailParticleCount", this.getTrailParticleCount());
         nbt.putInt("DespawnParticleCount", this.getDespawnParticleCount());
@@ -161,24 +161,24 @@ public abstract class ModPersistentProjectile extends PersistentProjectileEntity
     }
 
     public void setRadius(float radius) {
-        this.dataTracker.set(WIDTH, radius);
-        this.dataTracker.set(HEIGHT, radius);
+        this.entityData.set(WIDTH, radius);
+        this.entityData.set(HEIGHT, radius);
     }
 
     public float getBoundingBoxWidth() {
-        return this.dataTracker.get(WIDTH);
+        return this.entityData.get(WIDTH);
     }
 
     public float getBoundingBoxHeight() {
-        return this.dataTracker.get(HEIGHT);
+        return this.entityData.get(HEIGHT);
     }
 
     public void setBoundingBoxWidth(float width) {
-        this.dataTracker.set(WIDTH, width);
+        this.entityData.set(WIDTH, width);
     }
 
     public void setBoundingBoxHeight(float height) {
-        this.dataTracker.set(HEIGHT, height);
+        this.entityData.set(HEIGHT, height);
     }
 
     public float getRadius() {
@@ -186,97 +186,97 @@ public abstract class ModPersistentProjectile extends PersistentProjectileEntity
     }
 
     public int getMaxAge() {
-        return this.dataTracker.get(MAX_AGE);
+        return this.entityData.get(MAX_AGE);
     }
 
     public void setMaxAge(int maxAge) {
-        this.dataTracker.set(MAX_AGE, maxAge);
+        this.entityData.set(MAX_AGE, maxAge);
     }
 
     public byte getAreaParticleCount() {
-        return this.dataTracker.get(AREA_PARTICLE_COUNT);
+        return this.entityData.get(AREA_PARTICLE_COUNT);
     }
 
     /**
      * @param areaParticleCount max 127 particles
      */
     public void setAreaParticleCount(byte areaParticleCount) {
-        this.dataTracker.set(AREA_PARTICLE_COUNT, areaParticleCount);
+        this.entityData.set(AREA_PARTICLE_COUNT, areaParticleCount);
     }
 
     /**
      * Particle to be spawned around the entity continuously
      */
-    public ParticleEffect getAreaParticle() {
-        return this.dataTracker.get(AREA_PARTICLE);
+    public ParticleOptions getAreaParticle() {
+        return this.entityData.get(AREA_PARTICLE);
     }
 
     /**
      * Particle to be spawned around the entity continuously
      */
-    public void setAreaParticle(ParticleEffect areaParticle) {
-        this.dataTracker.set(AREA_PARTICLE, areaParticle);
+    public void setAreaParticle(ParticleOptions areaParticle) {
+        this.entityData.set(AREA_PARTICLE, areaParticle);
     }
 
     public byte getTrailParticleCount() {
-        return this.dataTracker.get(TRAIL_PARTICLE_COUNT);
+        return this.entityData.get(TRAIL_PARTICLE_COUNT);
     }
 
     /**
      * @param trailParticleCount max 127 particles
      */
     public void setTrailParticleCount(byte trailParticleCount) {
-        this.dataTracker.set(TRAIL_PARTICLE_COUNT, trailParticleCount);
+        this.entityData.set(TRAIL_PARTICLE_COUNT, trailParticleCount);
     }
 
     /**
      * Particle to be spawned behind the entity as it flies
      */
-    public ParticleEffect getTrailParticle() {
-        return this.dataTracker.get(TRAIL_PARTICLE);
+    public ParticleOptions getTrailParticle() {
+        return this.entityData.get(TRAIL_PARTICLE);
     }
 
     /**
      * Particle to be spawned behind the entity as it flies
      */
-    public void setTrailParticle(ParticleEffect trailParticle) {
-        this.dataTracker.set(TRAIL_PARTICLE, trailParticle);
+    public void setTrailParticle(ParticleOptions trailParticle) {
+        this.entityData.set(TRAIL_PARTICLE, trailParticle);
     }
 
     public int getDespawnParticleCount() {
-        return this.dataTracker.get(DESPAWN_PARTICLE_COUNT);
+        return this.entityData.get(DESPAWN_PARTICLE_COUNT);
     }
 
     public void setDespawnParticleCount(int despawnParticleCount) {
-        this.dataTracker.set(DESPAWN_PARTICLE_COUNT, despawnParticleCount);
+        this.entityData.set(DESPAWN_PARTICLE_COUNT, despawnParticleCount);
     }
 
     /**
      * Particle to be spawned as the entity despawns
      */
-    public ParticleEffect getDespawnParticle() {
-        return this.dataTracker.get(DESPAWN_PARTICLE);
+    public ParticleOptions getDespawnParticle() {
+        return this.entityData.get(DESPAWN_PARTICLE);
     }
 
     /**
      * Particle to be spawned as the entity despawns
      */
-    public void setDespawnParticle(ParticleEffect despawnParticle) {
-        this.dataTracker.set(DESPAWN_PARTICLE, despawnParticle);
+    public void setDespawnParticle(ParticleOptions despawnParticle) {
+        this.entityData.set(DESPAWN_PARTICLE, despawnParticle);
     }
 
     /**
      * Modifier that can be used to increase the expansion of the particle spread as the entity despawns, like expand the particle explosion that may appear
      */
     public float getDespawnParticleExpansion() {
-        return this.dataTracker.get(DESPAWN_PARTICLE_EXPANSION);
+        return this.entityData.get(DESPAWN_PARTICLE_EXPANSION);
     }
 
     /**
      * Modifier that can be used to increase the expansion of the particle spread as the entity despawns, like expand the particle explosion that may appear
      */
     public void setDespawnParticleExpansion(float despawnParticleExpansion) {
-        this.dataTracker.set(DESPAWN_PARTICLE_EXPANSION, despawnParticleExpansion);
+        this.entityData.set(DESPAWN_PARTICLE_EXPANSION, despawnParticleExpansion);
     }
 
     /**

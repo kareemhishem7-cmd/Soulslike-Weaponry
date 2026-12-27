@@ -1,13 +1,13 @@
 package net.soulsweaponry.items.armor;
 
-import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ArmorMaterial;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.client.renderer.armor.ChaosArmorRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import org.jetbrains.annotations.Nullable;
@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 
 public class ChaosHelmet extends ChaosCrown {
 
-    public ChaosHelmet(RegistryEntry<ArmorMaterial> material, Type type, Settings settings) {
+    public ChaosHelmet(Holder<ArmorMaterial> material, Type type, Properties settings) {
         super(material, type, settings);
     }
 
@@ -29,7 +29,7 @@ public class ChaosHelmet extends ChaosCrown {
             private GeoArmorRenderer<?> renderer;
 
             @Override
-            public <T extends LivingEntity> BipedEntityModel<?> getGeoArmorRenderer(@Nullable T livingEntity, ItemStack itemStack, @Nullable EquipmentSlot equipmentSlot, @Nullable BipedEntityModel<T> original) {
+            public <T extends LivingEntity> HumanoidModel<?> getGeoArmorRenderer(@Nullable T livingEntity, ItemStack itemStack, @Nullable EquipmentSlot equipmentSlot, @Nullable HumanoidModel<T> original) {
                 if (this.renderer == null) {
                     this.renderer = new ChaosArmorRenderer<ChaosHelmet>();
                 }
@@ -39,12 +39,12 @@ public class ChaosHelmet extends ChaosCrown {
     }
 
     @Override
-    public List<Text> getItemLore() {
+    public List<Component> getItemLore() {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.chaos_helm_lore_1").formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.chaos_helm_lore_2").formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.chaos_helm_lore_3").formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.chaos_helm_lore_4").formatted(Formatting.DARK_GRAY)
+                Component.translatable("tooltip.soulsweapons.chaos_helm_lore_1").withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.chaos_helm_lore_2").withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.chaos_helm_lore_3").withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.chaos_helm_lore_4").withStyle(ChatFormatting.DARK_GRAY)
         );
     }
 

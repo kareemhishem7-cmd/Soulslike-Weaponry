@@ -1,6 +1,6 @@
 package net.soulsweaponry.items.abilities;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.registry.ComponentRegistry;
 
 import java.util.Optional;

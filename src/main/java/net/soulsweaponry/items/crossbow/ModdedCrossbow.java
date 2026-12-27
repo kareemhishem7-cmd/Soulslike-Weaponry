@@ -2,14 +2,14 @@ package net.soulsweaponry.items.crossbow;
 
 import net.fabric_extras.ranged_weapon.api.CustomCrossbow;
 import net.fabric_extras.ranged_weapon.api.RangedConfig;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.BasicInfoAbility;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.items.abilities.IHasAbilities;
@@ -23,17 +23,17 @@ public abstract class ModdedCrossbow extends CustomCrossbow implements IHasAbili
 
     protected final List<IAbility> abilities = new ArrayList<>();
 
-    public ModdedCrossbow(Settings settings, RangedConfig rangedConfig, Supplier<Ingredient> repairIngredientSupplier) {
+    public ModdedCrossbow(Properties settings, RangedConfig rangedConfig, Supplier<Ingredient> repairIngredientSupplier) {
         super(settings, rangedConfig, repairIngredientSupplier);
-        List<Text> list = new ArrayList<>();
+        List<Component> list = new ArrayList<>();
         BasicInfoAbility pullSpeedAbility = new BasicInfoAbility(list);
         String pullBonus = String.format("%.2f", rangedConfig.pull_time_bonus());
         if (rangedConfig.pull_time_bonus() > 0) {
-            list.add(Text.translatable("tooltip.soulsweapons.slow_pull").formatted(Formatting.RED));
-            list.add(Text.translatable("tooltip.soulsweapons.slow_pull.1", pullBonus).formatted(Formatting.GRAY));
+            list.add(Component.translatable("tooltip.soulsweapons.slow_pull").withStyle(ChatFormatting.RED));
+            list.add(Component.translatable("tooltip.soulsweapons.slow_pull.1", pullBonus).withStyle(ChatFormatting.GRAY));
         } else if (rangedConfig.pull_time_bonus() < 0) {
-            list.add(Text.translatable("tooltip.soulsweapons.fast_pull").formatted(Formatting.WHITE));
-            list.add(Text.translatable("tooltip.soulsweapons.fast_pull.1", pullBonus).formatted(Formatting.GRAY));
+            list.add(Component.translatable("tooltip.soulsweapons.fast_pull").withStyle(ChatFormatting.WHITE));
+            list.add(Component.translatable("tooltip.soulsweapons.fast_pull.1", pullBonus).withStyle(ChatFormatting.GRAY));
         }
         this.addAbility(pullSpeedAbility);
     }
@@ -44,10 +44,10 @@ public abstract class ModdedCrossbow extends CustomCrossbow implements IHasAbili
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        if (this.isDisabled(user.getStackInHand(hand))) {
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+        if (this.isDisabled(user.getItemInHand(hand))) {
             this.notifyDisabled(user);
-            return TypedActionResult.fail(user.getStackInHand(hand));
+            return InteractionResultHolder.fail(user.getItemInHand(hand));
         }
         return super.use(world, user, hand);
     }

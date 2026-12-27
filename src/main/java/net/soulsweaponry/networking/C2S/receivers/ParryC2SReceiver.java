@@ -1,10 +1,10 @@
 package net.soulsweaponry.networking.C2S.receivers;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Hand;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IHasAbilities;
 import net.soulsweaponry.items.abilities.otherkeybind.Parry;
 import net.soulsweaponry.networking.C2S.packets.ParryC2S;
@@ -18,10 +18,10 @@ public class ParryC2SReceiver {
         if (server == null) {
             return;
         }
-        ServerPlayerEntity player = ctx.player();
+        ServerPlayer player = ctx.player();
         server.execute(() -> {
-            for (Hand hand : Hand.values()) {
-                ItemStack stack = player.getStackInHand(hand);
+            for (InteractionHand hand : InteractionHand.values()) {
+                ItemStack stack = player.getItemInHand(hand);
                 if (stack.getItem() instanceof IHasAbilities hasAbilities) {
                     Optional<Parry> op = hasAbilities.findAbility(Parry.class);
                     if (op.isPresent()) {

@@ -1,10 +1,10 @@
 package net.soulsweaponry.items.abilities.posthit;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.registry.DamageSourceRegistry;
 import net.soulsweaponry.util.WeaponUtil;
@@ -25,10 +25,10 @@ public record BonusMagicDamage(float bonusMagicDamage, float bonusPerLvl, float 
     @Override
     public void postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         float dmg = this.getBonusMagicDamage(stack);
-        if (target instanceof PlayerEntity) {
+        if (target instanceof Player) {
             dmg *= this.targetIsPlayerMod;
         }
-        target.damage(DamageSourceRegistry.create(attacker.getWorld(), DamageSourceRegistry.MAGIC_DAMAGE_BYPASS_COOLDOWN), dmg);
+        target.hurt(DamageSourceRegistry.create(attacker.level(), DamageSourceRegistry.MAGIC_DAMAGE_BYPASS_COOLDOWN), dmg);
     }
 
     public float getBonusMagicDamage(ItemStack stack) {
@@ -36,11 +36,11 @@ public record BonusMagicDamage(float bonusMagicDamage, float bonusPerLvl, float 
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.spellblade").formatted(Formatting.AQUA),
-                Text.translatable("tooltip.soulsweapons.spellblade.1", this.getBonusMagicDamage(stack)).formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.spellblade.2", String.format("%.1f", this.getBonusMagicDamage(stack) * this.targetIsPlayerMod)).formatted(Formatting.DARK_GRAY)
+                Component.translatable("tooltip.soulsweapons.spellblade").withStyle(ChatFormatting.AQUA),
+                Component.translatable("tooltip.soulsweapons.spellblade.1", this.getBonusMagicDamage(stack)).withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.spellblade.2", String.format("%.1f", this.getBonusMagicDamage(stack) * this.targetIsPlayerMod)).withStyle(ChatFormatting.DARK_GRAY)
         );
     }
 }

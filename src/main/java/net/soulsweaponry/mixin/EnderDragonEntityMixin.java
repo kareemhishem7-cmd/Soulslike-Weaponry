@@ -5,12 +5,11 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.soulsweaponry.registry.ItemRegistry;
 
-@Mixin(EnderDragonEntity.class)
+@Mixin(EnderDragon.class)
 public class EnderDragonEntityMixin {
 
     @Unique
@@ -19,9 +18,9 @@ public class EnderDragonEntityMixin {
     @Inject(at = @At("TAIL"), method = "updatePostDeath()V")
     protected void updatePostDeath(CallbackInfo info) {
         if (canDropSoul) {
-            ItemEntity soul = ((EnderDragonEntity)(Object)this).dropItem(ItemRegistry.LORD_SOUL_PURPLE);
+            ItemEntity soul = ((EnderDragon)(Object)this).spawnAtLocation(ItemRegistry.LORD_SOUL_PURPLE);
             if (soul != null) {
-                soul.setCovetedItem();
+                soul.setExtendedLifetime();
                 canDropSoul = false;
             }
         }

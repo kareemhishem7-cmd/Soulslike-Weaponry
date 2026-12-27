@@ -1,13 +1,13 @@
 package net.soulsweaponry.items.abilities.posthit;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.util.WeaponUtil;
@@ -44,12 +44,12 @@ public record FinalWounds(float killTriggerCap, float killChanceOverCap, float k
 
     @Override
     public float getBonusAttackDamage(Entity target, float baseAttackDamage, DamageSource damageSource) {
-        if (target instanceof LivingEntity living && damageSource.getAttacker() instanceof LivingEntity attacker) {
+        if (target instanceof LivingEntity living && damageSource.getEntity() instanceof LivingEntity attacker) {
             float ratio = living.getMaxHealth() >= this.missingHealthTriggerCap ? this.missingHealthChanceOverCap : this.missingHealthChanceUnderCap;
             if (attacker.getRandom().nextDouble() <= ratio) {
                 double missing = living.getMaxHealth() - living.getHealth();
                 return (float) Math.min(
-                        missing * (target instanceof PlayerEntity ? this.missingHealthPlayerMod : this.missingHealthMod),
+                        missing * (target instanceof Player ? this.missingHealthPlayerMod : this.missingHealthMod),
                         this.missingHealthMaxBonus
                 );
             }
@@ -58,14 +58,14 @@ public record FinalWounds(float killTriggerCap, float killChanceOverCap, float k
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.final_wounds").formatted(Formatting.DARK_PURPLE),
-                Text.translatable("tooltip.soulsweapons.final_wounds.1", String.format("%.1f", ConfigConstructor.mehrunes_razor_missing_health_chance_under_health_cap * 100) + "%").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.final_wounds.2", ConfigConstructor.mehrunes_razor_missing_health_max_bonus_damage).formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.final_wounds.3", String.format("%.1f", ConfigConstructor.mehrunes_razor_missing_health_chance_over_health_cap * 100) + "%", ConfigConstructor.mehrunes_razor_missing_health_trigger_cap).formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.final_wounds.4", String.format("%.2f", ConfigConstructor.mehrunes_razor_kill_chance_under_health_cap * 100) + "%").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.final_wounds.5", String.format("%.2f", ConfigConstructor.mehrunes_razor_kill_chance_over_health_cap * 100) + "%", ConfigConstructor.mehrunes_razor_kill_trigger_cap).formatted(Formatting.DARK_GRAY)
+                Component.translatable("tooltip.soulsweapons.final_wounds").withStyle(ChatFormatting.DARK_PURPLE),
+                Component.translatable("tooltip.soulsweapons.final_wounds.1", String.format("%.1f", ConfigConstructor.mehrunes_razor_missing_health_chance_under_health_cap * 100) + "%").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.final_wounds.2", ConfigConstructor.mehrunes_razor_missing_health_max_bonus_damage).withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.final_wounds.3", String.format("%.1f", ConfigConstructor.mehrunes_razor_missing_health_chance_over_health_cap * 100) + "%", ConfigConstructor.mehrunes_razor_missing_health_trigger_cap).withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.final_wounds.4", String.format("%.2f", ConfigConstructor.mehrunes_razor_kill_chance_under_health_cap * 100) + "%").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.final_wounds.5", String.format("%.2f", ConfigConstructor.mehrunes_razor_kill_chance_over_health_cap * 100) + "%", ConfigConstructor.mehrunes_razor_kill_trigger_cap).withStyle(ChatFormatting.DARK_GRAY)
         );
     }
 }

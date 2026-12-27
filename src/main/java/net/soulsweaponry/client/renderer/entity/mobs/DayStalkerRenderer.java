@@ -1,11 +1,11 @@
 package net.soulsweaponry.client.renderer.entity.mobs;
 
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.client.model.entity.mobs.DayStalkerModel;
 import net.soulsweaponry.entity.mobs.DayStalker;
 import net.soulsweaponry.util.CustomDeathHandler;
@@ -21,14 +21,14 @@ public class DayStalkerRenderer extends GeoEntityRenderer<DayStalker> {
     int[] rgbColorFour = {40, 34, 59};
     double[] translation = {0, 4, 0};
 
-    public DayStalkerRenderer(EntityRendererFactory.Context ctx) {
+    public DayStalkerRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new DayStalkerModel());
         this.shadowRadius = 1F;
     }
 
     @Override
-    public RenderLayer getRenderType(DayStalker animatable, Identifier texture, VertexConsumerProvider bufferSource, float partialTick) {
-        return RenderLayer.getEntityTranslucent(this.getTexture(animatable));
+    public RenderType getRenderType(DayStalker animatable, ResourceLocation texture, MultiBufferSource bufferSource, float partialTick) {
+        return RenderType.entityTranslucent(this.getTextureLocation(animatable));
     }
 
     @Override
@@ -48,9 +48,9 @@ public class DayStalkerRenderer extends GeoEntityRenderer<DayStalker> {
      */
 
     @Override
-    public void postRender(MatrixStack poseStack, DayStalker entity, BakedGeoModel model, VertexConsumerProvider bufferSource, @Nullable VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
+    public void postRender(PoseStack poseStack, DayStalker entity, BakedGeoModel model, MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
         super.postRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
-        CustomDeathHandler.renderDeathLight(entity, entity.getYaw(), partialTick, poseStack, this.translation, bufferSource, packedLight,
+        CustomDeathHandler.renderDeathLight(entity, entity.getYRot(), partialTick, poseStack, this.translation, bufferSource, packedLight,
                 entity.deathTicks, this.rgbColorOne, this.rgbColorTwo, this.rgbColorThree, this.rgbColorFour);
         //TODO test and see if all death animations should use this instead of normal render()
     }

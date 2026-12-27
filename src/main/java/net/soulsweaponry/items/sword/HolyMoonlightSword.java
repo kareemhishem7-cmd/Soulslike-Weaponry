@@ -1,6 +1,6 @@
 package net.soulsweaponry.items.sword;
 
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.TrickWeapon;
 import net.soulsweaponry.items.abilities.posthit.GivesEssence;
@@ -19,7 +19,7 @@ public class HolyMoonlightSword extends TrickWeapon {
             (int) ConfigConstructor.holy_moonlight_ability_essence_needed
     );
 
-    public HolyMoonlightSword(ToolMaterial toolMaterial, Settings settings) {
+    public HolyMoonlightSword(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.holy_moonlight_sword_damage, ConfigConstructor.holy_moonlight_sword_attack_speed, settings, ConfigConstructor.disable_use_holy_moonlight_sword,
                 ConfigConstructor.holy_moonlight_sword_righteous_base_undead_bonus_damage, ConfigConstructor.holy_moonlight_sword_righteous_undead_bonus_damage_per_level);
         this.addAbility(ESSENCE_BOOST_STATS, GIVES_ESSENCE);

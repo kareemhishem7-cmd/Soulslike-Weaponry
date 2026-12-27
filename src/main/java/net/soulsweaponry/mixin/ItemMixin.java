@@ -1,15 +1,19 @@
 package net.soulsweaponry.mixin;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.*;
-import net.minecraft.world.World;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.HasAbilitiesHooks;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.items.abilities.IHasAbilities;
@@ -31,12 +35,12 @@ import java.util.List;
  * for example also overrides onStoppedUsing and use methods, so abilities aren't called there.
  * <p>
  * This is the case for items like
- * <li> {@link net.minecraft.item.MiningToolItem} </li>
- * <li> {@link net.minecraft.item.MaceItem} </li>
- * <li> {@link net.minecraft.item.TridentItem} </li>
- * <li> {@link net.minecraft.item.RangedWeaponItem} </li>
- * <li> {@link net.minecraft.item.BowItem} </li>
- * <li> {@link net.minecraft.item.CrossbowItem} </li>
+ * <li> {@link net.minecraft.world.item.DiggerItem} </li>
+ * <li> {@link net.minecraft.world.item.MaceItem} </li>
+ * <li> {@link net.minecraft.world.item.TridentItem} </li>
+ * <li> {@link net.minecraft.world.item.ProjectileWeaponItem} </li>
+ * <li> {@link net.minecraft.world.item.BowItem} </li>
+ * <li> {@link net.minecraft.world.item.CrossbowItem} </li>
  * <li> and more... so keep that in mind! </li>
  * <p>
  * So far, only these mixins are made to address this problem, since some items with abilities extending
@@ -57,7 +61,7 @@ public class ItemMixin implements IHasAbilities {
     }
 
     @Inject(method = "appendTooltip", at = @At("HEAD"))
-    public void interceptAppendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type, CallbackInfo info) {
+    public void interceptAppendTooltip(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag type, CallbackInfo info) {
         this.appendTooltipAbilities(stack, tooltip);
     }
 
@@ -72,18 +76,18 @@ public class ItemMixin implements IHasAbilities {
     }
 
     @Inject(method = "use", at = @At("HEAD"), cancellable = true)
-    public void use(World world, PlayerEntity user, Hand hand, CallbackInfoReturnable<TypedActionResult<ItemStack>> info) {
+    public void use(Level world, Player user, InteractionHand hand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> info) {
         if (this.getAbilities().isEmpty()) {
             return;
         }
-        TypedActionResult<ItemStack> result = HasAbilitiesHooks.use(this, world, user, hand);
-        if (!result.getResult().equals(ActionResult.PASS)) {
+        InteractionResultHolder<ItemStack> result = HasAbilitiesHooks.use(this, world, user, hand);
+        if (!result.getResult().equals(InteractionResult.PASS)) {
             info.setReturnValue(result);
         }
     }
 
     @Inject(method = "onStoppedUsing", at = @At("HEAD"))
-    public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks, CallbackInfo info) {
+    public void onStoppedUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks, CallbackInfo info) {
         if (this.getAbilities().isEmpty()) {
             return;
         }
@@ -101,12 +105,12 @@ public class ItemMixin implements IHasAbilities {
     }
 
     @Inject(method = "getUseAction", at = @At("HEAD"), cancellable = true)
-    public void getUseAction(ItemStack stack, CallbackInfoReturnable<UseAction> info) {
+    public void getUseAction(ItemStack stack, CallbackInfoReturnable<UseAnim> info) {
         if (this.getAbilities().isEmpty()) {
             return;
         }
-        UseAction abilityAction = HasAbilitiesHooks.getUseAction(this, stack);
-        if (abilityAction != UseAction.NONE) {
+        UseAnim abilityAction = HasAbilitiesHooks.getUseAction(this, stack);
+        if (abilityAction != UseAnim.NONE) {
             info.setReturnValue(abilityAction);
         }
     }
@@ -123,18 +127,18 @@ public class ItemMixin implements IHasAbilities {
     }
 
     @Inject(method = "useOnEntity", at = @At("HEAD"), cancellable = true)
-    public void useOnEntity(ItemStack stack, PlayerEntity user, LivingEntity entity, Hand hand, CallbackInfoReturnable<ActionResult> info) {
+    public void useOnEntity(ItemStack stack, Player user, LivingEntity entity, InteractionHand hand, CallbackInfoReturnable<InteractionResult> info) {
         if (this.getAbilities().isEmpty()) {
             return;
         }
-        ActionResult result = HasAbilitiesHooks.useOnEntity(this, stack, user, entity, hand);
-        if (result != ActionResult.PASS) {
+        InteractionResult result = HasAbilitiesHooks.useOnEntity(this, stack, user, entity, hand);
+        if (result != InteractionResult.PASS) {
             info.setReturnValue(result);
         }
     }
 
     @Inject(method = "inventoryTick", at = @At("HEAD"))
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected, CallbackInfo info) {
+    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected, CallbackInfo info) {
         if (this.getAbilities().isEmpty()) {
             return;
         }
@@ -142,7 +146,7 @@ public class ItemMixin implements IHasAbilities {
     }
 
     @Inject(method = "finishUsing", at = @At("HEAD"))
-    public void finishUsing(ItemStack stack, World world, LivingEntity user, CallbackInfoReturnable<ItemStack> info) {
+    public void finishUsing(ItemStack stack, Level world, LivingEntity user, CallbackInfoReturnable<ItemStack> info) {
         if (this.getAbilities().isEmpty()) {
             return;
         }
@@ -150,7 +154,7 @@ public class ItemMixin implements IHasAbilities {
     }
 
     @Inject(method = "usageTick", at = @At("HEAD"))
-    public void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks, CallbackInfo info) {
+    public void usageTick(Level world, LivingEntity user, ItemStack stack, int remainingUseTicks, CallbackInfo info) {
         if (this.getAbilities().isEmpty()) {
             return;
         }

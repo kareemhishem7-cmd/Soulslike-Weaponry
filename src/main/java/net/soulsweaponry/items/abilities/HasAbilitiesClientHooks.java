@@ -1,23 +1,23 @@
 package net.soulsweaponry.items.abilities;
 
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.Hand;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 public final class HasAbilitiesClientHooks {
 
-    public static void useKeybindAbilityClient(IHasAbilities self, ClientWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {
+    public static void useKeybindAbilityClient(IHasAbilities self, ClientLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {
         if (self.isDisabled(stack)) {
             self.notifyDisabled(player);
             return;
         }
 
-        boolean sneaking = player.isSneaking();
-        boolean offhand = player.getOffHandStack().isOf(stack.getItem());
+        boolean sneaking = player.isShiftKeyDown();
+        boolean offhand = player.getOffhandItem().is(stack.getItem());
 
         List<IAbility> abilities = self.getAbilities();
 
@@ -59,7 +59,7 @@ public final class HasAbilitiesClientHooks {
         }
     }
 
-    public static void onAttackClickClient(IHasAbilities self, ClientWorld world, ItemStack stack, PlayerEntity player) {
+    public static void onAttackClickClient(IHasAbilities self, ClientLevel world, ItemStack stack, Player player) {
         if (self.isDisabled(stack)) {
             return;
         }

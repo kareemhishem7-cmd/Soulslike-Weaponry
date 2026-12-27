@@ -1,21 +1,26 @@
 package net.soulsweaponry.entity.ai.goal;
 
-import net.minecraft.block.Blocks;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.entity.projectile.SmallFireballEntity;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.math.*;
-import net.minecraft.world.World;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.SmallFireball;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.entity.mobs.DayStalker;
 import net.soulsweaponry.entity.mobs.NightProwler;
@@ -50,7 +55,7 @@ public class DayStalkerGoal extends MeleeAttackGoal {
     private boolean hasExploded;
     //private int flightTimer; Testing only
     private int changeFlightTargetTimer;
-    private Vec3d flightPosAdder;
+    private Vec3 flightPosAdder;
     private float flyY = 6f;
     private float fallDistance = 0;
 
@@ -73,11 +78,11 @@ public class DayStalkerGoal extends MeleeAttackGoal {
     */
 
     @Override
-    public boolean canStart() {
+    public boolean canUse() {
         if (this.boss.isFlying() && this.boss.getTarget() != null) {
             return true;
         }
-        return super.canStart();
+        return super.canUse();
     }
 
     @Override
@@ -100,7 +105,7 @@ public class DayStalkerGoal extends MeleeAttackGoal {
     }
 
     private void checkAndSetAttack(LivingEntity target) {
-        double distanceToEntity = this.boss.squaredDistanceTo(target);
+        double distanceToEntity = this.boss.distanceToSqr(target);
         int rand = this.boss.getRandom().nextInt(DayStalker.ATTACKS_LENGTH);
         DayStalker.Attacks attack = DayStalker.Attacks.values()[rand];
         switch (attack) {
@@ -172,7 +177,7 @@ public class DayStalkerGoal extends MeleeAttackGoal {
             return;
         }
         if (this.boss.isInitiatingPhaseTwo()) {
-            this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 255));
+            this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 255));
             return;
         }
         this.attackCooldown = Math.max(this.attackCooldown - 1, 0);
@@ -205,7 +210,7 @@ public class DayStalkerGoal extends MeleeAttackGoal {
             if (this.boss.isFlying()) {
                 this.moveAboveTarget(target);
             }
-            double distanceToEntity = this.boss.squaredDistanceTo(target);
+            double distanceToEntity = this.boss.distanceToSqr(target);
             if (this.attackCooldown <= 0 && this.boss.getAttackAnimation().equals(DayStalker.Attacks.IDLE)) {
                 this.checkAndSetAttack(target);
             }
@@ -281,7 +286,7 @@ public class DayStalkerGoal extends MeleeAttackGoal {
     private void tickPartnerSwitch() {
         int timer = Math.max(0, this.boss.flightTimer--);
         NightProwler partner;
-        if (!this.boss.getWorld().isClient && (partner = this.boss.getPartner((ServerWorld) this.boss.getWorld())) != null) {
+        if (!this.boss.level().isClientSide && (partner = this.boss.getPartner((ServerLevel) this.boss.level())) != null) {
             if (timer == 0) {
                 partner.setFlying(!partner.isFlying());
                 this.boss.setFlying(!this.boss.isFlying());
@@ -295,20 +300,20 @@ public class DayStalkerGoal extends MeleeAttackGoal {
         }
     }
 
-    private Vec3d randomizeVecAdder() {
-        return new Vec3d(this.boss.getRandom().nextBetween(3, 10) * (this.boss.getRandom().nextBoolean() ? -1 : 1), 0, this.boss.getRandom().nextBetween(3, 10) * (this.boss.getRandom().nextBoolean() ? -1 : 1));
+    private Vec3 randomizeVecAdder() {
+        return new Vec3(this.boss.getRandom().nextIntBetweenInclusive(3, 10) * (this.boss.getRandom().nextBoolean() ? -1 : 1), 0, this.boss.getRandom().nextIntBetweenInclusive(3, 10) * (this.boss.getRandom().nextBoolean() ? -1 : 1));
     }
 
     private void moveAboveTarget(LivingEntity target) {
-        this.boss.getLookControl().lookAt(target);
-        this.boss.lookAtEntity(target, this.boss.getMaxLookYawChange(), this.boss.getMaxLookPitchChange());
-        Vec3d vec3d = this.boss.getVelocity().multiply(0.8f, 0.6f, 0.8f);
+        this.boss.getLookControl().setLookAt(target);
+        this.boss.lookAt(target, this.boss.getHeadRotSpeed(), this.boss.getMaxHeadXRot());
+        Vec3 vec3d = this.boss.getDeltaMovement().multiply(0.8f, 0.6f, 0.8f);
         double d = vec3d.y;
         if (this.boss.getY() < target.getY() || this.boss.getY() < target.getY() + this.flyY) {
             d = Math.max(0.0, d);
             d += 0.3 - d * (double)0.6f;
         }
-        vec3d = new Vec3d(vec3d.x, d, vec3d.z);
+        vec3d = new Vec3(vec3d.x, d, vec3d.z);
         if (this.flightPosAdder != null) {
             this.changeFlightTargetTimer++;
             if (this.changeFlightTargetTimer >= 40) {
@@ -318,20 +323,20 @@ public class DayStalkerGoal extends MeleeAttackGoal {
         } else {
             this.flightPosAdder = this.randomizeVecAdder();
         }
-        Vec3d vec3d2 = new Vec3d(target.getX() - this.boss.getX() + this.flightPosAdder.x, 0.0, target.getZ() - this.boss.getZ() + this.flightPosAdder.z);
-        if (vec3d2.horizontalLengthSquared() > 9.0) {
-            Vec3d vec3d3 = vec3d2.normalize();
+        Vec3 vec3d2 = new Vec3(target.getX() - this.boss.getX() + this.flightPosAdder.x, 0.0, target.getZ() - this.boss.getZ() + this.flightPosAdder.z);
+        if (vec3d2.horizontalDistanceSqr() > 9.0) {
+            Vec3 vec3d3 = vec3d2.normalize();
             vec3d = vec3d.add(vec3d3.x * 0.3 - vec3d.x * 0.6, 0.0, vec3d3.z * 0.3 - vec3d.z * 0.6);
         }
-        this.boss.setVelocity(vec3d);
+        this.boss.setDeltaMovement(vec3d);
     }
 
     private void checkAndReset(int attackCooldown, int specialCooldown) {
         if (this.attackStatus > this.attackLength) {
             this.attackStatus = 0;
-            this.attackCooldown = MathHelper.floor((double)attackCooldown
+            this.attackCooldown = Mth.floor((double)attackCooldown
                     * (this.boss.isPhaseTwo() ? BossConfig.day_stalker_cooldown_modifier_phase_2 : BossConfig.day_stalker_cooldown_modifier_phase_1));
-            if (specialCooldown != 0) this.specialCooldown = MathHelper.floor((double)specialCooldown
+            if (specialCooldown != 0) this.specialCooldown = Mth.floor((double)specialCooldown
                     * (this.boss.isPhaseTwo() ? BossConfig.day_stalker_special_cooldown_modifier_phase_2 : BossConfig.day_stalker_special_cooldown_modifier_phase_1));
             this.attackLength = 0;
             this.boss.setAttackAnimation(DayStalker.Attacks.IDLE);
@@ -350,9 +355,9 @@ public class DayStalkerGoal extends MeleeAttackGoal {
         if (this.boss.isPartner(target) || target instanceof WarmthEntity) {
             return false;
         }
-        if (target.damage(this.boss.getWorld().getDamageSources().mobAttack(this.boss), this.getModifiedDamage(damage))) {
+        if (target.hurt(this.boss.level().damageSources().mobAttack(this.boss), this.getModifiedDamage(damage))) {
             if (this.boss.isEmpowered()) {
-                target.setOnFireFor(2);
+                target.igniteForSeconds(2);
             }
             return true;
         }
@@ -361,38 +366,38 @@ public class DayStalkerGoal extends MeleeAttackGoal {
 
     private void airCombustion(LivingEntity target) {
         this.attackStatus++;
-        if (this.attackStatus < 24 && target.getBlockPos() != null) {
+        if (this.attackStatus < 24 && target.blockPosition() != null) {
             this.boss.setTargetPos(new BlockPos(target.getBlockX(), target.getBlockY(), target.getBlockZ()));
         }
         this.boss.setChaseTarget(false);
-        this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 255));
-        this.boss.getLookControl().lookAt(this.boss.getTargetPos().toCenterPos());
+        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 255));
+        this.boss.getLookControl().setLookAt(this.boss.getTargetPos().getCenter());
         if (this.attackStatus == 25) {
-            Vec3d pos = Vec3d.ofCenter(this.boss.getTargetPos());
-            AirCombustion airCombustion = new AirCombustion(this.boss.getWorld(), this.boss, this.getModifiedDamage(35f), this.boss.isPhaseTwo() ? 5f : 3f, 12);
-            airCombustion.setPos(pos.x, pos.y, pos.z);
+            Vec3 pos = Vec3.atCenterOf(this.boss.getTargetPos());
+            AirCombustion airCombustion = new AirCombustion(this.boss.level(), this.boss, this.getModifiedDamage(35f), this.boss.isPhaseTwo() ? 5f : 3f, 12);
+            airCombustion.setPosRaw(pos.x, pos.y, pos.z);
             airCombustion.setEmpowered(this.boss.isEmpowered());
-            this.boss.getWorld().spawnEntity(airCombustion);
+            this.boss.level().addFreshEntity(airCombustion);
         }
         this.checkAndReset(15, 0);
     }
 
     private void decimate(LivingEntity target) {
         this.attackStatus++;
-        this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 255));
-        this.boss.getLookControl().lookAt(target);
+        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 255));
+        this.boss.getLookControl().setLookAt(target);
         if (this.attackStatus == 17) {
-            this.playSound(this.boss.getBlockPos(), SoundRegistry.DAY_STALKER_DECIMATE, 1f, 1f);
+            this.playSound(this.boss.blockPosition(), SoundRegistry.DAY_STALKER_DECIMATE, 1f, 1f);
         }
         if (this.attackStatus == 29) {
             if (this.isInMeleeRange(target)) {
                 if (this.damageTarget(target, 30f)) {
-                    target.addVelocity(0, 1D, 0);
+                    target.push(0, 1D, 0);
                 }
             }
             if (this.boss.isPhaseTwo()) {
-                float rotation = (float) Math.toDegrees(MathHelper.atan2(target.getZ() - this.boss.getZ(), target.getX() - this.boss.getX()));
-                WeaponUtil.doConsumerOnLine(this.boss.getWorld(), rotation, this.boss.getPos(), 4, 16, 1.25f, (Vec3d vec, Integer warmup, Float yaw) -> this.boss.getWorld().setBlockState(BlockPos.ofFloored(vec), Blocks.FIRE.getDefaultState()));
+                float rotation = (float) Math.toDegrees(Mth.atan2(target.getZ() - this.boss.getZ(), target.getX() - this.boss.getX()));
+                WeaponUtil.doConsumerOnLine(this.boss.level(), rotation, this.boss.position(), 4, 16, 1.25f, (Vec3 vec, Integer warmup, Float yaw) -> this.boss.level().setBlockAndUpdate(BlockPos.containing(vec), Blocks.FIRE.defaultBlockState()));
             }
         }
         if (this.attackStatus == 42) {
@@ -402,24 +407,24 @@ public class DayStalkerGoal extends MeleeAttackGoal {
         this.checkAndReset(30, 0);
     }
 
-    private void shootProjectile(LivingEntity target, ProjectileEntity projectile, SoundEvent sound) {
+    private void shootProjectile(LivingEntity target, Projectile projectile, SoundEvent sound) {
         double x = target.getX() - (this.boss.getX());
-        double y = target.getEyeY() - this.boss.getBodyY(1f);
+        double y = target.getEyeY() - this.boss.getY(1f);
         double z = target.getZ() - this.boss.getZ();
-        this.boss.getWorld().playSound(null, this.boss.getBlockPos(), sound, SoundCategory.HOSTILE, 1f, 1f);
-        if (target.getBlockPos() != null) this.boss.getWorld().playSound(null, target.getBlockPos(), sound, SoundCategory.HOSTILE, 1f, 1f);
-        projectile.setPos(this.boss.getX(), this.boss.getEyeY(), this.boss.getZ());
-        projectile.setVelocity(x, y, z, 1.5f, 1f);
-        this.boss.getWorld().spawnEntity(projectile);
+        this.boss.level().playSound(null, this.boss.blockPosition(), sound, SoundSource.HOSTILE, 1f, 1f);
+        if (target.blockPosition() != null) this.boss.level().playSound(null, target.blockPosition(), sound, SoundSource.HOSTILE, 1f, 1f);
+        projectile.setPosRaw(this.boss.getX(), this.boss.getEyeY(), this.boss.getZ());
+        projectile.shoot(x, y, z, 1.5f, 1f);
+        this.boss.level().addFreshEntity(projectile);
     }
 
     private void chaosStorm() {
         this.attackStatus++;
-        this.boss.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 5, 255));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 255));
         this.mob.getNavigation().stop();
         boolean phase2 = this.boss.isPhaseTwo();
         if (this.attackStatus == 18) {
-            this.playSound(this.boss.getBlockPos(), SoundEvents.ENTITY_GUARDIAN_ATTACK, 1f, 1f);
+            this.playSound(this.boss.blockPosition(), SoundEvents.GUARDIAN_ATTACK, 1f, 1f);
             int i = 0;
             List<BlockPos> list = new ArrayList<>();
             list.add(new BlockPos(0, 0, 0));
@@ -431,11 +436,11 @@ public class DayStalkerGoal extends MeleeAttackGoal {
                 BlockPos pos = new BlockPos(x, y, z);
                 for (BlockPos listPos : list) {
                     if (listPos != pos) {
-                        FlamePillar pillar = new FlamePillar(this.boss.getWorld(), this.boss, radius, i * 2, this.boss.isPhaseTwo() ? DamagingWarmupEntityEvents.SPAWN_MOLTEN_METAL : DamagingWarmupEntityEvents.SPAWN_FIRE);
+                        FlamePillar pillar = new FlamePillar(this.boss.level(), this.boss, radius, i * 2, this.boss.isPhaseTwo() ? DamagingWarmupEntityEvents.SPAWN_MOLTEN_METAL : DamagingWarmupEntityEvents.SPAWN_FIRE);
                         pillar.setOtherAttributes(new DamagingWarmupEntityEvents.OtherAttributes(this.getModifiedDamage(6f), 3f));
-                        pillar.setDamage(this.getModifiedDamage(48f));
-                        pillar.setPos(x, y, z);
-                        this.boss.getWorld().spawnEntity(pillar);
+                        pillar.setBaseDamage(this.getModifiedDamage(48f));
+                        pillar.setPosRaw(x, y, z);
+                        this.boss.level().addFreshEntity(pillar);
                         i++;
                     }
                 }
@@ -448,11 +453,11 @@ public class DayStalkerGoal extends MeleeAttackGoal {
         this.attackStatus++;
         this.mob.getNavigation().stop();
         if (this.attackStatus == 11 || this.attackStatus == 21) {
-            this.playSound(null, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1f, 1f);
+            this.playSound(null, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1f);
             if (this.isInMeleeRange(target)) {
                 this.damageTarget(target, 10f + (float)this.attackStatus/2f);
-                if (!this.boss.getWorld().isClient) {
-                    ParticleHandler.singleParticle(this.boss.getWorld(), ParticleTypes.SWEEP_ATTACK, target.getX(), target.getEyeY(), target.getZ(), 0, 0, 0);
+                if (!this.boss.level().isClientSide) {
+                    ParticleHandler.singleParticle(this.boss.level(), ParticleTypes.SWEEP_ATTACK, target.getX(), target.getEyeY(), target.getZ(), 0, 0, 0);
                 }
             }
             if (this.boss.isPhaseTwo()) {
@@ -460,11 +465,11 @@ public class DayStalkerGoal extends MeleeAttackGoal {
             }
         }
         if (this.attackStatus == 32) {
-            this.playSound(null, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1f, 0.75f);
+            this.playSound(null, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.75f);
             if (this.isInMeleeRange(target)) {
                 this.damageTarget(target, 25f);
-                if (!this.boss.getWorld().isClient) {
-                    ParticleHandler.singleParticle(this.boss.getWorld(), ParticleTypes.SWEEP_ATTACK, target.getX(), target.getEyeY(), target.getZ(), 0, 0, 0);
+                if (!this.boss.level().isClientSide) {
+                    ParticleHandler.singleParticle(this.boss.level(), ParticleTypes.SWEEP_ATTACK, target.getX(), target.getEyeY(), target.getZ(), 0, 0, 0);
                 }
             }
             if (this.boss.isPhaseTwo()) {
@@ -477,22 +482,22 @@ public class DayStalkerGoal extends MeleeAttackGoal {
     private void shootSunlight(LivingEntity target, int typeIndex, float damage, int rotationDegrees) {
         if (typeIndex == 0) {
             MoonlightProjectile projectile = this.getMoonlightProjectile(EntityRegistry.SUNLIGHT_PROJECTILE_SMALL, damage, rotationDegrees, 15, 30, 2, 20);
-            this.shootProjectile(target, projectile, SoundEvents.ENTITY_BLAZE_SHOOT);
+            this.shootProjectile(target, projectile, SoundEvents.BLAZE_SHOOT);
         } else if (typeIndex == 1) {
             MoonlightProjectile projectile = this.getMoonlightProjectile(EntityRegistry.SUNLIGHT_PROJECTILE_BIG, damage, rotationDegrees, 30, 75, 2, 40);
-            this.shootProjectile(target, projectile, SoundEvents.ENTITY_BLAZE_SHOOT);
+            this.shootProjectile(target, projectile, SoundEvents.BLAZE_SHOOT);
         } else {
             MoonlightProjectile projectile = this.getMoonlightProjectile(EntityRegistry.VERTICAL_SUNLIGHT_PROJECTILE, damage, rotationDegrees, 30, 150, 5, 60);
             projectile.setDespawnParticleExpansion(0.5f);
-            this.shootProjectile(target, projectile, SoundEvents.ENTITY_BLAZE_SHOOT);
+            this.shootProjectile(target, projectile, SoundEvents.BLAZE_SHOOT);
         }
     }
 
     private MoonlightProjectile getMoonlightProjectile(EntityType<? extends MoonlightProjectile> type, float damage, int rotationDegrees, int maxAge, int explosionParticleCount, int trailParticleCount, int fireTicksApplied) {
-        MoonlightProjectile projectile = new MoonlightProjectile(type, this.boss.getWorld(), this.boss);
+        MoonlightProjectile projectile = new MoonlightProjectile(type, this.boss.level(), this.boss);
         if (this.boss.isEmpowered()) projectile.setAppliedEffectDuration(fireTicksApplied);
         projectile.setAgeAndPoints(maxAge, explosionParticleCount, (byte) trailParticleCount);
-        projectile.setDamage(this.getModifiedDamage(damage));
+        projectile.setBaseDamage(this.getModifiedDamage(damage));
         projectile.setModelRotation(rotationDegrees);
         projectile.setDespawnParticle(ParticleTypes.FLAME);
         projectile.setTrailParticle(ParticleTypes.WAX_ON);
@@ -501,38 +506,38 @@ public class DayStalkerGoal extends MeleeAttackGoal {
 
     private void flamethrower(LivingEntity target, double distance) {
         this.attackStatus++;
-        if (this.attackStatus >= 20 && this.attackStatus < 65 && target.getBlockPos() != null) {
+        if (this.attackStatus >= 20 && this.attackStatus < 65 && target.blockPosition() != null) {
             BlockPos targetPos;
             double length = 260D;
             if (distance < length) {
-                this.boss.setFlamethrowerTarget(target.getBlockPos());
-                targetPos = new BlockPos(target.getBlockX(), (int) target.getBodyY(0.5D), target.getBlockZ());
+                this.boss.setFlamethrowerTarget(target.blockPosition());
+                targetPos = new BlockPos(target.getBlockX(), (int) target.getY(0.5D), target.getBlockZ());
             } else {
                 double x = target.getBlockX() - this.boss.getBlockX();
-                double y = target.getBodyY(0.5D) - this.boss.getBlockY();
+                double y = target.getY(0.5D) - this.boss.getBlockY();
                 double z = target.getBlockZ() - this.boss.getBlockZ();
-                int newX = MathHelper.floor(this.getPointBetweenTwoPos(length, distance, x, this.boss.getBlockX()));
-                int newY = MathHelper.ceil(this.getPointBetweenTwoPos(length, distance, y, this.boss.getBlockY()));
-                int newZ = MathHelper.floor(this.getPointBetweenTwoPos(length, distance, z, this.boss.getBlockZ()));
+                int newX = Mth.floor(this.getPointBetweenTwoPos(length, distance, x, this.boss.getBlockX()));
+                int newY = Mth.ceil(this.getPointBetweenTwoPos(length, distance, y, this.boss.getBlockY()));
+                int newZ = Mth.floor(this.getPointBetweenTwoPos(length, distance, z, this.boss.getBlockZ()));
                 targetPos = new BlockPos(newX, newY, newZ);
                 this.boss.setFlamethrowerTarget(targetPos);
             }
             this.boss.setParticleState(1);
             if (this.attackStatus % 4 == 0) {
-                Box box = new Box(targetPos.toCenterPos(), this.boss.getPos()).expand(1D);
-                for (Entity entity : this.boss.getWorld().getOtherEntities(this.boss, box)) {
+                AABB box = new AABB(targetPos.getCenter(), this.boss.position()).inflate(1D);
+                for (Entity entity : this.boss.level().getEntities(this.boss, box)) {
                     if (entity instanceof LivingEntity living && !this.boss.isPartner(living)) {
-                        living.damage(this.boss.getDamageSources().magic(), this.getModifiedDamage(this.boss.isPhaseTwo() ? 2f : 1f));
-                        living.setOnFireFor(3);
+                        living.hurt(this.boss.damageSources().magic(), this.getModifiedDamage(this.boss.isPhaseTwo() ? 2f : 1f));
+                        living.igniteForSeconds(3);
                     }
                 }
-                this.playSound(targetPos, SoundEvents.ENTITY_BLAZE_SHOOT, 0.9f, 1f);
+                this.playSound(targetPos, SoundEvents.BLAZE_SHOOT, 0.9f, 1f);
             }
             if (this.boss.isPhaseTwo()) {
                 for (int frame : this.flamethrowerMeleeFrames) {
                     if (this.attackStatus == frame) {
                         this.aoeMelee(target, distance, 2D, 15f);
-                        this.playSound(null, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1f, 1f);
+                        this.playSound(null, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1f);
                     }
                 }
             }
@@ -566,10 +571,10 @@ public class DayStalkerGoal extends MeleeAttackGoal {
      * @param vecToTarget Vector between the boss and target
      * @return A rounded Block Position
      */
-    private BlockPos getPosBetweenTwoPos(double maxDistance, double currentDistance, Vec3d vecToTarget) {
-        int newX = MathHelper.floor(this.getPointBetweenTwoPos(maxDistance, currentDistance, vecToTarget.getX(), this.boss.getBlockX()));
-        int newY = MathHelper.floor(this.getPointBetweenTwoPos(maxDistance, currentDistance, vecToTarget.getY(), this.boss.getBlockY()));
-        int newZ = MathHelper.floor(this.getPointBetweenTwoPos(maxDistance, currentDistance, vecToTarget.getZ(), this.boss.getBlockZ()));
+    private BlockPos getPosBetweenTwoPos(double maxDistance, double currentDistance, Vec3 vecToTarget) {
+        int newX = Mth.floor(this.getPointBetweenTwoPos(maxDistance, currentDistance, vecToTarget.x(), this.boss.getBlockX()));
+        int newY = Mth.floor(this.getPointBetweenTwoPos(maxDistance, currentDistance, vecToTarget.y(), this.boss.getBlockY()));
+        int newZ = Mth.floor(this.getPointBetweenTwoPos(maxDistance, currentDistance, vecToTarget.z(), this.boss.getBlockZ()));
         return new BlockPos(newX, newY, newZ);
     }
 
@@ -583,17 +588,17 @@ public class DayStalkerGoal extends MeleeAttackGoal {
      * @param damage Damage to be done to all entities in the box
      */
     private void aoeMelee(LivingEntity target, double distanceToTarget, double expansion, float damage) {
-        double maxDistance = this.boss.squaredDistanceTo(target);
+        double maxDistance = this.boss.distanceToSqr(target);
         BlockPos pos;
         if (this.isInMeleeRange(target)) {
-            pos = target.getBlockPos();
+            pos = target.blockPosition();
         } else {
             double x = target.getBlockX() - this.boss.getBlockX();
             double y = target.getEyeY() - this.boss.getBlockY();
             double z = target.getBlockZ() - this.boss.getBlockZ();
-            pos = this.getPosBetweenTwoPos(maxDistance, distanceToTarget, new Vec3d(x, y, z));
+            pos = this.getPosBetweenTwoPos(maxDistance, distanceToTarget, new Vec3(x, y, z));
         }
-        for (Entity entity : this.boss.getWorld().getOtherEntities(this.boss, new Box(pos).expand(expansion))) {
+        for (Entity entity : this.boss.level().getEntities(this.boss, new AABB(pos).inflate(expansion))) {
             if (entity instanceof LivingEntity living) {
                 this.damageTarget(living, damage);
             }
@@ -620,20 +625,20 @@ public class DayStalkerGoal extends MeleeAttackGoal {
         if (!phase2) {
             if (this.attackStatus >= 20 && this.attackStatus <= 40 && this.attackStatus % 4 == 0) {
                 double f = target.getX() - this.boss.getX();
-                double g = target.getBodyY(0.5) - (this.boss.getEyeY() + 1.5D);
+                double g = target.getY(0.5) - (this.boss.getEyeY() + 1.5D);
                 double h = target.getZ() - this.boss.getZ();
-                UntargetableFireball fireballEntity = new UntargetableFireball(this.boss.getWorld(), this.boss, new Vec3d(f, g, h), 2);
-                fireballEntity.setPosition(this.boss.getX(), this.boss.getEyeY() + 1D, fireballEntity.getZ());
-                this.boss.getWorld().spawnEntity(fireballEntity);
+                UntargetableFireball fireballEntity = new UntargetableFireball(this.boss.level(), this.boss, new Vec3(f, g, h), 2);
+                fireballEntity.setPos(this.boss.getX(), this.boss.getEyeY() + 1D, fireballEntity.getZ());
+                this.boss.level().addFreshEntity(fireballEntity);
             }
         } else {
             this.boss.getNavigation().stop();
             if (this.attackStatus == 15) {
-                GrowingFireball fireballEntity = new GrowingFireball(this.boss.getWorld(), this.boss);
-                fireballEntity.setPosition(this.boss.getX(), this.boss.getEyeY() + 4D, this.boss.getZ());
-                fireballEntity.setTargetUuid(target.getUuid());
+                GrowingFireball fireballEntity = new GrowingFireball(this.boss.level(), this.boss);
+                fireballEntity.setPos(this.boss.getX(), this.boss.getEyeY() + 4D, this.boss.getZ());
+                fireballEntity.setTargetUuid(target.getUUID());
                 fireballEntity.setRadiusGrowth(5f / (float) fireballEntity.getMaxAge());
-                this.boss.getWorld().spawnEntity(fireballEntity);
+                this.boss.level().addFreshEntity(fireballEntity);
             }
         }
         this.checkAndReset(phase2 ? 20 : 80, phase2 ? 160 : 0);
@@ -644,15 +649,15 @@ public class DayStalkerGoal extends MeleeAttackGoal {
         this.boss.getNavigation().stop();
         for (int i = 0; i < (this.boss.isPhaseTwo() ? 2 : 1); i++) {
             double x = target.getX() - (this.boss.getX());
-            double y = target.getEyeY() - this.boss.getBodyY(1f);
+            double y = target.getEyeY() - this.boss.getY(1f);
             double z = target.getZ() - this.boss.getZ();
-            Vec3d vec3d = this.boss.getRotationVec(1.0f);
-            SmallFireballEntity fireball = new SmallFireballEntity(this.boss.getWorld(), this.boss.getX(), this.boss.getY(), this.boss.getZ(), new Vec3d(x, y, z));
-            fireball.setPosition(this.boss.getX() + vec3d.x * this.boss.getRandom().nextInt(6) * (this.boss.getRandom().nextBoolean() ? -1 : 1),
-                    this.boss.getBodyY(0.5) + this.boss.getRandom().nextInt(4) - 1,
+            Vec3 vec3d = this.boss.getViewVector(1.0f);
+            SmallFireball fireball = new SmallFireball(this.boss.level(), this.boss.getX(), this.boss.getY(), this.boss.getZ(), new Vec3(x, y, z));
+            fireball.setPos(this.boss.getX() + vec3d.x * this.boss.getRandom().nextInt(6) * (this.boss.getRandom().nextBoolean() ? -1 : 1),
+                    this.boss.getY(0.5) + this.boss.getRandom().nextInt(4) - 1,
                     this.boss.getZ() + vec3d.z * this.boss.getRandom().nextInt(6) * (this.boss.getRandom().nextBoolean() ? -1 : 1));
-            this.boss.getWorld().spawnEntity(fireball);
-            if (this.attackStatus % 4 == 0) this.boss.getWorld().playSound(null, this.boss.getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.HOSTILE, 1f, 1f);
+            this.boss.level().addFreshEntity(fireball);
+            if (this.attackStatus % 4 == 0) this.boss.level().playSound(null, this.boss.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1f, 1f);
         }
         this.checkAndReset(40, 0);
     }
@@ -691,12 +696,12 @@ public class DayStalkerGoal extends MeleeAttackGoal {
     }
 
     public void aoe(double expansion, float damage, float knockback) {
-        for (Entity entity : this.boss.getWorld().getOtherEntities(this.boss, this.boss.getBoundingBox().expand(expansion))) {
+        for (Entity entity : this.boss.level().getEntities(this.boss, this.boss.getBoundingBox().inflate(expansion))) {
             if (entity instanceof LivingEntity target) {
                 if (this.damageTarget(target, damage) && knockback > 0) {
                     double x = target.getX() - this.boss.getX();
                     double z = target.getZ() - this.boss.getZ();
-                    target.takeKnockback(knockback, -x, -z);
+                    target.knockback(knockback, -x, -z);
                 }
             }
         }
@@ -709,7 +714,7 @@ public class DayStalkerGoal extends MeleeAttackGoal {
             this.playSound(null, SoundRegistry.DAY_STALKER_RADIANCE, 1f, 1f);
         }
         if (this.attackStatus == 80) {
-            CustomDeathHandler.deathExplosionEvent(this.boss.getWorld(), this.boss.getPos(), SoundRegistry.DAWNBREAKER_EVENT, ParticleTypes.LARGE_SMOKE, ParticleTypes.FLAME);
+            CustomDeathHandler.deathExplosionEvent(this.boss.level(), this.boss.position(), SoundRegistry.DAWNBREAKER_EVENT, ParticleTypes.LARGE_SMOKE, ParticleTypes.FLAME);
             this.aoe(4D, 60f, 4f);
         }
         this.checkAndReset(40, 140);
@@ -718,14 +723,14 @@ public class DayStalkerGoal extends MeleeAttackGoal {
     private void warmth() {
         this.attackStatus++;
         if (this.attackStatus == 84) {
-            this.boss.getWorld().playSound(null, this.boss.getBlockPos(), SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.HOSTILE, 1f, 1f);
+            this.boss.level().playSound(null, this.boss.blockPosition(), SoundEvents.LAVA_EXTINGUISH, SoundSource.HOSTILE, 1f, 1f);
             for (int i = 0; i < 4; i++) {
-                WarmthEntity entity = new WarmthEntity(EntityRegistry.WARMTH_ENTITY, this.boss.getWorld());
-                Vec3d pos = new Vec3d(this.boss.getX() + this.boss.getRandom().nextBetween(2, 5) * (this.boss.getRandom().nextBoolean() ? -1 : 1),
+                WarmthEntity entity = new WarmthEntity(EntityRegistry.WARMTH_ENTITY, this.boss.level());
+                Vec3 pos = new Vec3(this.boss.getX() + this.boss.getRandom().nextIntBetweenInclusive(2, 5) * (this.boss.getRandom().nextBoolean() ? -1 : 1),
                         this.boss.getY() + this.boss.getRandom().nextInt(4) + 2,
-                        this.boss.getZ() + this.boss.getRandom().nextBetween(2, 5) * (this.boss.getRandom().nextBoolean() ? -1 : 1));
-                entity.setPosition(this.getAirBlockPos(pos, 0));
-                this.boss.getWorld().spawnEntity(entity);
+                        this.boss.getZ() + this.boss.getRandom().nextIntBetweenInclusive(2, 5) * (this.boss.getRandom().nextBoolean() ? -1 : 1));
+                entity.setPos(this.getAirBlockPos(pos, 0));
+                this.boss.level().addFreshEntity(entity);
             }
         }
         this.checkAndReset(20, 160);
@@ -735,17 +740,17 @@ public class DayStalkerGoal extends MeleeAttackGoal {
         this.attackStatus++;
         this.boss.getNavigation().stop();
         if (this.attackStatus == 1) {
-            this.boss.getWorld().playSound(null, this.boss.getBlockPos(), SoundRegistry.OVERHEAT_CHARGE_EVENT, SoundCategory.HOSTILE, 1f, 1f);
-            this.boss.getWorld().playSound(null, target.getBlockPos(), SoundRegistry.OVERHEAT_CHARGE_EVENT, SoundCategory.HOSTILE, 1f, 1f);
+            this.boss.level().playSound(null, this.boss.blockPosition(), SoundRegistry.OVERHEAT_CHARGE_EVENT, SoundSource.HOSTILE, 1f, 1f);
+            this.boss.level().playSound(null, target.blockPosition(), SoundRegistry.OVERHEAT_CHARGE_EVENT, SoundSource.HOSTILE, 1f, 1f);
         }
         if (this.attackStatus <= 57) {
             this.targetMaxY = Math.min(target.getY(), this.boss.getY());
-            this.attackRotation = (float) Math.toDegrees(MathHelper.atan2(target.getZ() - this.boss.getZ(), target.getX() - this.boss.getX()));
+            this.attackRotation = (float) Math.toDegrees(Mth.atan2(target.getZ() - this.boss.getZ(), target.getX() - this.boss.getX()));
         }
         if (this.attackStatus == 67 && this.attackRotation != 0 && this.targetMaxY != 0) {
             float yaw = this.attackRotation;
-            Vec3d origin = this.boss.getPos();
-            World world = this.boss.getWorld();
+            Vec3 origin = this.boss.position();
+            Level world = this.boss.level();
             double maxYOffset = 10;
             int amount = 20;
             float spacing = 2f;
@@ -753,12 +758,12 @@ public class DayStalkerGoal extends MeleeAttackGoal {
 
             // right direction from yaw
             float rad = (float) Math.toRadians(yaw);
-            Vec3d forward = new Vec3d(Math.cos(rad), 0, Math.sin(rad));
-            Vec3d rightDir = forward.crossProduct(new Vec3d(0, 1, 0)).normalize();
+            Vec3 forward = new Vec3(Math.cos(rad), 0, Math.sin(rad));
+            Vec3 rightDir = forward.cross(new Vec3(0, 1, 0)).normalize();
 
             // loop offsets
             for (int i = -spreadCount; i <= spreadCount; i++) {
-                Vec3d start = origin.add(rightDir.multiply(i * spacing)); // flip with -i
+                Vec3 start = origin.add(rightDir.scale(i * spacing)); // flip with -i
                 int finalI = i;
                 WeaponUtil.doConsumerOnLine(world, yaw, start, maxYOffset, amount, spacing, ((vec3d, warmup, y) -> this.spawnFlamePillar(vec3d, -6 + Math.abs(finalI * 6), y)));
             }
@@ -770,22 +775,22 @@ public class DayStalkerGoal extends MeleeAttackGoal {
         this.attackStatus++;
         this.boss.getNavigation().stop();
         if (this.attackStatus == 23) {
-            this.playSound(null, SoundEvents.ENTITY_BLAZE_SHOOT, 1f, 1f);
+            this.playSound(null, SoundEvents.BLAZE_SHOOT, 1f, 1f);
             this.boss.setFlying(true);
-            this.boss.addVelocity(0, 0.75f, 0);
+            this.boss.push(0, 0.75f, 0);
         }
         if (this.attackStatus == 69) {
             this.boss.setFlying(false);
-            this.boss.setVelocity(0, -2f, 0);
+            this.boss.setDeltaMovement(0, -2f, 0);
         }
         if (this.attackStatus >= 70 && this.attackStatus <= 100) {
-            if (this.boss.isOnGround() && !this.hasExploded) {
-                this.boss.getWorld().createExplosion(this.boss, this.boss.getX(), this.boss.getY(), this.boss.getZ(), 6f, World.ExplosionSourceType.TRIGGER);
+            if (this.boss.onGround() && !this.hasExploded) {
+                this.boss.level().explode(this.boss, this.boss.getX(), this.boss.getY(), this.boss.getZ(), 6f, Level.ExplosionInteraction.TRIGGER);
                 this.hasExploded = true;
             }
         }
         if (this.attackStatus == 125) {
-            this.boss.getWorld().createExplosion(this.boss, this.boss.getX(), this.boss.getY(), this.boss.getZ(), 8f, World.ExplosionSourceType.TRIGGER);
+            this.boss.level().explode(this.boss, this.boss.getX(), this.boss.getY(), this.boss.getZ(), 8f, Level.ExplosionInteraction.TRIGGER);
         }
         this.checkAndReset(30, 0);
     }
@@ -794,34 +799,34 @@ public class DayStalkerGoal extends MeleeAttackGoal {
         this.attackStatus++;
         this.boss.getNavigation().stop();
         if (this.attackStatus == 23) {
-            this.playSound(null, SoundEvents.ENTITY_BLAZE_SHOOT, 1f, 1f);
+            this.playSound(null, SoundEvents.BLAZE_SHOOT, 1f, 1f);
             this.playSound(null, SoundRegistry.NIGHT_PROWLER_SCREAM, 1f, 1f);
             this.boss.setFlying(true);
             this.flyY = 30f;
-            this.boss.addVelocity(0, 1.5f, 0);
+            this.boss.push(0, 1.5f, 0);
         }
         if (this.attackStatus == 142) {
             this.boss.setFlying(false);
-            this.boss.setVelocity(0, -3f, 0);
+            this.boss.setDeltaMovement(0, -3f, 0);
         }
         if (this.boss.fallDistance > this.fallDistance) {
             this.fallDistance = this.boss.fallDistance;
         }
         if (this.attackStatus >= 146 && this.attackStatus <= 190) {
-            if (this.boss.isOnGround() && !this.hasExploded) {
+            if (this.boss.onGround() && !this.hasExploded) {
                 float power = 20 + this.fallDistance;
                 float expansion = this.fallDistance/2.5f;
-                Box box = this.boss.getBoundingBox().expand(expansion);
-                for (Entity targets : this.boss.getWorld().getOtherEntities(this.boss, box)) {
+                AABB box = this.boss.getBoundingBox().inflate(expansion);
+                for (Entity targets : this.boss.level().getEntities(this.boss, box)) {
                     if (targets instanceof LivingEntity livingEntity) {
                         this.damageTarget(livingEntity, power);
                     }
                 }
-                WeaponUtil.doConsumerOnCircle(this.boss.getWorld(), this.boss.getYaw(), this.boss.getPos(), 10, 10, new Vec2f(1.5f, 1.75f), ((vec3d, warmup, yaw) -> this.spawnFlamePillar(vec3d, warmup - 6, yaw)));
-                this.boss.getWorld().playSound(null, this.boss.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 1f, 1f);
+                WeaponUtil.doConsumerOnCircle(this.boss.level(), this.boss.getYRot(), this.boss.position(), 10, 10, new Vec2(1.5f, 1.75f), ((vec3d, warmup, yaw) -> this.spawnFlamePillar(vec3d, warmup - 6, yaw)));
+                this.boss.level().playSound(null, this.boss.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1f, 1f);
                 float pDistance = this.fallDistance >= 10 ? this.fallDistance/10 : 1;
-                if (!this.boss.getWorld().isClient) {
-                    ParticleHandler.particleOutburstMap(this.boss.getWorld(), MathHelper.floor(200 * pDistance), this.boss.getX(), this.boss.getY(), this.boss.getZ(), ParticleEvents.DEFAULT_GRAND_SKYFALL_MAP, pDistance);
+                if (!this.boss.level().isClientSide) {
+                    ParticleHandler.particleOutburstMap(this.boss.level(), Mth.floor(200 * pDistance), this.boss.getX(), this.boss.getY(), this.boss.getZ(), ParticleEvents.DEFAULT_GRAND_SKYFALL_MAP, pDistance);
                 }
                 this.hasExploded = true;
             }
@@ -839,39 +844,39 @@ public class DayStalkerGoal extends MeleeAttackGoal {
         if (this.attackStatus == 29) {
             BlockPos targetPos;
             if (distance < maxDistance) {
-                targetPos = target.getBlockPos();
+                targetPos = target.blockPosition();
             } else {
                 double x = target.getBlockX() - this.boss.getBlockX();
                 double y = target.getEyeY() - this.boss.getBlockY();
                 double z = target.getBlockZ() - this.boss.getBlockZ();
-                int newX = MathHelper.floor(this.getPointBetweenTwoPos(maxDistance, distance, x, this.boss.getBlockX()));
-                int newY = MathHelper.floor(this.getPointBetweenTwoPos(maxDistance, distance, y, this.boss.getBlockY()));
-                int newZ = MathHelper.floor(this.getPointBetweenTwoPos(maxDistance, distance, z, this.boss.getBlockZ()));
+                int newX = Mth.floor(this.getPointBetweenTwoPos(maxDistance, distance, x, this.boss.getBlockX()));
+                int newY = Mth.floor(this.getPointBetweenTwoPos(maxDistance, distance, y, this.boss.getBlockY()));
+                int newZ = Mth.floor(this.getPointBetweenTwoPos(maxDistance, distance, z, this.boss.getBlockZ()));
                 targetPos = new BlockPos(newX, newY, newZ);
             }
-            Box box = new Box(targetPos.toCenterPos(), this.boss.getPos()).expand(1D);
-            for (Entity entity : this.boss.getWorld().getOtherEntities(this.boss, box)) {
+            AABB box = new AABB(targetPos.getCenter(), this.boss.position()).inflate(1D);
+            for (Entity entity : this.boss.level().getEntities(this.boss, box)) {
                 if (entity instanceof LivingEntity living) {
                     this.damageTarget(living, 20f);
                     double x = target.getX() - (this.boss.getX());
                     double z = target.getZ() - this.boss.getZ();
-                    target.takeKnockback(3F, x, z);
+                    target.knockback(3F, x, z);
                 }
             }
             this.playSound(targetPos, SoundRegistry.DAY_STALKER_PULL, 1f, 1f);
         }
         if (this.attackStatus == 43) {
-            Vec3d vec3d = this.boss.getRotationVec(1.0f);
-            Vec3d pos = new Vec3d(this.boss.getBlockX() + vec3d.x * 3, this.boss.getBlockY(), this.boss.getBlockZ() + vec3d.z * 3);
-            BlockPos blockPos = BlockPos.ofFloored(pos);
-            if (!this.boss.getWorld().isClient) {
-                ParticleHandler.particleOutburstMap(this.boss.getWorld(), 150, pos.getX(), pos.getY(), pos.getZ(), ParticleEvents.DARKIN_BLADE_SLAM_MAP, 1f);
+            Vec3 vec3d = this.boss.getViewVector(1.0f);
+            Vec3 pos = new Vec3(this.boss.getBlockX() + vec3d.x * 3, this.boss.getBlockY(), this.boss.getBlockZ() + vec3d.z * 3);
+            BlockPos blockPos = BlockPos.containing(pos);
+            if (!this.boss.level().isClientSide) {
+                ParticleHandler.particleOutburstMap(this.boss.level(), 150, pos.x(), pos.y(), pos.z(), ParticleEvents.DARKIN_BLADE_SLAM_MAP, 1f);
             }
-            this.playSound(blockPos, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1f, 1f);
+            this.playSound(blockPos, SoundEvents.GENERIC_EXPLODE.value(), 1f, 1f);
             if (this.boss.isPhaseTwo()) {
-                this.spawnFlamePillar(pos, -6, this.boss.getYaw());
+                this.spawnFlamePillar(pos, -6, this.boss.getYRot());
             }
-            for (Entity entity : this.boss.getWorld().getOtherEntities(this.boss, new Box(blockPos).expand(3D))) {
+            for (Entity entity : this.boss.level().getEntities(this.boss, new AABB(blockPos).inflate(3D))) {
                 if (entity instanceof LivingEntity living) {
                     this.damageTarget(living, 25f);
                 }
@@ -888,12 +893,12 @@ public class DayStalkerGoal extends MeleeAttackGoal {
      * @param pitch Pitch
      */
     private void playSound(@Nullable  BlockPos pos, SoundEvent sound, float volume, float pitch) {
-        if (pos == null) pos = this.boss.getBlockPos();
-        this.boss.getWorld().playSound(null, pos, sound, SoundCategory.HOSTILE, volume, pitch);
+        if (pos == null) pos = this.boss.blockPosition();
+        this.boss.level().playSound(null, pos, sound, SoundSource.HOSTILE, volume, pitch);
     }
 
-    private Vec3d getAirBlockPos(Vec3d start, int counter) {
-        if (this.boss.getWorld().getBlockState(BlockPos.ofFloored(start)).isAir() || counter >= 5) {
+    private Vec3 getAirBlockPos(Vec3 start, int counter) {
+        if (this.boss.level().getBlockState(BlockPos.containing(start)).isAir() || counter >= 5) {
             return start;
         } else {
             return getAirBlockPos(start.add(0, 1, 0), counter + 1);
@@ -901,26 +906,26 @@ public class DayStalkerGoal extends MeleeAttackGoal {
     }
 
     @Override
-    protected void attack(LivingEntity target) {}
+    protected void checkAndPerformAttack(LivingEntity target) {}
 
     protected boolean isInMeleeRange(LivingEntity target) {
-        double distanceToEntity = this.boss.squaredDistanceTo(target);
+        double distanceToEntity = this.boss.distanceToSqr(target);
         return distanceToEntity <= this.getSquaredMaxAttackDistance(target);
     }
 
-    private void spawnFlamePillar(Vec3d vec, Integer warmup, Float yaw) {
-        FlamePillar pillar = new FlamePillar(this.boss.getWorld(), this.boss, 2.5f, warmup, DamagingWarmupEntityEvents.SPAWN_FIRE);
-        pillar.setYaw(yaw);
-        pillar.setDamage(this.getModifiedDamage(40f));
-        pillar.setPos(vec.getX(), vec.getY(), vec.getZ());
+    private void spawnFlamePillar(Vec3 vec, Integer warmup, Float yaw) {
+        FlamePillar pillar = new FlamePillar(this.boss.level(), this.boss, 2.5f, warmup, DamagingWarmupEntityEvents.SPAWN_FIRE);
+        pillar.setYRot(yaw);
+        pillar.setBaseDamage(this.getModifiedDamage(40f));
+        pillar.setPosRaw(vec.x(), vec.y(), vec.z());
         pillar.setParticleAmountMod(1.5f);
-        this.boss.getWorld().spawnEntity(pillar);
-        this.boss.getWorld().playSound(null, BlockPos.ofFloored(vec), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 1f, 1f);
+        this.boss.level().addFreshEntity(pillar);
+        this.boss.level().playSound(null, BlockPos.containing(vec), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1f, 1f);
     }
 
     //TODO move this into parent class when it is made
     protected double getSquaredMaxAttackDistance(LivingEntity target) {
-        float reach = this.boss.getWidth() * 2.0F;
-        return reach * reach + target.getWidth();
+        float reach = this.boss.getBbWidth() * 2.0F;
+        return reach * reach + target.getBbWidth();
     }
 }

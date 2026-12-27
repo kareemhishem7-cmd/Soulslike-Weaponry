@@ -1,31 +1,43 @@
 package net.soulsweaponry.entity.mobs;
 
-import net.minecraft.block.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.entity.*;
-import net.minecraft.entity.ai.control.MoveControl;
 import net.minecraft.entity.ai.goal.*;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.boss.BossBar;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.function.BooleanBiFunction;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.TraceableEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.entity.ai.goal.NightShadeGoal;
 import net.soulsweaponry.registry.EntityRegistry;
@@ -36,12 +48,11 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 
-public class NightShade extends BossEntity implements GeoEntity, Ownable {
+public class NightShade extends BossEntity implements GeoEntity, TraceableEntity {
 
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
     private int spawnTicks;
@@ -52,42 +63,42 @@ public class NightShade extends BossEntity implements GeoEntity, Ownable {
     private int duplicateTicks;
     private UUID ownerUuid;
 
-    protected static final TrackedData<Integer> ATTACK_STATE = DataTracker.registerData(NightShade.class, TrackedDataHandlerRegistry.INTEGER);
-    protected static final TrackedData<Boolean> CHARGING = DataTracker.registerData(NightShade.class, TrackedDataHandlerRegistry.BOOLEAN);
-    protected static final TrackedData<BlockPos> POS = DataTracker.registerData(NightShade.class, TrackedDataHandlerRegistry.BLOCK_POS);
+    protected static final EntityDataAccessor<Integer> ATTACK_STATE = SynchedEntityData.defineId(NightShade.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Boolean> CHARGING = SynchedEntityData.defineId(NightShade.class, EntityDataSerializers.BOOLEAN);
+    protected static final EntityDataAccessor<BlockPos> POS = SynchedEntityData.defineId(NightShade.class, EntityDataSerializers.BLOCK_POS);
 
-    public NightShade(EntityType<? extends NightShade> entityType, World world) {
-        super(entityType, world, BossBar.Color.BLUE);
+    public NightShade(EntityType<? extends NightShade> entityType, Level world) {
+        super(entityType, world, BossEvent.BossBarColor.BLUE);
         this.moveControl = new ShadeMoveControl(this);
     }
 
-    public static DefaultAttributeContainer.Builder createBossAttributes() {
-        return HostileEntity.createHostileAttributes()
-        .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 65D)
-        .add(EntityAttributes.GENERIC_MAX_HEALTH, BossConfig.frenzied_shade_health)
-        .add(EntityAttributes.GENERIC_ARMOR, BossConfig.frenzied_shade_armor)
-        .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3D)
-        .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 10D);
+    public static AttributeSupplier.Builder createBossAttributes() {
+        return Monster.createMonsterAttributes()
+        .add(Attributes.FOLLOW_RANGE, 65D)
+        .add(Attributes.MAX_HEALTH, BossConfig.frenzied_shade_health)
+        .add(Attributes.ARMOR, BossConfig.frenzied_shade_armor)
+        .add(Attributes.MOVEMENT_SPEED, 0.3D)
+        .add(Attributes.ATTACK_DAMAGE, 10D);
     }
 
     @Override
-	protected void initGoals() {
-        super.initGoals();
-        this.goalSelector.add(0, new SwimGoal(this));
-        this.goalSelector.add(4, new NightShadeGoal(this));
-        this.goalSelector.add(7, new Emerge());
-        this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
-        this.goalSelector.add(8, new LookAroundGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-        this.targetSelector.add(5, (new RevengeGoal(this)).setGroupRevenge());
+	protected void registerGoals() {
+        super.registerGoals();
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(4, new NightShadeGoal(this));
+        this.goalSelector.addGoal(7, new Emerge());
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(5, (new HurtByTargetGoal(this)).setAlertOthers());
 	}
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(CHARGING, false);
-        builder.add(ATTACK_STATE, 0);
-        builder.add(POS, BlockPos.ORIGIN);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(CHARGING, false);
+        builder.define(ATTACK_STATE, 0);
+        builder.define(POS, BlockPos.ZERO);
     }
 
     /**
@@ -96,7 +107,7 @@ public class NightShade extends BossEntity implements GeoEntity, Ownable {
      */
     @Override
     public @Nullable Entity getOwner() {
-        if (this.getWorld() instanceof ServerWorld serverWorld && this.ownerUuid != null) {
+        if (this.level() instanceof ServerLevel serverWorld && this.ownerUuid != null) {
             return serverWorld.getEntity(this.ownerUuid);
         }
         return null;
@@ -107,24 +118,24 @@ public class NightShade extends BossEntity implements GeoEntity, Ownable {
     }
 
     public void setTargetPos(BlockPos pos) {
-        this.dataTracker.set(POS, pos);
+        this.entityData.set(POS, pos);
     }
 
     public BlockPos getTargetPos() {
-        return this.dataTracker.get(POS);
+        return this.entityData.get(POS);
     }
 
     @Override
-    public void move(MovementType movementType, Vec3d movement) {
+    public void move(MoverType movementType, Vec3 movement) {
         super.move(movementType, movement);
-        this.checkBlockCollision();
+        this.checkInsideBlocks();
     }
 
     @Override
     public void tick() {
-        this.noClip = true;
+        this.noPhysics = true;
         super.tick();
-        this.noClip = false;
+        this.noPhysics = false;
         this.setNoGravity(true);
         if (this.isCopy) {
             this.bossBar.setVisible(false);
@@ -132,7 +143,7 @@ public class NightShade extends BossEntity implements GeoEntity, Ownable {
                 this.setHealth((float) BossConfig.frenzied_shade_health / 4f);
                 this.healthUpdated = true;
             }
-            this.experiencePoints = 20;
+            this.xpReward = 20;
         }
         if (this.getOwner() != null && !this.getOwner().isAlive()) {
             this.setDeath();
@@ -156,8 +167,8 @@ public class NightShade extends BossEntity implements GeoEntity, Ownable {
     }
 
     @Override
-    public void tickMovement() {
-        super.tickMovement();
+    public void aiStep() {
+        super.aiStep();
         if (this.isSpawning()) {
             this.spawnTicks++;
             if (spawnTicks >= 40) {
@@ -165,32 +176,32 @@ public class NightShade extends BossEntity implements GeoEntity, Ownable {
             }
         }
         for (int i = 0; i < 3; ++i) {
-            this.getWorld().addParticle(ParticleTypes.LARGE_SMOKE, this.getParticleX(0.5D), this.getRandomBodyY(), this.getParticleZ(0.5D), 0.0D, 0.0D, 0.0D);
+            this.level().addParticle(ParticleTypes.LARGE_SMOKE, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0.0D, 0.0D, 0.0D);
         }
         if (!this.isCopy && !this.hasDuplicated && this.getHealth() <= this.getMaxHealth() / 2.0F) {
             this.setAttackState(AttackStates.DUPLICATE);
             this.duplicateTicks++;
             if (this.duplicateTicks == 20) {
-                CustomDeathHandler.deathExplosionEvent(this.getWorld(), this.getPos(), SoundRegistry.NIGHTFALL_SPAWN_EVENT, ParticleTypes.LARGE_SMOKE, ParticleRegistry.NIGHTFALL_PARTICLE, ParticleRegistry.DARK_STAR);
+                CustomDeathHandler.deathExplosionEvent(this.level(), this.position(), SoundRegistry.NIGHTFALL_SPAWN_EVENT, ParticleTypes.LARGE_SMOKE, ParticleRegistry.NIGHTFALL_PARTICLE, ParticleRegistry.DARK_STAR);
                 this.getNavigation().stop();
                 for (int i = -1; i <= 1; i += 2) {
-                    NightShade copy = new NightShade(EntityRegistry.NIGHT_SHADE, this.getWorld());
-                    copy.ownerUuid = this.getUuid();
+                    NightShade copy = new NightShade(EntityRegistry.NIGHT_SHADE, this.level());
+                    copy.ownerUuid = this.getUUID();
                     copy.setCopy(true);
-                    copy.setPos(this.getX(), this.getY(), this.getZ());
-                    copy.setVelocity((float) i / 10f, (float) i / 10f, - (float) i / 10f);
+                    copy.setPosRaw(this.getX(), this.getY(), this.getZ());
+                    copy.setDeltaMovement((float) i / 10f, (float) i / 10f, - (float) i / 10f);
                     copy.setSpawn();
                     copy.setTarget(this.getTarget());
-                    getWorld().spawnEntity(copy);
+                    level().addFreshEntity(copy);
 
-                    NightShade copy2 = new NightShade(EntityRegistry.NIGHT_SHADE, this.getWorld());
-                    copy2.ownerUuid = this.getUuid();
+                    NightShade copy2 = new NightShade(EntityRegistry.NIGHT_SHADE, this.level());
+                    copy2.ownerUuid = this.getUUID();
                     copy2.setCopy(true);
-                    copy2.setPos(this.getX(), this.getY(), this.getZ());
-                    copy2.setVelocity(- (float) i / 10f, (float) i / 10f,  (float) i / 10f);
+                    copy2.setPosRaw(this.getX(), this.getY(), this.getZ());
+                    copy2.setDeltaMovement(- (float) i / 10f, (float) i / 10f,  (float) i / 10f);
                     copy2.setSpawn();
                     copy2.setTarget(this.getTarget());
-                    getWorld().spawnEntity(copy2);
+                    level().addFreshEntity(copy2);
                 }
             }
             if (this.duplicateTicks >= 60) {
@@ -220,19 +231,19 @@ public class NightShade extends BossEntity implements GeoEntity, Ownable {
     }
 
     @Override
-    public void updatePostDeath() {
+    public void tickDeath() {
         this.deathTicks++;
         if (this.deathTicks % 30 == 0) {
-            this.getWorld().playSound(null, this.getBlockPos(), SoundEvents.ENTITY_WITHER_AMBIENT, SoundCategory.HOSTILE, 1f, 1f);
+            this.level().playSound(null, this.blockPosition(), SoundEvents.WITHER_AMBIENT, SoundSource.HOSTILE, 1f, 1f);
         }
-        if (this.deathTicks >= this.getTicksUntilDeath() && !this.getWorld().isClient()) {
+        if (this.deathTicks >= this.getTicksUntilDeath() && !this.level().isClientSide()) {
             if (this.isCopy) {
-                this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_DEATH_PARTICLES);
+                this.level().broadcastEntityEvent(this, EntityEvent.POOF);
                 this.remove(RemovalReason.KILLED);
                 return;
             }
-            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_DEATH_PARTICLES);
-            CustomDeathHandler.deathExplosionEvent(this.getWorld(), this.getPos(), SoundRegistry.DAWNBREAKER_EVENT, ParticleTypes.LARGE_SMOKE, ParticleRegistry.NIGHTFALL_PARTICLE, ParticleRegistry.DARK_STAR);
+            this.level().broadcastEntityEvent(this, EntityEvent.POOF);
+            CustomDeathHandler.deathExplosionEvent(this.level(), this.position(), SoundRegistry.DAWNBREAKER_EVENT, ParticleTypes.LARGE_SMOKE, ParticleRegistry.NIGHTFALL_PARTICLE, ParticleRegistry.DARK_STAR);
             this.remove(RemovalReason.KILLED);
         }
     }
@@ -240,21 +251,21 @@ public class NightShade extends BossEntity implements GeoEntity, Ownable {
     public void setAttackState(AttackStates state) {
         for (int i = 0; i < AttackStates.values().length; i++) {
             if (AttackStates.values()[i] == state) {
-                this.dataTracker.set(ATTACK_STATE, i);
+                this.entityData.set(ATTACK_STATE, i);
             }
         }
     }
 
     public AttackStates getAttackState() {
-        return AttackStates.values()[this.dataTracker.get(ATTACK_STATE)];
+        return AttackStates.values()[this.entityData.get(ATTACK_STATE)];
     }
 
     public boolean getCharging() {
-        return this.dataTracker.get(CHARGING);
+        return this.entityData.get(CHARGING);
     }
   
     public void setCharging(boolean charging) {
-        this.dataTracker.set(CHARGING, charging);
+        this.entityData.set(CHARGING, charging);
     }
 
     @Override
@@ -272,23 +283,23 @@ public class NightShade extends BossEntity implements GeoEntity, Ownable {
         }
   
         public void tick() {
-           if (this.state == State.MOVE_TO) {
-              Vec3d vec3d = new Vec3d(this.targetX - NightShade.this.getX(), this.targetY - NightShade.this.getY(), this.targetZ - NightShade.this.getZ());
+           if (this.operation == Operation.MOVE_TO) {
+              Vec3 vec3d = new Vec3(this.wantedX - NightShade.this.getX(), this.wantedY - NightShade.this.getY(), this.wantedZ - NightShade.this.getZ());
               double d = vec3d.length();
-              if (d < NightShade.this.getBoundingBox().getAverageSideLength()) {
-                 this.state = State.WAIT;
-                 NightShade.this.setVelocity(NightShade.this.getVelocity().multiply(0.5D));
+              if (d < NightShade.this.getBoundingBox().getSize()) {
+                 this.operation = Operation.WAIT;
+                 NightShade.this.setDeltaMovement(NightShade.this.getDeltaMovement().scale(0.5D));
               } else {
-                 NightShade.this.setVelocity(NightShade.this.getVelocity().add(vec3d.multiply(this.speed * 0.05D / d)));
+                 NightShade.this.setDeltaMovement(NightShade.this.getDeltaMovement().add(vec3d.scale(this.speedModifier * 0.05D / d)));
                  if (NightShade.this.getTarget() == null) {
-                    Vec3d vec3d2 = NightShade.this.getVelocity();
-                    NightShade.this.setYaw(-((float)MathHelper.atan2(vec3d2.x, vec3d2.z)) * 57.295776F);
+                    Vec3 vec3d2 = NightShade.this.getDeltaMovement();
+                    NightShade.this.setYRot(-((float)Mth.atan2(vec3d2.x, vec3d2.z)) * 57.295776F);
                  } else {
                     double e = NightShade.this.getTarget().getX() - NightShade.this.getX();
                     double f = NightShade.this.getTarget().getZ() - NightShade.this.getZ();
-                    NightShade.this.setYaw(-((float)MathHelper.atan2(e, f)) * 57.295776F);
+                    NightShade.this.setYRot(-((float)Mth.atan2(e, f)) * 57.295776F);
                  }
-                  NightShade.this.bodyYaw = NightShade.this.getYaw();
+                  NightShade.this.yBodyRot = NightShade.this.getYRot();
               }
   
            }
@@ -297,29 +308,29 @@ public class NightShade extends BossEntity implements GeoEntity, Ownable {
 
     class Emerge extends Goal {
         @Override
-        public boolean canStart() {
+        public boolean canUse() {
             return NightShade.this.getTarget() == null;
         }
 
         @Override
         public void tick() {
             if (NightShade.this.getTarget() == null && this.isInsideWall()) {
-                NightShade.this.setVelocity(0, 0.1f, 0);
+                NightShade.this.setDeltaMovement(0, 0.1f, 0);
             }
         }
 
         private boolean isInsideWall() {
-            float f = NightShade.this.getDimensions(EntityPose.STANDING).width() * 0.8f;
-            Box box = Box.of(NightShade.this.getEyePos(), f, 1.0E-6, f);
-            return BlockPos.stream(box).anyMatch(pos -> {
-                BlockState blockState = NightShade.this.getWorld().getBlockState(pos);
-                return !blockState.isAir() && blockState.shouldSuffocate(NightShade.this.getWorld(), pos) && VoxelShapes.matchesAnywhere(blockState.getCollisionShape(NightShade.this.getWorld(), pos).offset(pos.getX(), pos.getY(), pos.getZ()), VoxelShapes.cuboid(box), BooleanBiFunction.AND);
+            float f = NightShade.this.getDimensions(Pose.STANDING).width() * 0.8f;
+            AABB box = AABB.ofSize(NightShade.this.getEyePosition(), f, 1.0E-6, f);
+            return BlockPos.betweenClosedStream(box).anyMatch(pos -> {
+                BlockState blockState = NightShade.this.level().getBlockState(pos);
+                return !blockState.isAir() && blockState.isSuffocating(NightShade.this.level(), pos) && Shapes.joinIsNotEmpty(blockState.getCollisionShape(NightShade.this.level(), pos).move(pos.getX(), pos.getY(), pos.getZ()), Shapes.create(box), BooleanOp.AND);
             });
         }
     }
 
     private PlayState predicate(AnimationState<?> state) {
-        if (this.isDead()) {
+        if (this.isDeadOrDying()) {
             state.getController().setAnimation(RawAnimation.begin().then("death", Animation.LoopType.HOLD_ON_LAST_FRAME));
         }
         switch (this.getAttackState()) {
@@ -345,13 +356,13 @@ public class NightShade extends BossEntity implements GeoEntity, Ownable {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putBoolean("is_copy", this.isCopy);
         nbt.putBoolean("has_duplicated", this.hasDuplicated);
         nbt.putBoolean("has_health_updated", this.healthUpdated);
         if (this.ownerUuid != null) {
-            nbt.putUuid("original_shade", ownerUuid);
+            nbt.putUUID("original_shade", ownerUuid);
         }
     }
 
@@ -361,25 +372,25 @@ public class NightShade extends BossEntity implements GeoEntity, Ownable {
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains("has_duplicated")) {
             this.hasDuplicated = nbt.getBoolean("has_duplicated");
         }
         if (nbt.contains("original_shade")) {
-            this.ownerUuid = nbt.getUuid("original_shade");
+            this.ownerUuid = nbt.getUUID("original_shade");
         }
         if (nbt.contains("is_copy")) this.isCopy = nbt.getBoolean("is_copy");
         if (nbt.contains("has_health_updated")) this.healthUpdated = nbt.getBoolean("has_health_updated");
     }
 
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return BossConfig.frenzied_shade_is_fire_immune;
     }
 
     @Override
-    public boolean hasInvertedHealingAndHarm() {
+    public boolean isInvertedHealAndHarm() {
         return BossConfig.frenzied_shade_has_inverted_heal_and_harm;
     }
 
@@ -389,7 +400,7 @@ public class NightShade extends BossEntity implements GeoEntity, Ownable {
     }
 
     @Override
-    public boolean disablesShield() {
+    public boolean canDisableShield() {
         return BossConfig.frenzied_shade_disables_shields;
     }
 

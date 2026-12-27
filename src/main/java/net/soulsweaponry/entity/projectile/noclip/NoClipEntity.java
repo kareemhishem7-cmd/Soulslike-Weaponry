@@ -1,74 +1,74 @@
 package net.soulsweaponry.entity.projectile.noclip;
 
-import net.minecraft.block.Blocks;
-import net.minecraft.block.piston.PistonBehavior;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.world.World;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.HitResult;
 import net.soulsweaponry.entity.projectile.ModPersistentProjectile;
 
 public abstract class NoClipEntity extends ModPersistentProjectile {
 
-    public NoClipEntity(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
+    public NoClipEntity(EntityType<? extends AbstractArrow> entityType, Level world) {
         super(entityType, world);
-        this.noClip = true;
-        this.setDamage(2D);
-        this.pickupType = PickupPermission.DISALLOWED;
+        this.noPhysics = true;
+        this.setBaseDamage(2D);
+        this.pickup = Pickup.DISALLOWED;
     }
 
     @Override
-    protected ItemStack getDefaultItemStack() {
-        return Items.COAL.getDefaultStack();
+    protected ItemStack getDefaultPickupItem() {
+        return Items.COAL.getDefaultInstance();
     }
 
     @Override
-    public SoundCategory getSoundCategory() {
-        return SoundCategory.HOSTILE;
+    public SoundSource getSoundSource() {
+        return SoundSource.HOSTILE;
     }
 
     @Override
-    public boolean isNoClip() {
+    public boolean isNoPhysics() {
         return true;
     }
 
     @Override
-    public boolean hasNoGravity() {
+    public boolean isNoGravity() {
         return true;
     }
 
     @Override
-    protected void onCollision(HitResult hitResult) {
+    protected void onHit(HitResult hitResult) {
     }
 
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return true;
     }
 
     @Override
-    protected boolean canHit(Entity entity) {
+    protected boolean canHitEntity(Entity entity) {
         return false;
     }
 
     @Override
-    protected ItemStack asItemStack() {
-        return Blocks.AIR.asItem().getDefaultStack();
+    protected ItemStack getPickupItem() {
+        return Blocks.AIR.asItem().getDefaultInstance();
     }
 
     @Override
-    protected boolean tryPickup(PlayerEntity player) {
+    protected boolean tryPickup(Player player) {
         return false;
     }
 
     @Override
-    public PistonBehavior getPistonBehavior() {
-        return PistonBehavior.IGNORE;
+    public PushReaction getPistonPushReaction() {
+        return PushReaction.IGNORE;
     }
 
     @Override

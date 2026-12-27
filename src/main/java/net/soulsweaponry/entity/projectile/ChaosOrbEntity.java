@@ -1,20 +1,20 @@
 package net.soulsweaponry.entity.projectile;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.FlyingItemEntity;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldEvents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.projectile.ItemSupplier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.entity.mobs.DayStalker;
 import net.soulsweaponry.entity.mobs.NightProwler;
 import net.soulsweaponry.registry.EntityRegistry;
@@ -25,12 +25,12 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class ChaosOrbEntity extends Entity implements GeoEntity, FlyingItemEntity {
+public class ChaosOrbEntity extends Entity implements GeoEntity, ItemSupplier {
 
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
     private int lifespan;
 
-    public ChaosOrbEntity(EntityType<? extends ChaosOrbEntity> entityType, World world) {
+    public ChaosOrbEntity(EntityType<? extends ChaosOrbEntity> entityType, Level world) {
         super(entityType, world);
     }
 
@@ -42,60 +42,60 @@ public class ChaosOrbEntity extends Entity implements GeoEntity, FlyingItemEntit
     @Override
     public void tick() {
         super.tick();
-        Vec3d vec3d = this.getVelocity();
+        Vec3 vec3d = this.getDeltaMovement();
         double d = this.getX() + vec3d.x;
         double e = this.getY() + vec3d.y + 0.1f;
         double f = this.getZ() + vec3d.z;
-        double g = vec3d.horizontalLength();
-        if (!this.getWorld().isClient) {
+        double g = vec3d.horizontalDistance();
+        if (!this.level().isClientSide) {
             double h = this.getX() - d;
             double i = this.getZ() - f;
             float j = (float)Math.sqrt(h * h + i * i);
-            float k = (float)MathHelper.atan2(i, h);
-            double l = MathHelper.lerp(0.0025, g, j);
+            float k = (float)Mth.atan2(i, h);
+            double l = Mth.lerp(0.0025, g, j);
             double m = vec3d.y;
             if (j < 1.0f) {
                 l *= 0.8;
                 m *= 0.8;
             }
-            vec3d = new Vec3d(Math.cos(k) * l, m + (1D - m) * (double)0.015f, Math.sin(k) * l);
-            this.setVelocity(vec3d);
+            vec3d = new Vec3(Math.cos(k) * l, m + (1D - m) * (double)0.015f, Math.sin(k) * l);
+            this.setDeltaMovement(vec3d);
         }
-        if (this.isTouchingWater()) {
+        if (this.isInWater()) {
             for (int p = 0; p < 4; ++p) {
-                this.getWorld().addParticle(ParticleTypes.BUBBLE, d - vec3d.x * 0.25, e - vec3d.y * 0.25, f - vec3d.z * 0.25, vec3d.x, vec3d.y, vec3d.z);
+                this.level().addParticle(ParticleTypes.BUBBLE, d - vec3d.x * 0.25, e - vec3d.y * 0.25, f - vec3d.z * 0.25, vec3d.x, vec3d.y, vec3d.z);
             }
         } else {
-            this.getWorld().addParticle(ParticleTypes.PORTAL, d - vec3d.x * 0.25 + this.random.nextDouble() * 0.6 - 0.3, e - vec3d.y * 0.25 - 0.5, f - vec3d.z * 0.25 + this.random.nextDouble() * 0.6 - 0.3, vec3d.x, vec3d.y, vec3d.z);
+            this.level().addParticle(ParticleTypes.PORTAL, d - vec3d.x * 0.25 + this.random.nextDouble() * 0.6 - 0.3, e - vec3d.y * 0.25 - 0.5, f - vec3d.z * 0.25 + this.random.nextDouble() * 0.6 - 0.3, vec3d.x, vec3d.y, vec3d.z);
         }
-        if (!this.getWorld().isClient && getWorld() instanceof ServerWorld) {
-            this.setPosition(d, e, f);
+        if (!this.level().isClientSide && level() instanceof ServerLevel) {
+            this.setPos(d, e, f);
             ++this.lifespan;
-            if (this.lifespan > 100 && !this.getWorld().isClient) {
-                this.playSound(SoundEvents.ENTITY_ENDER_EYE_DEATH, 1.0f, 1.0f);
+            if (this.lifespan > 100 && !this.level().isClientSide) {
+                this.playSound(SoundEvents.ENDER_EYE_DEATH, 1.0f, 1.0f);
                 this.discard();
-                this.getWorld().syncWorldEvent(WorldEvents.EYE_OF_ENDER_BREAKS, this.getBlockPos(), 0);
+                this.level().levelEvent(LevelEvent.PARTICLES_EYE_OF_ENDER_DEATH, this.blockPosition(), 0);
 
-                NightProwler prowler = new NightProwler(EntityRegistry.NIGHT_PROWLER, this.getWorld());
-                DayStalker stalker = new DayStalker(EntityRegistry.DAY_STALKER, this.getWorld());
-                prowler.setPos(this.getX(), this.getY(), this.getZ());
-                stalker.setPos(this.getX(), this.getY(), this.getZ());
-                prowler.setVelocity(1 / 5f, -0.1f, - 1 / 5f);
-                stalker.setVelocity(- 1 / 5f, -0.1f, 1 / 5f);
+                NightProwler prowler = new NightProwler(EntityRegistry.NIGHT_PROWLER, this.level());
+                DayStalker stalker = new DayStalker(EntityRegistry.DAY_STALKER, this.level());
+                prowler.setPosRaw(this.getX(), this.getY(), this.getZ());
+                stalker.setPosRaw(this.getX(), this.getY(), this.getZ());
+                prowler.setDeltaMovement(1 / 5f, -0.1f, - 1 / 5f);
+                stalker.setDeltaMovement(- 1 / 5f, -0.1f, 1 / 5f);
                 prowler.setFlying(true);
                 stalker.setFlying(true);
                 prowler.setAttackAnimation(NightProwler.Attacks.SPAWN);
                 stalker.setAttackAnimation(DayStalker.Attacks.SPAWN);
-                prowler.setPartnerUuid(stalker.getUuid());
-                stalker.setPartnerUuid(prowler.getUuid());
-                this.getWorld().spawnEntity(stalker);
-                this.getWorld().spawnEntity(prowler);
-                for (ServerPlayerEntity player : ((ServerWorld) getWorld()).getPlayers()) {
-                    getWorld().playSound(null, player.getBlockPos(), SoundRegistry.HARD_BOSS_SPAWN_EVENT, SoundCategory.HOSTILE, 0.3f, 1f);
+                prowler.setPartnerUuid(stalker.getUUID());
+                stalker.setPartnerUuid(prowler.getUUID());
+                this.level().addFreshEntity(stalker);
+                this.level().addFreshEntity(prowler);
+                for (ServerPlayer player : ((ServerLevel) level()).players()) {
+                    level().playSound(null, player.blockPosition(), SoundRegistry.HARD_BOSS_SPAWN_EVENT, SoundSource.HOSTILE, 0.3f, 1f);
                 }
             }
         } else {
-            this.setPos(d, e, f);
+            this.setPosRaw(d, e, f);
         }
     }
 
@@ -105,15 +105,15 @@ public class ChaosOrbEntity extends Entity implements GeoEntity, FlyingItemEntit
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
+    protected void readAdditionalSaveData(CompoundTag nbt) {
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
+    protected void addAdditionalSaveData(CompoundTag nbt) {
     }
 
     @Override
@@ -127,7 +127,7 @@ public class ChaosOrbEntity extends Entity implements GeoEntity, FlyingItemEntit
     }
 
     @Override
-    public ItemStack getStack() {
+    public ItemStack getItem() {
         return new ItemStack(ItemRegistry.CHAOS_ORB);
     }
 }

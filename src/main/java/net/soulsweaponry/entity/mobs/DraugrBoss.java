@@ -1,28 +1,37 @@
 package net.soulsweaponry.entity.mobs;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.goal.*;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.boss.BossBar;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.entity.ai.goal.DraugrBossGoal;
 import net.soulsweaponry.entity.projectile.ReturningProjectile;
@@ -34,7 +43,6 @@ import net.soulsweaponry.util.CustomDeathHandler;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.Objects;
@@ -49,15 +57,15 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
     private static final String LAST_WEAPON_DAMAGED_BY = "last_weapon_damaged_by";
     private int projectileCount;
 
-    public DraugrBoss(EntityType<? extends DraugrBoss> entityType, World world) {
-        super(entityType, world, BossBar.Color.WHITE);
+    public DraugrBoss(EntityType<? extends DraugrBoss> entityType, Level world) {
+        super(entityType, world, BossEvent.BossBarColor.WHITE);
     }
 
-    private static final TrackedData<Boolean> IS_SHIELDING = DataTracker.registerData(DraugrBoss.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> POSTURE_BROKEN = DataTracker.registerData(DraugrBoss.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Integer> STATES = DataTracker.registerData(DraugrBoss.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<BlockPos> POS = DataTracker.registerData(DraugrBoss.class, TrackedDataHandlerRegistry.BLOCK_POS);
-    private static final TrackedData<Integer> SAME_WEAPON_COUNT = DataTracker.registerData(DraugrBoss.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Boolean> IS_SHIELDING = SynchedEntityData.defineId(DraugrBoss.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> POSTURE_BROKEN = SynchedEntityData.defineId(DraugrBoss.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> STATES = SynchedEntityData.defineId(DraugrBoss.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<BlockPos> POS = SynchedEntityData.defineId(DraugrBoss.class, EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<Integer> SAME_WEAPON_COUNT = SynchedEntityData.defineId(DraugrBoss.class, EntityDataSerializers.INT);
 
     private PlayState attackAnimations(AnimationState<?> event) {
         if (this.isPostureBroken()) {
@@ -97,55 +105,55 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
         return PlayState.CONTINUE;
     }
 
-    public static DefaultAttributeContainer.Builder createBossAttributes() {
-        return HostileEntity.createHostileAttributes()
-        .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 60D)
-        .add(EntityAttributes.GENERIC_MAX_HEALTH, BossConfig.old_champions_remains_health)
-        .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.23D)
-        .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 10D)
-        .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0D)
-        .add(EntityAttributes.GENERIC_ARMOR, BossConfig.old_champions_remains_armor);
+    public static AttributeSupplier.Builder createBossAttributes() {
+        return Monster.createMonsterAttributes()
+        .add(Attributes.FOLLOW_RANGE, 60D)
+        .add(Attributes.MAX_HEALTH, BossConfig.old_champions_remains_health)
+        .add(Attributes.MOVEMENT_SPEED, 0.23D)
+        .add(Attributes.ATTACK_DAMAGE, 10D)
+        .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
+        .add(Attributes.ARMOR, BossConfig.old_champions_remains_armor);
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(IS_SHIELDING, Boolean.FALSE);
-        builder.add(POSTURE_BROKEN, Boolean.FALSE);
-        builder.add(STATES, 0);
-        builder.add(POS, BlockPos.ORIGIN);
-        builder.add(SAME_WEAPON_COUNT, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(IS_SHIELDING, Boolean.FALSE);
+        builder.define(POSTURE_BROKEN, Boolean.FALSE);
+        builder.define(STATES, 0);
+        builder.define(POS, BlockPos.ZERO);
+        builder.define(SAME_WEAPON_COUNT, 0);
     }
 
     @Override
-	protected void initGoals() {
-        this.goalSelector.add(0, new SwimGoal(this));
-        this.goalSelector.add(1, new DraugrBossGoal(this));
-        this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
-        this.goalSelector.add(8, new LookAroundGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-        this.targetSelector.add(5, (new RevengeGoal(this)).setGroupRevenge());
-		super.initGoals();
+	protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new DraugrBossGoal(this));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(5, (new HurtByTargetGoal(this)).setAlertOthers());
+		super.registerGoals();
 	}
 
     public void setShielding(boolean bl) {
-        this.dataTracker.set(IS_SHIELDING, bl);
+        this.entityData.set(IS_SHIELDING, bl);
     }
 
     public boolean isShielding() {
-        return this.dataTracker.get(IS_SHIELDING);
+        return this.entityData.get(IS_SHIELDING);
     }
 
     public void setPostureBroken(boolean bl) {
-        this.dataTracker.set(POSTURE_BROKEN, bl);
+        this.entityData.set(POSTURE_BROKEN, bl);
     }
 
     public boolean isPostureBroken() {
-        return this.dataTracker.get(POSTURE_BROKEN);
+        return this.entityData.get(POSTURE_BROKEN);
     }
 
     private void setSameWeaponCount(int amount) {
-        this.dataTracker.set(SAME_WEAPON_COUNT, amount);
+        this.entityData.set(SAME_WEAPON_COUNT, amount);
     }
 
     private void addSameWeaponCount() {
@@ -153,27 +161,27 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
     }
 
     private int getSameWeaponCount() {
-        return this.dataTracker.get(SAME_WEAPON_COUNT);
+        return this.entityData.get(SAME_WEAPON_COUNT);
     }
 
     public void setTargetPos(BlockPos pos) {
-        this.dataTracker.set(POS, pos);
+        this.entityData.set(POS, pos);
     }
 
     public BlockPos getTargetPos() {
-        return this.dataTracker.get(POS);
+        return this.entityData.get(POS);
     }
 
     public void setState(States attack) {
         for (int i = 0; i < States.values().length; i++) {
             if (States.values()[i].equals(attack)) {
-                this.dataTracker.set(STATES, i);
+                this.entityData.set(STATES, i);
             }
         }
     }
 
     public States getState() {
-        return States.values()[this.dataTracker.get(STATES)];
+        return States.values()[this.entityData.get(STATES)];
     }
 
     public enum States {
@@ -190,33 +198,33 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
         return this.getState().equals(States.SPAWN);
     }
 
-    public void tickMovement() {
-        super.tickMovement();
+    public void aiStep() {
+        super.aiStep();
         
         if (this.isSpawning()) {
             this.spawnTicks++;
-            this.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 10, 50));
+            this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 50));
             for(int i = 0; i < 30; ++i) {
-                Random random = this.getRandom();
-                BlockPos pos = this.getBlockPos();
+                RandomSource random = this.getRandom();
+                BlockPos pos = this.blockPosition();
                 double d = random.nextGaussian() * 0.05D;
                 double e = random.nextGaussian() * 0.05D;
                 double newX = random.nextDouble() - 0.5D + random.nextGaussian() * 0.15D + d;
                 double newZ = random.nextDouble() - 0.5D + random.nextGaussian() * 0.15D + e;
                 double newY = random.nextDouble() - 0.5D + random.nextDouble() * 0.5D;
-                getWorld().addParticle(ParticleTypes.SOUL, pos.getX(), pos.getY(), pos.getZ(), newX/2, newY/8, newZ/2);
-                getWorld().addParticle(ParticleTypes.LARGE_SMOKE, pos.getX(), pos.getY(), pos.getZ(), newX/2, newY/8, newZ/2);
+                level().addParticle(ParticleTypes.SOUL, pos.getX(), pos.getY(), pos.getZ(), newX/2, newY/8, newZ/2);
+                level().addParticle(ParticleTypes.LARGE_SMOKE, pos.getX(), pos.getY(), pos.getZ(), newX/2, newY/8, newZ/2);
             }
             
             if (this.spawnTicks % 10 == 0 && this.spawnTicks < 40) {
-                this.getWorld().playSound(null, this.getBlockPos(), SoundEvents.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, SoundCategory.HOSTILE, 1f, 1f);
+                this.level().playSound(null, this.blockPosition(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 1f, 1f);
             }
             if (this.spawnTicks == 48 || this.spawnTicks == 55) {
-                this.getWorld().playSound(null, this.getBlockPos(), SoundRegistry.SWORD_HIT_SHIELD_EVENT, SoundCategory.HOSTILE, 1f, 1f);
-                for (Entity entity : this.getWorld().getOtherEntities(this, getBoundingBox().expand(10f))) {
+                this.level().playSound(null, this.blockPosition(), SoundRegistry.SWORD_HIT_SHIELD_EVENT, SoundSource.HOSTILE, 1f, 1f);
+                for (Entity entity : this.level().getEntities(this, getBoundingBox().inflate(10f))) {
                     if (entity instanceof LivingEntity) {
-                        ((LivingEntity)entity).addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 200, 0));
-                        ((LivingEntity)entity).addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 200, 0));
+                        ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 0));
+                        ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0));
                     }
                 }
             }
@@ -226,19 +234,19 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
         }
 
         if (this.getHealth() <= this.getMaxHealth() / 2.0F) {
-            this.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 10, 0));
-            this.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 10, 1));
+            this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 10, 0));
+            this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 10, 1));
             for(int i = 0; i < 2; ++i) {
-                this.getWorld().addParticle(ParticleTypes.LARGE_SMOKE, this.getParticleX(0.5D), this.getRandomBodyY(), this.getParticleZ(0.5D), 0.0D, 0.0D, 0.0D);
+                this.level().addParticle(ParticleTypes.LARGE_SMOKE, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0.0D, 0.0D, 0.0D);
             }
-        } else if (this.getWorld().isSkyVisible(this.getBlockPos())) {
-            this.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 10, 1));
-            this.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 10, 1));
+        } else if (this.level().canSeeSky(this.blockPosition())) {
+            this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 1));
+            this.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 10, 1));
             for(int i = 0; i < 2; ++i) {
-                this.getWorld().addParticle(ParticleTypes.SNOWFLAKE, this.getParticleX(0.5D), this.getRandomBodyY(), this.getParticleZ(0.5D), 0.0D, 0.0D, 0.0D);
+                this.level().addParticle(ParticleTypes.SNOWFLAKE, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0.0D, 0.0D, 0.0D);
             }
         }
-        if (this.isShielding()) this.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 20, 1));
+        if (this.isShielding()) this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20, 1));
     }
 
     /**
@@ -250,9 +258,9 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
      * Also reflect projectiles after 3 consecutive projectile hits if not hit with melee attacks.
     */
     @Override
-    public boolean damage(DamageSource source, float amount) {
-        if (source.getAttacker() instanceof LivingEntity attacker) {
-            String item = attacker.getMainHandStack().getTranslationKey();
+    public boolean hurt(DamageSource source, float amount) {
+        if (source.getEntity() instanceof LivingEntity attacker) {
+            String item = attacker.getMainHandItem().getDescriptionId();
             if (Objects.equals(this.weaponDamagedById, item)) {
                 this.addSameWeaponCount();
             } else {
@@ -265,19 +273,19 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
             }
             this.weaponDamagedById = item;
         }
-        if (source.getSource() instanceof ProjectileEntity projectile) {
+        if (source.getDirectEntity() instanceof Projectile projectile) {
             if (this.projectileCount <= 0) {
-                if (!this.getWorld().isClient) {
-                    ParticleHandler.particleSphereList(this.getWorld(), 30, this.getX(), this.getBodyY(0.5f), this.getZ(), 0.3f, ParticleRegistry.NIGHTFALL_PARTICLE, ParticleRegistry.BLUE_FLAME);
+                if (!this.level().isClientSide) {
+                    ParticleHandler.particleSphereList(this.level(), 30, this.getX(), this.getY(0.5f), this.getZ(), 0.3f, ParticleRegistry.NIGHTFALL_PARTICLE, ParticleRegistry.BLUE_FLAME);
                 }
                 if (projectile instanceof ReturningProjectile) {
                     return false;
                 }
-                this.getWorld().playSound(null, this.getBlockPos(), SoundEvents.ENTITY_PHANTOM_AMBIENT, SoundCategory.HOSTILE, 1f, 1f);
-                if (source.getAttacker() instanceof LivingEntity attacker) {
-                    double speed = projectile.getVelocity().length();
-                    Vec3d newDir = this.getPos().subtract(attacker.getPos());
-                    projectile.setVelocity(
+                this.level().playSound(null, this.blockPosition(), SoundEvents.PHANTOM_AMBIENT, SoundSource.HOSTILE, 1f, 1f);
+                if (source.getEntity() instanceof LivingEntity attacker) {
+                    double speed = projectile.getDeltaMovement().length();
+                    Vec3 newDir = this.position().subtract(attacker.position());
+                    projectile.setDeltaMovement(
                             newDir.x * speed,
                             newDir.y * speed,
                             newDir.z * speed
@@ -290,12 +298,12 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
         } else {
             this.projectileCount = (int) BossConfig.old_champions_remains_max_projectile_hits_before_immune;
         }
-        return super.damage(source, amount);
+        return super.hurt(source, amount);
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putString(LAST_WEAPON_DAMAGED_BY, this.weaponDamagedById);
     }
 
@@ -315,15 +323,15 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains(LAST_WEAPON_DAMAGED_BY)) {
             this.weaponDamagedById = nbt.getString(LAST_WEAPON_DAMAGED_BY);
         }
     }
 
     @Override
-    public boolean hasInvertedHealingAndHarm() {
+    public boolean isInvertedHealAndHarm() {
         return BossConfig.old_champions_remains_has_inverted_heal_and_harm;
     }
 
@@ -333,7 +341,7 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
     }
 
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return BossConfig.old_champions_remains_is_fire_immune;
     }
 
@@ -348,15 +356,15 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
     }
 
     @Override
-    public void onDeath(DamageSource source) {
-        super.onDeath(source);
+    public void die(DamageSource source) {
+        super.die(source);
         this.setState(States.DEATH);
-        CustomDeathHandler.deathExplosionEvent(this.getWorld(), this.getPos(), SoundRegistry.NIGHTFALL_SPAWN_EVENT, ParticleTypes.LARGE_SMOKE, ParticleTypes.SOUL_FIRE_FLAME, ParticleRegistry.BLACK_FLAME);
-        NightShade entity = new NightShade(EntityRegistry.NIGHT_SHADE, getWorld());
-        entity.setPos(this.getX(), this.getY() + .1F, this.getZ());
-        entity.setVelocity(0, .1f, 0);
+        CustomDeathHandler.deathExplosionEvent(this.level(), this.position(), SoundRegistry.NIGHTFALL_SPAWN_EVENT, ParticleTypes.LARGE_SMOKE, ParticleTypes.SOUL_FIRE_FLAME, ParticleRegistry.BLACK_FLAME);
+        NightShade entity = new NightShade(EntityRegistry.NIGHT_SHADE, level());
+        entity.setPosRaw(this.getX(), this.getY() + .1F, this.getZ());
+        entity.setDeltaMovement(0, .1f, 0);
         entity.setSpawn();
-        getWorld().spawnEntity(entity);
+        level().addFreshEntity(entity);
     }
 
     @Override
@@ -364,16 +372,16 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
     }
 
     @Override
-    public void updatePostDeath() {
+    public void tickDeath() {
         this.deathTicks++;
-        if (this.deathTicks >= this.getTicksUntilDeath() && !this.getWorld().isClient()) {
-            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_DEATH_PARTICLES);
+        if (this.deathTicks >= this.getTicksUntilDeath() && !this.level().isClientSide()) {
+            this.level().broadcastEntityEvent(this, EntityEvent.POOF);
             this.remove(RemovalReason.KILLED);
         }
     }
 
     @Override
-    public boolean disablesShield() {
+    public boolean canDisableShield() {
         return BossConfig.old_champions_remains_disables_shields && this.shouldDisableShield || BossConfig.old_champions_remains_disables_shields_all_attacks;
     }
 
@@ -392,18 +400,18 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
     }
 
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENTITY_WITHER_SKELETON_AMBIENT;
+        return SoundEvents.WITHER_SKELETON_AMBIENT;
     }
   
     protected SoundEvent getHurtSound(DamageSource source) {
         if (this.getSameWeaponCount() >= BossConfig.old_champions_remains_hits_before_growing_resistant) {
-            return SoundEvents.ENTITY_ZOMBIE_ATTACK_IRON_DOOR;
+            return SoundEvents.ZOMBIE_ATTACK_IRON_DOOR;
         } else {
-            return SoundEvents.ENTITY_WITHER_SKELETON_HURT;
+            return SoundEvents.WITHER_SKELETON_HURT;
         }
     }
   
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENTITY_WITHER_SKELETON_DEATH;
+        return SoundEvents.WITHER_SKELETON_DEATH;
     }
 }

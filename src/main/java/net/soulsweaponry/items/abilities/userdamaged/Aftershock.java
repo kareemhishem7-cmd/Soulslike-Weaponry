@@ -1,20 +1,20 @@
 package net.soulsweaponry.items.abilities.userdamaged;
 
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.particles.ParticleHandler;
 import net.soulsweaponry.util.WeaponUtil;
@@ -25,23 +25,23 @@ import java.util.List;
 public record Aftershock(
         float percentHealthThreshold, float bonusThresholdPerLvl,
         float knockback, float knockbackPerLvl, float damage, float bonusDamagePerLvl, float bonusEnchantDamageMod,
-        float expansion, int minCooldown, int cooldown, int reducedCooldownPerLvl, List<StatusEffectInstance> targetHitEffects
+        float expansion, int minCooldown, int cooldown, int reducedCooldownPerLvl, List<MobEffectInstance> targetHitEffects
 ) implements IAbility {
 
     @Override
     public boolean onUserDamaged(DamageSource source, float amount, ItemStack stack, LivingEntity user) {
-        World world = user.getWorld();
+        Level world = user.level();
         int lvl = WeaponUtil.getUpgradeLevel(stack);
-        if (user.getHealth() <= user.getMaxHealth() * this.getThreshold(lvl) && !world.isClient && user instanceof PlayerEntity player && !this.isCoolingDown(player, stack)) {
+        if (user.getHealth() <= user.getMaxHealth() * this.getThreshold(lvl) && !world.isClientSide && user instanceof Player player && !this.isCoolingDown(player, stack)) {
             float knocback = this.knockback + this.knockbackPerLvl * lvl;
             float damage = this.damage + this.bonusDamagePerLvl * lvl;
-            ParticleHandler.singleParticle(world, ParticleTypes.EXPLOSION_EMITTER, player.getX(), player.getBodyY(0.5D), player.getZ(), 0, 0, 0);
-            for (Entity entity : world.getOtherEntities(player, player.getBoundingBox().expand(this.expansion))) {
-                if (entity instanceof LivingEntity target && !target.isTeammate(player)) {
+            ParticleHandler.singleParticle(world, ParticleTypes.EXPLOSION_EMITTER, player.getX(), player.getY(0.5D), player.getZ(), 0, 0, 0);
+            for (Entity entity : world.getEntities(player, player.getBoundingBox().inflate(this.expansion))) {
+                if (entity instanceof LivingEntity target && !target.isAlliedTo(player)) {
                     this.damageTarget(target, stack, player, knocback, damage);
                 }
             }
-            world.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 1f, 1f);
+            world.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1f, 1f);
             if (!player.isCreative()) {
                 this.applyItemCooldown(stack, player, Math.max(this.minCooldown, this.cooldown - lvl * this.reducedCooldownPerLvl));
             }
@@ -49,17 +49,17 @@ public record Aftershock(
         return true;
     }
 
-    public void damageTarget(LivingEntity target, ItemStack stack, PlayerEntity player, float knocback, float damage) {
-        if (player.getWorld() instanceof ServerWorld serverWorld) {
-            damage += EnchantmentHelper.getDamage(serverWorld, stack, target, serverWorld.getDamageSources().mobAttack(player), 0) * this.bonusEnchantDamageMod;
+    public void damageTarget(LivingEntity target, ItemStack stack, Player player, float knocback, float damage) {
+        if (player.level() instanceof ServerLevel serverWorld) {
+            damage += EnchantmentHelper.modifyDamage(serverWorld, stack, target, serverWorld.damageSources().mobAttack(player), 0) * this.bonusEnchantDamageMod;
         }
-        for (StatusEffectInstance instance : this.targetHitEffects) {
-            target.addStatusEffect(new StatusEffectInstance(instance));
+        for (MobEffectInstance instance : this.targetHitEffects) {
+            target.addEffect(new MobEffectInstance(instance));
         }
-        target.damage(player.getDamageSources().mobAttack(player), damage);
+        target.hurt(player.damageSources().mobAttack(player), damage);
         double x = player.getX() - target.getX();
         double z = player.getZ() - target.getZ();
-        target.takeKnockback(knocback, x, z);
+        target.knockback(knocback, x, z);
     }
 
     public float getThreshold(int lvl) {
@@ -67,13 +67,13 @@ public record Aftershock(
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
-        List<Text> tooltip = new ArrayList<>();
-        MutableText health = Text.of(String.format("%.0f", this.getThreshold(WeaponUtil.getUpgradeLevel(stack)) * 100) + "%").copy();
-        tooltip.add(Text.translatable("tooltip.soulsweapons.aftershock").formatted(Formatting.DARK_GREEN));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.aftershock.1", health.formatted(Formatting.RED)).formatted(Formatting.GRAY));
+    public List<Component> getTooltipAbilities(ItemStack stack) {
+        List<Component> tooltip = new ArrayList<>();
+        MutableComponent health = Component.nullToEmpty(String.format("%.0f", this.getThreshold(WeaponUtil.getUpgradeLevel(stack)) * 100) + "%").copy();
+        tooltip.add(Component.translatable("tooltip.soulsweapons.aftershock").withStyle(ChatFormatting.DARK_GREEN));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.aftershock.1", health.withStyle(ChatFormatting.RED)).withStyle(ChatFormatting.GRAY));
         if (!this.targetHitEffects.isEmpty()) {
-            tooltip.add(Text.translatable("tooltip.soulsweapons.aftershock.2", this.getLocalizedEffectInstanceNames(this.targetHitEffects)).formatted(Formatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.soulsweapons.aftershock.2", this.getLocalizedEffectInstanceNames(this.targetHitEffects)).withStyle(ChatFormatting.GRAY));
         }
         return tooltip;
     }

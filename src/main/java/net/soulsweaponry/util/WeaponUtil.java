@@ -1,38 +1,50 @@
 package net.soulsweaponry.util;
 
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.block.BlockState;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.AttributeModifierSlot;
-import net.minecraft.component.type.AttributeModifiersComponent;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.entity.*;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ArmorItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.tag.EnchantmentTags;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.util.math.*;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.World;
-import net.minecraft.world.explosion.Explosion;
-import net.minecraft.world.explosion.ExplosionBehavior;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ExplosionDamageCalculator;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.recipe.ItemUpgradeRecipe;
@@ -44,12 +56,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static net.minecraft.item.Item.BASE_ATTACK_DAMAGE_MODIFIER_ID;
-import static net.minecraft.item.Item.BASE_ATTACK_SPEED_MODIFIER_ID;
+import static net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID;
+import static net.minecraft.world.item.Item.BASE_ATTACK_SPEED_ID;
 
 public class WeaponUtil {
 
-    public static final ExplosionBehavior DEFAULT_EXPLOSION_BEHAVIOR = new ExplosionBehavior();
+    public static final ExplosionDamageCalculator DEFAULT_EXPLOSION_BEHAVIOR = new ExplosionDamageCalculator();
 
     /**
      * Returns the upgrade level of the item. One can upgrade it by mixing the item with
@@ -68,11 +80,11 @@ public class WeaponUtil {
      * @param prevStack previous stack to copy from
      * @param newStack new stack to copy to from the prev stack
      */
-    public static void copyOverItemComponents(World world, ItemStack prevStack, ItemStack newStack) {
+    public static void copyOverItemComponents(Level world, ItemStack prevStack, ItemStack newStack) {
         int lvl = WeaponUtil.getUpgradeLevel(prevStack);
         float nextDamage = WeaponUtil.getBaseAttackDamage(newStack);
         float nextAttackSpeed = WeaponUtil.getBaseAttackSpeed(newStack);
-        newStack.applyComponentsFrom(prevStack.getComponents());
+        newStack.applyComponents(prevStack.getComponents());
         WeaponUtil.modifyStackAttributes(newStack, nextDamage, nextAttackSpeed);
         newStack.set(ComponentRegistry.ITEM_UPGRADE_LEVEL, lvl);
         newStack.setCount(prevStack.getCount());
@@ -91,7 +103,7 @@ public class WeaponUtil {
      * Returns level of the damage enchant, for example {@code 5} for Sharpness V or {@code 4} for Smite IV
      */
     public static int getEnchantDamageBonus(ItemStack stack) {
-        return getHighestEnchantInTag(stack, EnchantmentTags.DAMAGE_EXCLUSIVE_SET);
+        return getHighestEnchantInTag(stack, EnchantmentTags.DAMAGE_EXCLUSIVE);
     }
 
     /**
@@ -101,8 +113,8 @@ public class WeaponUtil {
      * has.
      */
     public static int getHighestEnchantInTag(ItemStack stack, TagKey<Enchantment> tag) {
-        return EnchantmentHelper.getEnchantments(stack).getEnchantmentEntries().stream()
-                .filter(e -> e.getKey().isIn(tag))
+        return EnchantmentHelper.getEnchantmentsForCrafting(stack).entrySet().stream()
+                .filter(e -> e.getKey().is(tag))
                 .mapToInt(Map.Entry::getValue)
                 .max()
                 .orElse(0);
@@ -111,37 +123,37 @@ public class WeaponUtil {
     /**
      * Gets the level of a specific enchant based on the RegistryKey for simplicity.
      */
-    public static int getLevel(ItemStack stack, RegistryKey<Enchantment> enchantKey) {
+    public static int getLevel(ItemStack stack, ResourceKey<Enchantment> enchantKey) {
         Boolean disable = EnchantRegistry.DISABLED_ENCHANTMENTS.get(enchantKey);
         if (ConfigConstructor.disable_all_enchantments || (disable != null && disable)) {
             return 0;
         }
-        for (Map.Entry<RegistryEntry<Enchantment>, Integer> e : EnchantmentHelper.getEnchantments(stack).getEnchantmentEntries()) {
-            if (e.getKey().getKey().filter(key -> key.equals(enchantKey)).isPresent()) {
+        for (Map.Entry<Holder<Enchantment>, Integer> e : EnchantmentHelper.getEnchantmentsForCrafting(stack).entrySet()) {
+            if (e.getKey().unwrapKey().filter(key -> key.equals(enchantKey)).isPresent()) {
                 return e.getValue();
             }
         }
         return 0;
     }
 
-    public static void applyEnchantment(World world, ItemStack stack, RegistryKey<Enchantment> enchantKey, int level) {
-        var lookup = world.getRegistryManager().get(RegistryKeys.ENCHANTMENT);
-        lookup.getEntry(enchantKey).ifPresentOrElse(
-                entry -> stack.addEnchantment(lookup.getEntry(entry.value()), level),
+    public static void applyEnchantment(Level world, ItemStack stack, ResourceKey<Enchantment> enchantKey, int level) {
+        var lookup = world.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        lookup.getHolder(enchantKey).ifPresentOrElse(
+                entry -> stack.enchant(lookup.wrapAsHolder(entry.value()), level),
                 () -> SoulsWeaponry.LOGGER.warn("Enchantment {} not found when trying to apply to {}", enchantKey, stack)
         );
     }
 
     public static float getBaseAttackDamage(ItemStack stack) {
-        AttributeModifiersComponent src = stack.getItem().getComponents()
-                .getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT);
+        ItemAttributeModifiers src = stack.getItem().components()
+                .getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 
         for (var e : src.modifiers()) {
-            if (e.slot() == AttributeModifierSlot.MAINHAND
-                    && e.attribute().equals(EntityAttributes.GENERIC_ATTACK_DAMAGE)
-                    && e.modifier().operation() == EntityAttributeModifier.Operation.ADD_VALUE
-                    && BASE_ATTACK_DAMAGE_MODIFIER_ID.equals(e.modifier().id())) {
-                return (float) e.modifier().value();
+            if (e.slot() == EquipmentSlotGroup.MAINHAND
+                    && e.attribute().equals(Attributes.ATTACK_DAMAGE)
+                    && e.modifier().operation() == AttributeModifier.Operation.ADD_VALUE
+                    && BASE_ATTACK_DAMAGE_ID.equals(e.modifier().id())) {
+                return (float) e.modifier().amount();
             }
         }
         return 0f;
@@ -149,15 +161,15 @@ public class WeaponUtil {
 
 
     public static float getBaseAttackSpeed(ItemStack stack) {
-        AttributeModifiersComponent src = stack.getItem().getComponents()
-                .getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT);
+        ItemAttributeModifiers src = stack.getItem().components()
+                .getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 
         for (var e : src.modifiers()) {
-            if (e.slot() == AttributeModifierSlot.MAINHAND
-                    && e.attribute().equals(EntityAttributes.GENERIC_ATTACK_SPEED)
-                    && e.modifier().operation() == EntityAttributeModifier.Operation.ADD_VALUE
-                    && BASE_ATTACK_SPEED_MODIFIER_ID.equals(e.modifier().id())) {
-                return (float) e.modifier().value();
+            if (e.slot() == EquipmentSlotGroup.MAINHAND
+                    && e.attribute().equals(Attributes.ATTACK_SPEED)
+                    && e.modifier().operation() == AttributeModifier.Operation.ADD_VALUE
+                    && BASE_ATTACK_SPEED_ID.equals(e.modifier().id())) {
+                return (float) e.modifier().amount();
             }
         }
         return 0f;
@@ -172,27 +184,27 @@ public class WeaponUtil {
      *                    if you want 1.6 in attack speed as a result
      */
     public static void modifyStackAttributes(ItemStack stack, float damage, float attackSpeed) {
-        AttributeModifiersComponent source = stack.contains(DataComponentTypes.ATTRIBUTE_MODIFIERS)
-                ? stack.get(DataComponentTypes.ATTRIBUTE_MODIFIERS)
-                : stack.getItem().getComponents().getOrDefault(
-                DataComponentTypes.ATTRIBUTE_MODIFIERS,
-                AttributeModifiersComponent.DEFAULT
+        ItemAttributeModifiers source = stack.has(DataComponents.ATTRIBUTE_MODIFIERS)
+                ? stack.get(DataComponents.ATTRIBUTE_MODIFIERS)
+                : stack.getItem().components().getOrDefault(
+                DataComponents.ATTRIBUTE_MODIFIERS,
+                ItemAttributeModifiers.EMPTY
         );
 
-        AttributeModifiersComponent.Builder b = AttributeModifiersComponent.builder();
+        ItemAttributeModifiers.Builder b = ItemAttributeModifiers.builder();
 
         // copy everything EXCEPT the two base MAINHAND rows we want to replace
-        for (AttributeModifiersComponent.Entry e : source.modifiers()) {
-            Identifier id = e.modifier().id();
-            boolean isMainhand = e.slot() == AttributeModifierSlot.MAINHAND;
+        for (ItemAttributeModifiers.Entry e : source.modifiers()) {
+            ResourceLocation id = e.modifier().id();
+            boolean isMainhand = e.slot() == EquipmentSlotGroup.MAINHAND;
 
             boolean isBaseDamage = isMainhand
-                    && e.attribute().equals(EntityAttributes.GENERIC_ATTACK_DAMAGE)
-                    && BASE_ATTACK_DAMAGE_MODIFIER_ID.equals(id);
+                    && e.attribute().equals(Attributes.ATTACK_DAMAGE)
+                    && BASE_ATTACK_DAMAGE_ID.equals(id);
 
             boolean isBaseSpeed = isMainhand
-                    && e.attribute().equals(EntityAttributes.GENERIC_ATTACK_SPEED)
-                    && BASE_ATTACK_SPEED_MODIFIER_ID.equals(id);
+                    && e.attribute().equals(Attributes.ATTACK_SPEED)
+                    && BASE_ATTACK_SPEED_ID.equals(id);
 
             if (isBaseDamage || isBaseSpeed) continue; // drop those, replace later instead
 
@@ -201,21 +213,21 @@ public class WeaponUtil {
 
         // re-add the base rows with the dynamic values
         b.add(
-                EntityAttributes.GENERIC_ATTACK_DAMAGE,
-                new EntityAttributeModifier(BASE_ATTACK_DAMAGE_MODIFIER_ID, damage, EntityAttributeModifier.Operation.ADD_VALUE),
-                AttributeModifierSlot.MAINHAND
+                Attributes.ATTACK_DAMAGE,
+                new AttributeModifier(BASE_ATTACK_DAMAGE_ID, damage, AttributeModifier.Operation.ADD_VALUE),
+                EquipmentSlotGroup.MAINHAND
         );
         b.add(
-                EntityAttributes.GENERIC_ATTACK_SPEED,
-                new EntityAttributeModifier(BASE_ATTACK_SPEED_MODIFIER_ID, attackSpeed, EntityAttributeModifier.Operation.ADD_VALUE),
-                AttributeModifierSlot.MAINHAND
+                Attributes.ATTACK_SPEED,
+                new AttributeModifier(BASE_ATTACK_SPEED_ID, attackSpeed, AttributeModifier.Operation.ADD_VALUE),
+                EquipmentSlotGroup.MAINHAND
         );
 
-        stack.set(DataComponentTypes.ATTRIBUTE_MODIFIERS, b.build());
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, b.build());
     }
 
-    public static EquipmentSlot getActiveHandSlot(PlayerEntity player) {
-        return LivingEntity.getSlotForHand(player.getActiveHand());
+    public static EquipmentSlot getActiveHandSlot(Player player) {
+        return LivingEntity.getSlotForHand(player.getUsedItemHand());
     }
 
     public static boolean isModLoaded(String modId) {
@@ -239,21 +251,21 @@ public class WeaponUtil {
         if (WeaponUtil.isModLoaded("epicfight")) {
             i = Integer.MAX_VALUE - remainingUseTicks;
         } else {
-            i = stack.getItem().getMaxUseTime(stack, user) - remainingUseTicks;
+            i = stack.getItem().getUseDuration(stack, user) - remainingUseTicks;
         }
         return i;
     }
 
-    public static RegistryEntry<StatusEffect> parseStatusEffectId(String statusEffectId) {
-        RegistryEntry<StatusEffect> defaultEntry = StatusEffects.HASTE;
+    public static Holder<MobEffect> parseStatusEffectId(String statusEffectId) {
+        Holder<MobEffect> defaultEntry = MobEffects.DIG_SPEED;
         if (statusEffectId == null || statusEffectId.isBlank()) {
             return defaultEntry;
         }
-        Identifier directId = Identifier.tryParse(statusEffectId.toLowerCase(Locale.ROOT));
+        ResourceLocation directId = ResourceLocation.tryParse(statusEffectId.toLowerCase(Locale.ROOT));
         if (directId != null) {
-            StatusEffect eff = Registries.STATUS_EFFECT.get(directId);
+            MobEffect eff = BuiltInRegistries.MOB_EFFECT.get(directId);
             if (eff != null) {
-                return Registries.STATUS_EFFECT.getEntry(eff);
+                return BuiltInRegistries.MOB_EFFECT.wrapAsHolder(eff);
             }
         }
         return defaultEntry;
@@ -270,17 +282,17 @@ public class WeaponUtil {
      * @param radiusAndMod vec2f: .x = base radius, .y = per‐ripples increment
      * @param consumer     tri‐consumer taking (position, warmupDelay, spawnYaw (degrees))
      */
-    public static void doConsumerOnCircle(World world, float yaw, Vec3d startPos, double maxYOffset, int ripples, Vec2f radiusAndMod, TriConsumer<Vec3d, Integer, Float> consumer) {
-        double minY = startPos.getY() - maxYOffset;
-        double maxY = startPos.getY() + maxYOffset;
+    public static void doConsumerOnCircle(Level world, float yaw, Vec3 startPos, double maxYOffset, int ripples, Vec2 radiusAndMod, TriConsumer<Vec3, Integer, Float> consumer) {
+        double minY = startPos.y() - maxYOffset;
+        double maxY = startPos.y() + maxYOffset;
         float yawRad = (float) Math.toRadians(yaw);
         for (int wave = 0; wave < ripples; wave++) {
             double radius = radiusAndMod.x + wave * radiusAndMod.y;
-            int step = MathHelper.floor(80f / (wave + 1f));
+            int step = Mth.floor(80f / (wave + 1f));
             for (int angleDeg = 0; angleDeg < 360; angleDeg += step) {
                 float totalRad = yawRad + (angleDeg * (float)Math.PI / 180f);
-                double x = startPos.getX() + radius * Math.cos(totalRad);
-                double z = startPos.getZ() + radius * Math.sin(totalRad);
+                double x = startPos.x() + radius * Math.cos(totalRad);
+                double z = startPos.z() + radius * Math.sin(totalRad);
                 int warmup = 3 * (wave + 1);
                 float spawnYaw = yaw + angleDeg;
                 doConsumerOnPoint(world, x, z, minY, maxY, warmup, spawnYaw, consumer);
@@ -299,13 +311,13 @@ public class WeaponUtil {
      * @param spacingModifier spacing modifier between each point, normally 1.75 or 1.25
      * @param consumer consumer accepting {@code Vec3d, Integer and Float}, where the vec3d is the position, integer is the delayed warmup and float is the yaw output for rotating the entity
      */
-    public static void doConsumerOnLine(World world, float yaw, Vec3d startPos, double maxYOffset, int amount, float spacingModifier, TriConsumer<Vec3d, Integer, Float> consumer) {
-        double minY = startPos.getY() - maxYOffset;
-        double maxY = startPos.getY() + maxYOffset;
+    public static void doConsumerOnLine(Level world, float yaw, Vec3 startPos, double maxYOffset, int amount, float spacingModifier, TriConsumer<Vec3, Integer, Float> consumer) {
+        double minY = startPos.y() - maxYOffset;
+        double maxY = startPos.y() + maxYOffset;
         float f = (float) Math.toRadians(yaw);
         for (int i = 0; i < amount; i++) {
             double h = spacingModifier * (double)(i + 1);
-            doConsumerOnPoint(world, startPos.getX() + (double)MathHelper.cos(f) * h, startPos.getZ() + (double)MathHelper.sin(f) * h, minY, maxY, -6 + i * 2, yaw, consumer);
+            doConsumerOnPoint(world, startPos.x() + (double)Mth.cos(f) * h, startPos.z() + (double)Mth.sin(f) * h, minY, maxY, -6 + i * 2, yaw, consumer);
         }
     }
 
@@ -320,28 +332,28 @@ public class WeaponUtil {
      * @param yaw yaw of the entity for rotating the entity in the consumer
      * @param consumer consumer accepting {@code Vec3d, Integer and Float}, where the vec3d is the position, integer is the delayed warmup and float is the yaw output for rotating the entity
      */
-    public static void doConsumerOnPoint(World world, double x, double z, double minY, double maxY, int warmup, float yaw, TriConsumer<Vec3d, Integer, Float> consumer) {
-        BlockPos blockPos = BlockPos.ofFloored(x, maxY, z);
+    public static void doConsumerOnPoint(Level world, double x, double z, double minY, double maxY, int warmup, float yaw, TriConsumer<Vec3, Integer, Float> consumer) {
+        BlockPos blockPos = BlockPos.containing(x, maxY, z);
         boolean valid = false;
         double shapeOffset = 0.0;
         do {
-            BlockPos blockPos2 = blockPos.down();
+            BlockPos blockPos2 = blockPos.below();
             BlockState blockState = world.getBlockState(blockPos2);
-            if (blockState.isSideSolidFullSquare(world, blockPos2, Direction.UP)) {
-                if (!world.isAir(blockPos)) {
+            if (blockState.isFaceSturdy(world, blockPos2, Direction.UP)) {
+                if (!world.isEmptyBlock(blockPos)) {
                     BlockState blockState2 = world.getBlockState(blockPos);
                     VoxelShape voxelShape = blockState2.getCollisionShape(world, blockPos);
                     if (!voxelShape.isEmpty()) {
-                        shapeOffset = voxelShape.getMax(Direction.Axis.Y);
+                        shapeOffset = voxelShape.max(Direction.Axis.Y);
                     }
                 }
                 valid = true;
                 break;
             }
-            blockPos = blockPos.down();
-        } while (blockPos.getY() >= MathHelper.floor(minY) - 1);
+            blockPos = blockPos.below();
+        } while (blockPos.getY() >= Mth.floor(minY) - 1);
         if (valid) {
-            consumer.accept(new Vec3d(x, (double)blockPos.getY() + shapeOffset, z), warmup, yaw);
+            consumer.accept(new Vec3(x, (double)blockPos.getY() + shapeOffset, z), warmup, yaw);
         }
     }
 
@@ -350,7 +362,7 @@ public class WeaponUtil {
      * Luck = 1 * effect_amplifier, is normally at 0 without other effects or interactions.
      */
     public static int getLuckFactor(LivingEntity entity) {
-        return MathHelper.floor(entity.getAttributeValue(EntityAttributes.GENERIC_LUCK) * 2 + 2);
+        return Mth.floor(entity.getAttributeValue(Attributes.LUCK) * 2 + 2);
     }
 
     /**
@@ -399,13 +411,13 @@ public class WeaponUtil {
      * @param target target to launch
      */
     public static void launchTarget(LivingEntity target, float launchPower, boolean reverse) {
-        float f = target.getYaw();
-        float g = target.getPitch();
+        float f = target.getYRot();
+        float g = target.getXRot();
         float rad = 0.017453292F; // pi / 180
-        float h = -MathHelper.sin(f * rad) * MathHelper.cos(g * rad);
-        float k = -MathHelper.sin(g * rad);
-        float l = MathHelper.cos(f * rad) * MathHelper.cos(g * rad);
-        float m = MathHelper.sqrt(h * h + k * k + l * l);
+        float h = -Mth.sin(f * rad) * Mth.cos(g * rad);
+        float k = -Mth.sin(g * rad);
+        float l = Mth.cos(f * rad) * Mth.cos(g * rad);
+        float m = Mth.sqrt(h * h + k * k + l * l);
         float n = 3.0F * (launchPower / 4.0F);
         h *= n / m;
         k *= n / m;
@@ -415,7 +427,7 @@ public class WeaponUtil {
             k = -k;
             l = -l;
         }
-        target.addVelocity(h, k, l);
+        target.push(h, k, l);
     }
 
     /**
@@ -423,7 +435,7 @@ public class WeaponUtil {
      * Add an Operation parameter to replace ADDITION later if you feel like it.
      */
     @Nullable
-    public static EntityAttributeModifier makeAttribute(RegistryEntry<EntityAttribute> attr, EquipmentSlot slot, float amount) {
+    public static AttributeModifier makeAttribute(Holder<Attribute> attr, EquipmentSlot slot, float amount) {
         return makeAttribute(attr, slot.getName().toLowerCase(), amount);
     }
 
@@ -432,15 +444,15 @@ public class WeaponUtil {
      * Add an Operation parameter to replace ADDITION later if you feel like it.
      */
     @Nullable
-    public static EntityAttributeModifier makeAttribute(RegistryEntry<EntityAttribute> attr, String name, float amount) {
+    public static AttributeModifier makeAttribute(Holder<Attribute> attr, String name, float amount) {
         // Don't display attributes with 0
         if (amount == 0) {
             return null;
         }
         // e.g. "soulsweapons:bleed_buildup:chungus"
         // Any non [a-z0-9/._-] character will be replaced with "-" to satisfy Identifier class (Looking at you, Mjölnir)
-        Identifier id = Identifier.of(SoulsWeaponry.ModId, String.format("%s.%s", attr.value().getTranslationKey(), name));
-        return new EntityAttributeModifier(id, amount, EntityAttributeModifier.Operation.ADD_VALUE);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, String.format("%s.%s", attr.value().getDescriptionId(), name));
+        return new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_VALUE);
     }
 
     /**
@@ -450,7 +462,7 @@ public class WeaponUtil {
      * Add an Operation parameter to replace ADDITION later if you feel like it.
      */
     @Nullable
-    public static EntityAttributeModifier makeAttribute(RegistryEntry<EntityAttribute> attr, EquipmentSlot slot, float[] perSlotValues) {
+    public static AttributeModifier makeAttribute(Holder<Attribute> attr, EquipmentSlot slot, float[] perSlotValues) {
         // Minecraft has feet at index 0 so just follow that pattern
         int idx = switch (slot) {
             case HEAD -> 3;
@@ -471,19 +483,19 @@ public class WeaponUtil {
     public static List<EntityType<?>> getEntityListOffArray(String[] array) {
         Set<String> stringSet = Set.of(array);
         return stringSet.stream().map((str) -> {
-            Identifier entityId = Identifier.of(str.contains(":") ? str : "minecraft:" + str);
-            return Registries.ENTITY_TYPE.get(entityId);
+            ResourceLocation entityId = ResourceLocation.parse(str.contains(":") ? str : "minecraft:" + str);
+            return BuiltInRegistries.ENTITY_TYPE.get(entityId);
         }).collect(Collectors.toList());
     }
 
     /**
      * Create a new builder with all the attributes from the previous component {@code toCopyFrom}.
-     * Should usually take in {@code super.getAttributeModifiers()} from {@link ArmorItem#getAttributeModifiers}
+     * Should usually take in {@code super.getAttributeModifiers()} from {@link ArmorItem#getDefaultAttributeModifiers}
      * when it comes to armor items.
      */
-    public static AttributeModifiersComponent.Builder createAndCopyAttributes(AttributeModifiersComponent toCopyFrom) {
-        AttributeModifiersComponent.Builder builder = AttributeModifiersComponent.builder();
-        for (AttributeModifiersComponent.Entry e : toCopyFrom.modifiers()) {
+    public static ItemAttributeModifiers.Builder createAndCopyAttributes(ItemAttributeModifiers toCopyFrom) {
+        ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
+        for (ItemAttributeModifiers.Entry e : toCopyFrom.modifiers()) {
             builder.add(e.attribute(), e.modifier(), e.slot());
         }
         return builder;
@@ -499,21 +511,21 @@ public class WeaponUtil {
      * @param y y
      * @param z z
      */
-    public static void simulateExplosion(ServerWorld world, Entity explosionCauser, float power, double x, double y, double z) {
+    public static void simulateExplosion(ServerLevel world, Entity explosionCauser, float power, double x, double y, double z) {
         if (power <= 0.0F) {
             return;
         }
         float radius = power * 2f;
-        Vec3d explosionPos = new Vec3d(x, y, z);
-        Box affectedBox = new Box(
-                MathHelper.floor(x - radius - 1.0),
-                MathHelper.floor(y - radius - 1.0),
-                MathHelper.floor(z - radius - 1.0),
-                MathHelper.floor(x + radius + 1.0),
-                MathHelper.floor(y + radius + 1.0),
-                MathHelper.floor(z + radius + 1.0)
+        Vec3 explosionPos = new Vec3(x, y, z);
+        AABB affectedBox = new AABB(
+                Mth.floor(x - radius - 1.0),
+                Mth.floor(y - radius - 1.0),
+                Mth.floor(z - radius - 1.0),
+                Mth.floor(x + radius + 1.0),
+                Mth.floor(y + radius + 1.0),
+                Mth.floor(z + radius + 1.0)
         );
-        DamageSource damageSource = Explosion.createDamageSource(world, explosionCauser);
+        DamageSource damageSource = Explosion.getDefaultDamageSource(world, explosionCauser);
         Explosion explosion = new Explosion(
                 world,
                 explosionCauser,
@@ -522,21 +534,21 @@ public class WeaponUtil {
                 x, y, z,
                 power,
                 false,
-                Explosion.DestructionType.KEEP,
+                Explosion.BlockInteraction.KEEP,
                 ParticleTypes.EXPLOSION,
                 ParticleTypes.EXPLOSION_EMITTER,
-                SoundEvents.ENTITY_GENERIC_EXPLODE
+                SoundEvents.GENERIC_EXPLODE
         );
-        for (Entity target : world.getOtherEntities(explosionCauser, affectedBox)) {
-            if (target instanceof ItemEntity || target.isImmuneToExplosion(explosion)) {
+        for (Entity target : world.getEntities(explosionCauser, affectedBox)) {
+            if (target instanceof ItemEntity || target.ignoreExplosion(explosion)) {
                 continue;
             }
-            double distanceRatio = Math.sqrt(target.squaredDistanceTo(explosionPos)) / radius;
+            double distanceRatio = Math.sqrt(target.distanceToSqr(explosionPos)) / radius;
             if (distanceRatio > 1.0) {
                 continue;
             }
             double knockbackX = target.getX() - x;
-            double knockbackY = (target instanceof TntEntity ? target.getY() : target.getEyeY()) - y;
+            double knockbackY = (target instanceof PrimedTnt ? target.getY() : target.getEyeY()) - y;
             double knockbackZ = target.getZ() - z;
             double distance = Math.sqrt(knockbackX * knockbackX + knockbackY * knockbackY + knockbackZ * knockbackZ);
 
@@ -546,24 +558,24 @@ public class WeaponUtil {
             knockbackX /= distance;
             knockbackY /= distance;
             knockbackZ /= distance;
-            if (DEFAULT_EXPLOSION_BEHAVIOR.shouldDamage(explosion, target)) {
-                target.damage(damageSource, DEFAULT_EXPLOSION_BEHAVIOR.calculateDamage(explosion, target));
+            if (DEFAULT_EXPLOSION_BEHAVIOR.shouldDamageEntity(explosion, target)) {
+                target.hurt(damageSource, DEFAULT_EXPLOSION_BEHAVIOR.getEntityDamageAmount(explosion, target));
             }
 
-            double exposure = Explosion.getExposure(explosionPos, target);
-            double knockbackStrength = (1.0 - distanceRatio) * exposure * DEFAULT_EXPLOSION_BEHAVIOR.getKnockbackModifier(target);
+            double exposure = Explosion.getSeenPercent(explosionPos, target);
+            double knockbackStrength = (1.0 - distanceRatio) * exposure * DEFAULT_EXPLOSION_BEHAVIOR.getKnockbackMultiplier(target);
             if (target instanceof LivingEntity livingTarget) {
-                knockbackStrength *= 1.0 - livingTarget.getAttributeValue(EntityAttributes.GENERIC_EXPLOSION_KNOCKBACK_RESISTANCE);
+                knockbackStrength *= 1.0 - livingTarget.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE);
             }
 
-            Vec3d knockback = new Vec3d(knockbackX * knockbackStrength, knockbackY * knockbackStrength, knockbackZ * knockbackStrength);
-            target.setVelocity(target.getVelocity().add(knockback));
-            target.velocityModified = true;
-            target.onExplodedBy(explosionCauser);
+            Vec3 knockback = new Vec3(knockbackX * knockbackStrength, knockbackY * knockbackStrength, knockbackZ * knockbackStrength);
+            target.setDeltaMovement(target.getDeltaMovement().add(knockback));
+            target.hurtMarked = true;
+            target.onExplosionHit(explosionCauser);
         }
 
         float pitch = (1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.2F) * 0.7F;
-        world.playSound(null, BlockPos.ofFloored(x, y, z), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 4.0F, pitch);
-        world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
+        world.playSound(null, BlockPos.containing(x, y, z), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 4.0F, pitch);
+        world.sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
     }
 }

@@ -1,28 +1,28 @@
 package net.soulsweaponry.entity.projectile;
 
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entitydata.FrostData;
 import net.soulsweaponry.particles.ParticleHandler;
@@ -38,31 +38,31 @@ import java.util.Objects;
 
 public class MoonlightProjectile extends ModPersistentProjectile implements GeoEntity {
 
-    private static final TrackedData<Integer> MODEL_ROTATION = DataTracker.registerData(MoonlightProjectile.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<Integer> EFFECT_TICKS = DataTracker.registerData(MoonlightProjectile.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<Integer> EFFECT_AMPLIFIER = DataTracker.registerData(MoonlightProjectile.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<String> APPLIED_EFFECT_ID = DataTracker.registerData(MoonlightProjectile.class, TrackedDataHandlerRegistry.STRING);
+    private static final EntityDataAccessor<Integer> MODEL_ROTATION = SynchedEntityData.defineId(MoonlightProjectile.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> EFFECT_TICKS = SynchedEntityData.defineId(MoonlightProjectile.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> EFFECT_AMPLIFIER = SynchedEntityData.defineId(MoonlightProjectile.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<String> APPLIED_EFFECT_ID = SynchedEntityData.defineId(MoonlightProjectile.class, EntityDataSerializers.STRING);
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
     private float enchantBonusDamageMod = ConfigConstructor.moonlight_shortsword_projectile_bonus_enchant_damage_mod;//TODO make into variable that ShootMoonlight abilities call and change
 
-    public MoonlightProjectile(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
+    public MoonlightProjectile(EntityType<? extends AbstractArrow> entityType, Level world) {
         super(entityType, world);
         this.quickInit();
     }
     
-    public MoonlightProjectile(EntityType<? extends PersistentProjectileEntity> type, World world, LivingEntity owner, ItemStack weaponStack) {
+    public MoonlightProjectile(EntityType<? extends AbstractArrow> type, Level world, LivingEntity owner, ItemStack weaponStack) {
         super(type, owner, world, weaponStack, weaponStack);
         this.quickInit();
     }
 
-    public MoonlightProjectile(EntityType<? extends PersistentProjectileEntity> type, World world, LivingEntity owner) {
-        super(type, owner, world, WeaponRegistry.MOONLIGHT_GREATSWORD.getDefaultStack(), WeaponRegistry.MOONLIGHT_GREATSWORD.getDefaultStack());
+    public MoonlightProjectile(EntityType<? extends AbstractArrow> type, Level world, LivingEntity owner) {
+        super(type, owner, world, WeaponRegistry.MOONLIGHT_GREATSWORD.getDefaultInstance(), WeaponRegistry.MOONLIGHT_GREATSWORD.getDefaultInstance());
         this.quickInit();
     }
 
     @Override
-    protected ItemStack getDefaultItemStack() {
-        return WeaponRegistry.MOONLIGHT_GREATSWORD.getDefaultStack();
+    protected ItemStack getDefaultPickupItem() {
+        return WeaponRegistry.MOONLIGHT_GREATSWORD.getDefaultInstance();
     }
 
     private void quickInit() {
@@ -77,12 +77,12 @@ public class MoonlightProjectile extends ModPersistentProjectile implements GeoE
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(MODEL_ROTATION, 0);
-        builder.add(EFFECT_TICKS, 0);
-        builder.add(EFFECT_AMPLIFIER, 0);
-        builder.add(APPLIED_EFFECT_ID, "");
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(MODEL_ROTATION, 0);
+        builder.define(EFFECT_TICKS, 0);
+        builder.define(EFFECT_AMPLIFIER, 0);
+        builder.define(APPLIED_EFFECT_ID, "");
     }
 
     public void setAgeAndPoints(int maxAge, int explosionPoints, byte tickParticleAmount) {
@@ -92,85 +92,85 @@ public class MoonlightProjectile extends ModPersistentProjectile implements GeoE
     }
 
     public void setModelRotation(int degrees) {
-        this.dataTracker.set(MODEL_ROTATION, degrees);
+        this.entityData.set(MODEL_ROTATION, degrees);
     }
 
     public int getModelRotation() {
-        return this.dataTracker.get(MODEL_ROTATION);
+        return this.entityData.get(MODEL_ROTATION);
     }
 
     public void tick() {
         super.tick();
-        Vec3d vec3d = this.getVelocity();
+        Vec3 vec3d = this.getDeltaMovement();
         double e = vec3d.x;
         double f = vec3d.y;
         double g = vec3d.z;
         for (int i = 0; i < this.getTrailParticleCount(); ++i) {
-            this.getWorld().addParticle(this.getTrailParticle(), this.getX() + e * (double)i / 4.0D, this.getY() + f * (double)i / 4.0D, this.getZ() + g * (double)i / 4.0D, -e, -f + 0.2D, -g);
+            this.level().addParticle(this.getTrailParticle(), this.getX() + e * (double)i / 4.0D, this.getY() + f * (double)i / 4.0D, this.getZ() + g * (double)i / 4.0D, -e, -f + 0.2D, -g);
         }
         for (int i = 0; i < this.getAreaParticleCount(); i++) {
-            this.getWorld().addParticle(ParticleRegistry.NIGHTFALL_PARTICLE, this.getParticleX(0.5f), this.getRandomBodyY() - 0.5f, this.getParticleZ(0.5f), 0, 0, 0);
+            this.level().addParticle(ParticleRegistry.NIGHTFALL_PARTICLE, this.getRandomX(0.5f), this.getRandomY() - 0.5f, this.getRandomZ(0.5f), 0, 0, 0);
         }
-        if (this.age > this.getMaxAge()) {
+        if (this.tickCount > this.getMaxAge()) {
             this.discard(); 
         }
     }
 
     @Override
-    protected void onBlockHit(BlockHitResult blockHitResult) {
-        super.onBlockHit(blockHitResult);
+    protected void onHitBlock(BlockHitResult blockHitResult) {
+        super.onHitBlock(blockHitResult);
         this.discard();
     }
 
     @Override
-    protected void onEntityHit(EntityHitResult entityHitResult) {
-        if (entityHitResult.getEntity() instanceof LivingEntity living && this.getWorld() instanceof ServerWorld serverWorld) {
-            DamageSource damageSource = this.getDamageSources().arrow(this, this.getOwner());
-            float bonus = EnchantmentHelper.getDamage(serverWorld, this.getItemStack(), living, damageSource, 0);
+    protected void onHitEntity(EntityHitResult entityHitResult) {
+        if (entityHitResult.getEntity() instanceof LivingEntity living && this.level() instanceof ServerLevel serverWorld) {
+            DamageSource damageSource = this.damageSources().arrow(this, this.getOwner());
+            float bonus = EnchantmentHelper.modifyDamage(serverWorld, this.getPickupItemStackOrigin(), living, damageSource, 0);
             //TODO the bonus line is already calculated in super.onEnityHit, check with sout with and without line and with and without enchants
-            this.setDamage(this.getDamage() + bonus * this.enchantBonusDamageMod);
+            this.setBaseDamage(this.getBaseDamage() + bonus * this.enchantBonusDamageMod);
         }
-        super.onEntityHit(entityHitResult);
+        super.onHitEntity(entityHitResult);
         if (this.getAppliedEffectTicks() > 0 && this.getAppliedEffectId().isEmpty() && entityHitResult.getEntity() != null) {
-            entityHitResult.getEntity().setFireTicks(this.getAppliedEffectTicks());
+            entityHitResult.getEntity().setRemainingFireTicks(this.getAppliedEffectTicks());
         }
         if (!this.getAppliedEffectId().isEmpty() && entityHitResult.getEntity() instanceof LivingEntity target) {
-            RegistryEntry<StatusEffect> effect = this.getAppliedEffect();
+            Holder<MobEffect> effect = this.getAppliedEffect();
             if (effect.equals(EffectRegistry.FREEZING) && this.getOwner() != null) {
                 FrostData.setFrostSource(target, this.getOwner());
             }
-            target.addStatusEffect(new StatusEffectInstance(effect, this.getAppliedEffectTicks(), this.getEffectAmplifier()));
+            target.addEffect(new MobEffectInstance(effect, this.getAppliedEffectTicks(), this.getEffectAmplifier()));
         }
         this.discard();
     }
 
-    public void detonateEntity(World world, double x, double y, double z, double points, float sizeModifier) {
-        for (Vec3d vec : ParticleHandler.getSphereParticleCords(points, sizeModifier)) {
+    public void detonateEntity(Level world, double x, double y, double z, double points, float sizeModifier) {
+        for (Vec3 vec : ParticleHandler.getSphereParticleCords(points, sizeModifier)) {
             world.addParticle(this.getDespawnParticle(), true, x, y, z, vec.x, vec.y, vec.z);
         }
     }
 
     @Override
-    public void onRemoved() {
-        super.onRemoved();
-        this.detonateEntity(getWorld(), this.getX(), this.getY(), this.getZ(), this.getDespawnParticleCount(), this.getDespawnParticleExpansion());
+    public void onClientRemoval() {
+        super.onClientRemoval();
+        this.detonateEntity(level(), this.getX(), this.getY(), this.getZ(), this.getDespawnParticleCount(), this.getDespawnParticleExpansion());
     }
 
     @Override
-    protected SoundEvent getHitSound() {
-        return SoundEvents.ENTITY_GENERIC_EXPLODE.value();
+    protected SoundEvent getDefaultHitGroundSoundEvent() {
+        return SoundEvents.GENERIC_EXPLODE.value();
     }
 
-    protected float getDragInWater() {
+    protected float getWaterInertia() {
         return 1.01F;
     }
 
-    public boolean hasNoGravity() {
+    public boolean isNoGravity() {
         return true;
     }
 
     @Override
-    public boolean isFireImmune() {
+    public boolean fireImmune() {
         return true;
     }
 
@@ -189,15 +189,15 @@ public class MoonlightProjectile extends ModPersistentProjectile implements GeoE
      * @param ticks duration in ticks
      */
     public void setAppliedEffectDuration(int ticks) {
-        this.dataTracker.set(EFFECT_TICKS, ticks);
+        this.entityData.set(EFFECT_TICKS, ticks);
     }
 
     public int getAppliedEffectTicks() {
-        return this.dataTracker.get(EFFECT_TICKS);
+        return this.entityData.get(EFFECT_TICKS);
     }
 
     public String getAppliedEffectId() {
-        return this.dataTracker.get(APPLIED_EFFECT_ID);
+        return this.entityData.get(APPLIED_EFFECT_ID);
     }
 
     /**
@@ -206,7 +206,7 @@ public class MoonlightProjectile extends ModPersistentProjectile implements GeoE
      * @param string string id of the effect
      */
     public void setAppliedEffectId(String string) {
-        this.dataTracker.set(APPLIED_EFFECT_ID, string);
+        this.entityData.set(APPLIED_EFFECT_ID, string);
     }
 
     /**
@@ -214,16 +214,16 @@ public class MoonlightProjectile extends ModPersistentProjectile implements GeoE
      * {@code #getAppliedEffectTicks} is greater than 0 makes the applied effect default to fire.
      * @param effect effect
      */
-    public void setAppliedStatusEffect(StatusEffect effect) {
-        this.setAppliedEffectId(Objects.requireNonNull(Registries.STATUS_EFFECT.getId(effect)));
+    public void setAppliedStatusEffect(MobEffect effect) {
+        this.setAppliedEffectId(Objects.requireNonNull(BuiltInRegistries.MOB_EFFECT.getKey(effect)));
     }
 
-    public void setAppliedEffectId(Identifier identifier) {
+    public void setAppliedEffectId(ResourceLocation identifier) {
         this.setAppliedEffectId(identifier.toString());
     }
 
-    public RegistryEntry<StatusEffect> getAppliedEffect() {
-        var effect = Registries.STATUS_EFFECT.getEntry(Identifier.of(this.getAppliedEffectId()));
+    public Holder<MobEffect> getAppliedEffect() {
+        var effect = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(this.getAppliedEffectId()));
         if (effect.isPresent()) {
             return effect.get();
         }
@@ -231,16 +231,16 @@ public class MoonlightProjectile extends ModPersistentProjectile implements GeoE
     }
 
     public int getEffectAmplifier() {
-        return this.dataTracker.get(EFFECT_AMPLIFIER);
+        return this.entityData.get(EFFECT_AMPLIFIER);
     }
 
     public void setEffectAmplifier(int amplifier) {
-        this.dataTracker.set(EFFECT_AMPLIFIER, amplifier);
+        this.entityData.set(EFFECT_AMPLIFIER, amplifier);
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putInt("ModelRotation", this.getModelRotation());
         nbt.putString("AppliedEffectId", this.getAppliedEffectId());
         nbt.putInt("AppliedEffectAmplifier", this.getEffectAmplifier());
@@ -248,8 +248,8 @@ public class MoonlightProjectile extends ModPersistentProjectile implements GeoE
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains("ModelRotation")) {
             this.setModelRotation(nbt.getInt("ModelRotation"));
         }

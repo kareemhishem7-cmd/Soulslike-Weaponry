@@ -1,39 +1,39 @@
 package net.soulsweaponry.networking.S2C.packets;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 
 import java.util.UUID;
 
-public record SummonUUIDsSyncS2C(String listId, UUID[] uuids) implements CustomPayload {
+public record SummonUUIDsSyncS2C(String listId, UUID[] uuids) implements CustomPacketPayload {
 
-    public static final Identifier ID = Identifier.of(SoulsWeaponry.ModId, "summons_uuids_sync");
-    public static final CustomPayload.Id<SummonUUIDsSyncS2C> TYPE = new CustomPayload.Id<>(ID);
-    public static final PacketCodec<RegistryByteBuf, SummonUUIDsSyncS2C> CODEC =
-            PacketCodec.of(
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "summons_uuids_sync");
+    public static final CustomPacketPayload.Type<SummonUUIDsSyncS2C> TYPE = new CustomPacketPayload.Type<>(ID);
+    public static final StreamCodec<RegistryFriendlyByteBuf, SummonUUIDsSyncS2C> CODEC =
+            StreamCodec.ofMember(
                     (pkt, buf) -> {
                         buf.writeInt(pkt.uuids().length);
-                        buf.writeString(pkt.listId());
+                        buf.writeUtf(pkt.listId());
                         for (UUID uuid : pkt.uuids()) {
-                            buf.writeUuid(uuid);
+                            buf.writeUUID(uuid);
                         }
                     },
                     buf -> {
                         int len = buf.readInt();
-                        String listId = buf.readString();
+                        String listId = buf.readUtf();
                         UUID[] arr = new UUID[len];
                         for (int i = 0; i < len; i++) {
-                            arr[i] = buf.readUuid();
+                            arr[i] = buf.readUUID();
                         }
                         return new SummonUUIDsSyncS2C(listId, arr);
                     }
             );
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
 }

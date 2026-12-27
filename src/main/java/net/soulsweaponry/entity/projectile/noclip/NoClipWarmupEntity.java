@@ -1,15 +1,15 @@
 package net.soulsweaponry.entity.projectile.noclip;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.level.Level;
 
 /**
  * Invisible entity that has the warmup values built in.
  * <p>
- * Methods like {@link net.minecraft.entity.Entity#tick()} and {@link net.minecraft.entity.Entity#onRemoved()} should
+ * Methods like {@link net.minecraft.world.entity.Entity#tick()} and {@link net.minecraft.world.entity.Entity#onClientRemoval()} should
  * still be overwritten to have custom effects such as damage and particles.
  * </p>
  * <p>NB! Remember to also register the invisible model in the client.</p>
@@ -18,7 +18,7 @@ public abstract class NoClipWarmupEntity extends NoClipEntity {
 
     private int warmup;
 
-    public NoClipWarmupEntity(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
+    public NoClipWarmupEntity(EntityType<? extends AbstractArrow> entityType, Level world) {
         super(entityType, world);
     }
 
@@ -35,21 +35,21 @@ public abstract class NoClipWarmupEntity extends NoClipEntity {
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         return false;
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains("Warmup")) {
             this.warmup = nbt.getInt("Warmup");
         }
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putInt("Warmup", this.warmup);
     }
 }

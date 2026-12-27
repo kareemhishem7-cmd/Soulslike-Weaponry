@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.crossbow;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.Ingredient;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.customarrows.ThirdShotTrue;
 
@@ -18,7 +18,7 @@ public class KrakenSlayerCrossbow extends ModdedCrossbow {
             (int) ConfigConstructor.kraken_slayer_crossbow_max_stacks_until_true_damage
     );
 
-    public KrakenSlayerCrossbow(Settings settings, Supplier<Ingredient> repairIngredientSupplier) {
+    public KrakenSlayerCrossbow(Properties settings, Supplier<Ingredient> repairIngredientSupplier) {
         super(settings, createConfig((int) ConfigConstructor.kraken_slayer_crossbow_pull_time_ticks,
                 ConfigConstructor.kraken_slayer_crossbow_damage, ConfigConstructor.kraken_slayer_crossbow_bonus_velocity),
                 repairIngredientSupplier);

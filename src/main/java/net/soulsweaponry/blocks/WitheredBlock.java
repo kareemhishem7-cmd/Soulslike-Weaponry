@@ -1,111 +1,111 @@
 package net.soulsweaponry.blocks;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.network.DebugInfoSender;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.IntProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.DebugPackets;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.soulsweaponry.registry.EffectRegistry;
 
 public class WitheredBlock extends Block {
 
-    public static final IntProperty AGE = Properties.AGE_3;
+    public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
     private final Block replacedBlock;
 
-    public WitheredBlock(Settings settings, Block replacedBlock) {
+    public WitheredBlock(Properties settings, Block replacedBlock) {
         super(settings);
         this.replacedBlock = replacedBlock;
-        this.setDefaultState(this.stateManager.getDefaultState().with(AGE, 0));
+        this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
     @Override
-    public void onSteppedOn(World world, BlockPos pos, BlockState state, Entity entity) {
+    public void stepOn(Level world, BlockPos pos, BlockState state, Entity entity) {
         if (entity instanceof LivingEntity living) {
-            living.addStatusEffect(new StatusEffectInstance(EffectRegistry.DECAY, 40, 0));
+            living.addEffect(new MobEffectInstance(EffectRegistry.DECAY, 40, 0));
         }
-        super.onSteppedOn(world, pos, state, entity);
+        super.stepOn(world, pos, state, entity);
     }
 
     @Override
-    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+    public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
         double x = random.nextDouble();
         double z = random.nextDouble();
         world.addParticle(ParticleTypes.SMOKE, (double)pos.getX() + x, (double)pos.getY() + 1.1f, (double)pos.getZ() + z, 0.0D, 0.0D, 0.0D);
     }
 
     @Override
-    public void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        this.scheduledTick(state, world, pos, random);
+    public void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+        this.tick(state, world, pos, random);
     }
 
     @Override
-    public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if ((random.nextInt(3) == 0 || this.canTurn(world, pos, 4)) && world.getLightLevel(pos) > 11 - state.get(AGE) - state.getOpacity(world, pos) && this.increaseAge(state, world, pos)) {
-            BlockPos.Mutable mutable = new BlockPos.Mutable();
+    public void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+        if ((random.nextInt(3) == 0 || this.canTurn(world, pos, 4)) && world.getMaxLocalRawBrightness(pos) > 11 - state.getValue(AGE) - state.getLightBlock(world, pos) && this.increaseAge(state, world, pos)) {
+            BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
             for (Direction direction : Direction.values()) {
-                mutable.set(pos, direction);
+                mutable.setWithOffset(pos, direction);
                 BlockState blockState = world.getBlockState(mutable);
-                if (!blockState.isOf(this) || this.increaseAge(blockState, world, mutable)) continue;
-                world.scheduleBlockTick(mutable, this, MathHelper.nextInt(random, 20, 40));
+                if (!blockState.is(this) || this.increaseAge(blockState, world, mutable)) continue;
+                world.scheduleTick(mutable, this, Mth.nextInt(random, 20, 40));
             }
             return;
         }
-        world.scheduleBlockTick(pos, this, MathHelper.nextInt(random, 20, 40));
+        world.scheduleTick(pos, this, Mth.nextInt(random, 20, 40));
     }
 
-    protected boolean increaseAge(BlockState state, World world, BlockPos pos) {
-        int i = state.get(AGE);
+    protected boolean increaseAge(BlockState state, Level world, BlockPos pos) {
+        int i = state.getValue(AGE);
         if (i < 3) {
-            world.setBlockState(pos, state.with(AGE, i + 1), Block.NOTIFY_LISTENERS);
+            world.setBlock(pos, state.setValue(AGE, i + 1), Block.UPDATE_CLIENTS);
             return false;
         }
         this.turnBack(world, pos);
         return true;
     }
 
-    public void resetAge(BlockState state, World world, BlockPos pos) {
-        world.setBlockState(pos, state.with(AGE, 0), Block.NOTIFY_LISTENERS);
+    public void resetAge(BlockState state, Level world, BlockPos pos) {
+        world.setBlock(pos, state.setValue(AGE, 0), Block.UPDATE_CLIENTS);
     }
 
     @Override
-    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
-        if (sourceBlock.getDefaultState().isOf(this) && this.canTurn(world, pos, 2)) {
+    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
+        if (sourceBlock.defaultBlockState().is(this) && this.canTurn(world, pos, 2)) {
             this.turnBack(world, pos);
         }
         //super.neighborUpdate(state, world, pos, sourceBlock, sourcePos, notify);
-        DebugInfoSender.sendNeighborUpdate(world, pos);
+        DebugPackets.sendNeighborsUpdatePacket(world, pos);
     }
 
-    protected boolean canTurn(BlockView world, BlockPos pos, int maxNeighbors) {
+    protected boolean canTurn(BlockGetter world, BlockPos pos, int maxNeighbors) {
         int i = 0;
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
         for (Direction direction : Direction.values()) {
-            mutable.set(pos, direction);
-            if (!world.getBlockState(mutable).isOf(this) || ++i < maxNeighbors) continue;
+            mutable.setWithOffset(pos, direction);
+            if (!world.getBlockState(mutable).is(this) || ++i < maxNeighbors) continue;
             return false;
         }
         return true;
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE);
     }
 
-    protected void turnBack(World world, BlockPos pos) {
-        world.setBlockState(pos, this.replacedBlock.getDefaultState());
-        world.updateNeighbor(pos, this.replacedBlock, pos);
+    protected void turnBack(Level world, BlockPos pos) {
+        world.setBlockAndUpdate(pos, this.replacedBlock.defaultBlockState());
+        world.neighborChanged(pos, this.replacedBlock, pos);
     }
 }

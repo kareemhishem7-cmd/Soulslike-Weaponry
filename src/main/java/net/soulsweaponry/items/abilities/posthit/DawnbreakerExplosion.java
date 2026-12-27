@@ -1,16 +1,16 @@
 package net.soulsweaponry.items.abilities.posthit;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.math.Box;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.particles.ParticleEvents;
 import net.soulsweaponry.particles.ParticleHandler;
@@ -77,60 +77,60 @@ public class DawnbreakerExplosion implements IAbility {
     public void postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         int addedAmp = (int) (this.baseAmpPostHit + this.bonusAmpPerLvl * WeaponUtil.getUpgradeLevel(stack));
         if (this.shouldAffectEntity(target)) {
-            if (target.hasStatusEffect(EffectRegistry.RETRIBUTION)) {
-                int amplifier = target.getStatusEffect(EffectRegistry.RETRIBUTION).getAmplifier();
+            if (target.hasEffect(EffectRegistry.RETRIBUTION)) {
+                int amplifier = target.getEffect(EffectRegistry.RETRIBUTION).getAmplifier();
                 amplifier += addedAmp;
-                target.addStatusEffect(new StatusEffectInstance(EffectRegistry.RETRIBUTION, 80, amplifier));
+                target.addEffect(new MobEffectInstance(EffectRegistry.RETRIBUTION, 80, amplifier));
             } else {
-                target.addStatusEffect(new StatusEffectInstance(EffectRegistry.RETRIBUTION, 80, addedAmp));
+                target.addEffect(new MobEffectInstance(EffectRegistry.RETRIBUTION, 80, addedAmp));
             }
         }
     }
 
     @Override
     public void onTargetDeath(DamageSource damageSource, ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        if (target.hasStatusEffect(EffectRegistry.RETRIBUTION)) {
+        if (target.hasEffect(EffectRegistry.RETRIBUTION)) {
             double chance = this.detonationChanceAddition
-                    + 1 - (Math.pow(.75, target.getStatusEffect(EffectRegistry.RETRIBUTION).getAmplifier()));
+                    + 1 - (Math.pow(.75, target.getEffect(EffectRegistry.RETRIBUTION).getAmplifier()));
             double random = target.getRandom().nextDouble();
             if (random < chance) {
-                this.dawnbreakerEvent(attacker.getWorld(), target, attacker, stack);
+                this.dawnbreakerEvent(attacker.level(), target, attacker, stack);
             }
         }
     }
 
     public boolean shouldAffectEntity(LivingEntity target) {
-        return target.hasInvertedHealingAndHarm() || this.affectAllEntities;
+        return target.isInvertedHealAndHarm() || this.affectAllEntities;
     }
 
-    public void dawnbreakerEvent(World world, LivingEntity target, LivingEntity attacker, ItemStack stack) {
-        if (!world.isClient) {
+    public void dawnbreakerEvent(Level world, LivingEntity target, LivingEntity attacker, ItemStack stack) {
+        if (!world.isClientSide) {
             ParticleHandler.particleSphere(world, 1000, target.getX(), target.getEyeY() - .25f, target.getZ(), ParticleTypes.FLAME, 1f);
             ParticleHandler.particleOutburstMap(world, 200, target.getX(), target.getY(), target.getZ(), ParticleEvents.DAWNBREAKER_MAP, 1f);
         }
-        world.playSound(null, target.getBlockPos(), SoundRegistry.DAWNBREAKER_EVENT, SoundCategory.HOSTILE, 2f, 1f);
-        Box aoe = target.getBoundingBox().expand(this.explosionRange);
-        List<Entity> entities = world.getOtherEntities(target, aoe);
+        world.playSound(null, target.blockPosition(), SoundRegistry.DAWNBREAKER_EVENT, SoundSource.HOSTILE, 2f, 1f);
+        AABB aoe = target.getBoundingBox().inflate(this.explosionRange);
+        List<Entity> entities = world.getEntities(target, aoe);
         int lvl = WeaponUtil.getUpgradeLevel(stack);
         int fireSeconds = (int) (this.baseFireSeconds + this.bonusSecondsPerLvl * lvl);
         for (Entity entity : entities) {
             if (entity instanceof LivingEntity targetHit && this.shouldAffectEntity(targetHit)) {
                 if (!targetHit.equals(attacker)) {
-                    targetHit.setOnFireFor(fireSeconds);
-                    targetHit.damage(world.getDamageSources().explosion(null, attacker),
+                    targetHit.igniteForSeconds(fireSeconds);
+                    targetHit.hurt(world.damageSources().explosion(null, attacker),
                             this.explosionDamage + this.bonusDamagePerLvl * lvl);
-                    targetHit.addStatusEffect(new StatusEffectInstance(EffectRegistry.FEAR, this.fearEffectDuration, 0));
+                    targetHit.addEffect(new MobEffectInstance(EffectRegistry.FEAR, this.fearEffectDuration, 0));
                 }
             }
         }
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.meridias_retribution").formatted(Formatting.DARK_PURPLE),
-                Text.translatable("tooltip.soulsweapons.meridias_retribution.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.meridias_retribution.2").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.meridias_retribution").withStyle(ChatFormatting.DARK_PURPLE),
+                Component.translatable("tooltip.soulsweapons.meridias_retribution.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.meridias_retribution.2").withStyle(ChatFormatting.GRAY)
         );
     }
 }

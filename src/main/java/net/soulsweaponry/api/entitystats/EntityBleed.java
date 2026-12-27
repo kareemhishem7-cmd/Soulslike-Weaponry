@@ -1,14 +1,14 @@
 package net.soulsweaponry.api.entitystats;
 
-import net.minecraft.block.Blocks;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.BlockStateParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.tag.EntityTypeTags;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Hand;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entitydata.BleedData;
 import net.soulsweaponry.entitydata.IEntityDataSaver;
@@ -32,19 +32,19 @@ public class EntityBleed {
     }
 
     public static void triggerBloodLoss(LivingEntity entity) {
-        entity.damage(DamageSourceRegistry.create(entity.getWorld(), DamageSourceRegistry.BLEED), getBleedDamage(entity,
+        entity.hurt(DamageSourceRegistry.create(entity.level(), DamageSourceRegistry.BLEED), getBleedDamage(entity,
                 ConfigConstructor.bleed_base_damage + entity.getMaxHealth() * ConfigConstructor.bleed_percent_health_damage));
-        entity.getWorld().playSound(null, entity.getBlockPos(), SoundRegistry.BLOOD_LOSS, entity.getSoundCategory(), 1f, 1.0F / (entity.getRandom().nextFloat() * 0.4F + 0.8F));
-        if (entity.getWorld() instanceof ServerWorld serverWorld) {
-            serverWorld.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.getDefaultState()),
-                    entity.getParticleX(0.5), entity.getBodyY(0.5) + entity.getRandom().nextDouble() * 2 - 1D, entity.getParticleZ(0.5), 30, 0, 0, 0, 0);
+        entity.level().playSound(null, entity.blockPosition(), SoundRegistry.BLOOD_LOSS, entity.getSoundSource(), 1f, 1.0F / (entity.getRandom().nextFloat() * 0.4F + 0.8F));
+        if (entity.level() instanceof ServerLevel serverWorld) {
+            serverWorld.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()),
+                    entity.getRandomX(0.5), entity.getY(0.5) + entity.getRandom().nextDouble() * 2 - 1D, entity.getRandomZ(0.5), 30, 0, 0, 0, 0);
         }
         BleedData.setBleed((IEntityDataSaver) entity, 0);
         // Give strength to entities with Bloodlust (or other items later) in hand upon bleed proc
-        for (Entity entity1 : entity.getWorld().getOtherEntities(entity, entity.getBoundingBox().expand(20D))) {
+        for (Entity entity1 : entity.level().getEntities(entity, entity.getBoundingBox().inflate(20D))) {
             if (entity1 instanceof LivingEntity livingEntity) {
-                for (Hand hand : Hand.values()) {
-                    ItemStack stack = livingEntity.getStackInHand(hand);
+                for (InteractionHand hand : InteractionHand.values()) {
+                    ItemStack stack = livingEntity.getItemInHand(hand);
                     if (stack.getItem() instanceof IHasAbilities hasAbilities && !hasAbilities.isDisabled(stack)) {
                         hasAbilities.getAbilities().forEach(a -> a.onTargetBleedTrigger(stack, entity, livingEntity));
                     }
@@ -77,7 +77,7 @@ public class EntityBleed {
         float base = EntityStatsUtil.getStats(entity)
                 .map(s -> s.bleed_buildup_resistance)
                 .orElse(ConfigConstructor.base_bleed_buildup_resistance_unless_overridden);
-        var inst = entity.getAttributeInstance(AttributeRegistry.BLEED_BUILDUP_RESISTANCE);
+        var inst = entity.getAttribute(AttributeRegistry.BLEED_BUILDUP_RESISTANCE);
         float bonus = inst != null ? (float) inst.getValue() : 0f;
         return base + bonus;
     }
@@ -89,7 +89,7 @@ public class EntityBleed {
         float base = EntityStatsUtil.getStats(entity)
                 .map(s -> s.bleed_damage_resistance)
                 .orElse(ConfigConstructor.base_bleed_damage_resistance_unless_overridden);
-        var inst = entity.getAttributeInstance(AttributeRegistry.BLEED_DAMAGE_RESISTANCE);
+        var inst = entity.getAttribute(AttributeRegistry.BLEED_DAMAGE_RESISTANCE);
         float bonus = inst != null ? (float) inst.getValue() : 0f;
         return base + bonus;
     }
@@ -101,7 +101,7 @@ public class EntityBleed {
      */
     public static boolean isBleedDisabled(LivingEntity entity) {
         Optional<EntityStats> op = EntityStatsUtil.getStats(entity);
-        return entity.getType().isIn(EntityTypeTags.SKELETONS) || entity.getType().isIn(ModTags.Entities.SKELETONS) || ConfigConstructor.disable_bleed_mechanic_for_all_mobs
+        return entity.getType().is(EntityTypeTags.SKELETONS) || entity.getType().is(ModTags.Entities.SKELETONS) || ConfigConstructor.disable_bleed_mechanic_for_all_mobs
                 || (op.isPresent() && op.get().max_bleed < 0);
     }
 }

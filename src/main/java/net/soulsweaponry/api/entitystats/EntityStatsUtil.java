@@ -5,12 +5,12 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.registry.Registries;
-import net.minecraft.resource.ResourceManager;
-import net.minecraft.resource.ResourceType;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.profiler.Profiler;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.entity.Entity;
 import net.soulsweaponry.SoulsWeaponry;
 
 import java.io.IOException;
@@ -24,16 +24,16 @@ import java.util.concurrent.Executor;
 public class EntityStatsUtil implements IdentifiableResourceReloadListener {
 
     private static final String FOLDER = "entitystats";
-    private static final Identifier ID = Identifier.of(SoulsWeaponry.ModId, "entity_attributes");
+    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "entity_attributes");
     private static final Gson GSON = new Gson();
-    private static final Map<Identifier, EntityStats> statsMap = new HashMap<>();
+    private static final Map<ResourceLocation, EntityStats> statsMap = new HashMap<>();
 
-    public static Optional<EntityStats> getStats(Identifier entityId) {
+    public static Optional<EntityStats> getStats(ResourceLocation entityId) {
         return Optional.ofNullable(statsMap.get(entityId));
     }
 
-    public static Identifier getEntityIdentifier(Entity entity) {
-        return Registries.ENTITY_TYPE.getId(entity.getType());
+    public static ResourceLocation getEntityIdentifier(Entity entity) {
+        return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
     }
 
     public static Optional<EntityStats> getStats(Entity entity) {
@@ -41,25 +41,25 @@ public class EntityStatsUtil implements IdentifiableResourceReloadListener {
     }
 
     @Override
-    public Identifier getFabricId() {
+    public ResourceLocation getFabricId() {
         return ID;
     }
 
     @Override
-    public CompletableFuture<Void> reload(Synchronizer synchronizer,
+    public CompletableFuture<Void> reload(PreparationBarrier synchronizer,
                                           ResourceManager manager,
-                                          Profiler prepareProfiler,
-                                          Profiler applyProfiler,
+                                          ProfilerFiller prepareProfiler,
+                                          ProfilerFiller applyProfiler,
                                           Executor prepareExecutor,
                                           Executor applyExecutor) {
-        CompletableFuture<Map<Identifier, EntityStats>> loadFuture = CompletableFuture.supplyAsync(() -> {
-            Map<Identifier, EntityStats> newStats = new HashMap<>();
-            manager.findResources(FOLDER, id -> id.getPath().endsWith(".json")).forEach((resId, resource) -> {
+        CompletableFuture<Map<ResourceLocation, EntityStats>> loadFuture = CompletableFuture.supplyAsync(() -> {
+            Map<ResourceLocation, EntityStats> newStats = new HashMap<>();
+            manager.listResources(FOLDER, id -> id.getPath().endsWith(".json")).forEach((resId, resource) -> {
                 String path = resId.getPath(); // i.e "entitystats/returning_knight.json"
                 String fileName = path.substring(FOLDER.length() + 1);
                 String entityName = fileName.substring(0, fileName.length() - 5);
-                Identifier entityId = Identifier.of(resId.getNamespace(), entityName);
-                try (var stream = manager.getResource(resId).get().getInputStream(); var reader = new InputStreamReader(stream)) {
+                ResourceLocation entityId = ResourceLocation.fromNamespaceAndPath(resId.getNamespace(), entityName);
+                try (var stream = manager.getResource(resId).get().open(); var reader = new InputStreamReader(stream)) {
                     EntityStats stats = GSON.fromJson(JsonParser.parseReader(reader), EntityStats.class);
                     newStats.put(entityId, stats);
                 } catch (IOException | JsonSyntaxException e) {
@@ -71,7 +71,7 @@ public class EntityStatsUtil implements IdentifiableResourceReloadListener {
 
         // Wait for synchronizer then apply on the executor
         return loadFuture.thenComposeAsync(loaded ->
-                        synchronizer.whenPrepared(getFabricId())
+                        synchronizer.wait(getFabricId())
                                 .thenRunAsync(() -> {
                                     statsMap.clear();
                                     statsMap.putAll(loaded);
@@ -80,7 +80,7 @@ public class EntityStatsUtil implements IdentifiableResourceReloadListener {
     }
 
     public static void register() {
-        ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new EntityStatsUtil());
+        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new EntityStatsUtil());
     }
 
     /**

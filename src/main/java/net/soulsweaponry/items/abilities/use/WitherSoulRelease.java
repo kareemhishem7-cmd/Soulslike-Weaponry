@@ -1,17 +1,17 @@
 package net.soulsweaponry.items.abilities.use;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.WitherSkullEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.WitherSkull;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.targetdeath.ISoulHarvest;
 import net.soulsweaponry.registry.ComponentRegistry;
 
@@ -30,35 +30,35 @@ public class WitherSoulRelease implements ISoulHarvest {
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand, ItemStack stack) {
-        if (!world.isClient) {
-            this.detonatePrevEntity((ServerWorld) world, stack);
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+        if (!world.isClientSide) {
+            this.detonatePrevEntity((ServerLevel) world, stack);
         }
         Integer kills = stack.get(ComponentRegistry.SOULS_HARVESTED);
         if (kills != null) {
             int power = this.getSouls(stack);
             if (power > 0 || user.isCreative()) {
-                WitherSkullEntity entity = new WitherSkullEntity(EntityType.WITHER_SKULL, world);
-                entity.setPos(user.getX(), user.getEyeY(), user.getZ());
+                WitherSkull entity = new WitherSkull(EntityType.WITHER_SKULL, world);
+                entity.setPosRaw(user.getX(), user.getEyeY(), user.getZ());
                 entity.setOwner(user);
                 if (this.isCritical(stack)) {
-                    entity.setCharged(true);
+                    entity.setDangerous(true);
                     stack.set(ComponentRegistry.WITHER_SOUL_RELEASE_COUNTER, 1);
                 } else {
                     stack.set(ComponentRegistry.WITHER_SOUL_RELEASE_COUNTER, 1 + Optional.ofNullable(stack.get(ComponentRegistry.WITHER_SOUL_RELEASE_COUNTER)).orElse(0));
                 }
-                entity.setVelocity(user, user.getPitch(), user.getYaw(), 0.0F, 3f, 1.0F);
-                world.spawnEntity(entity);
+                entity.shootFromRotation(user, user.getXRot(), user.getYRot(), 0.0F, 3f, 1.0F);
+                world.addFreshEntity(entity);
                 this.setPrevUuid(stack, entity);
                 if (!user.isCreative()) {
                     this.addAmount(stack, -1);
                 }
                 this.applyItemCooldown(stack.getItem(), user, 10);
-                stack.damage(1, user, LivingEntity.getSlotForHand(hand));
-                return TypedActionResult.success(stack, world.isClient());
+                stack.hurtAndBreak(1, user, LivingEntity.getSlotForHand(hand));
+                return InteractionResultHolder.sidedSuccess(stack, world.isClientSide());
             }
         }
-        return TypedActionResult.fail(stack);
+        return InteractionResultHolder.fail(stack);
     }
 
     /**
@@ -66,20 +66,20 @@ public class WitherSoulRelease implements ISoulHarvest {
      * at some point. Therefore, to avoid this, the previous projectile's UUID will be stored into NBT, then
      * checked in the world whether it exists or not, then removed accordingly.
      */
-    private void detonatePrevEntity(ServerWorld world, ItemStack stack) {
+    private void detonatePrevEntity(ServerLevel world, ItemStack stack) {
         UUID prev = stack.get(ComponentRegistry.SAVED_UUID);
         if (prev != null) {
             Entity entity = world.getEntity(prev);
-            if (entity instanceof WitherSkullEntity skull) {
-                world.createExplosion(skull, skull.getX(), skull.getY(), skull.getZ(), skull.isCharged() ?
-                        this.criticalSkullExplosionPower : this.baseSkullExplosionPower, false, World.ExplosionSourceType.MOB);
+            if (entity instanceof WitherSkull skull) {
+                world.explode(skull, skull.getX(), skull.getY(), skull.getZ(), skull.isDangerous() ?
+                        this.criticalSkullExplosionPower : this.baseSkullExplosionPower, false, Level.ExplosionInteraction.MOB);
                 skull.discard();
             }
         }
     }
 
     private void setPrevUuid(ItemStack stack, Entity entityToSet) {
-        stack.set(ComponentRegistry.SAVED_UUID, entityToSet.getUuid());
+        stack.set(ComponentRegistry.SAVED_UUID, entityToSet.getUUID());
     }
 
     private boolean isCritical(ItemStack stack) {
@@ -90,12 +90,12 @@ public class WitherSoulRelease implements ISoulHarvest {
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.soul_release_wither").formatted(Formatting.DARK_RED),
-                Text.translatable("tooltip.soulsweapons.soul_release_wither.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.soul_release_wither.2").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.soul_release_wither.3").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.soul_release_wither").withStyle(ChatFormatting.DARK_RED),
+                Component.translatable("tooltip.soulsweapons.soul_release_wither.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.soul_release_wither.2").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.soul_release_wither.3").withStyle(ChatFormatting.GRAY)
         );
     }
 }

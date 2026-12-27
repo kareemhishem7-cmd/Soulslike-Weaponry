@@ -1,6 +1,6 @@
 package net.soulsweaponry.items.misc;
 
-import net.minecraft.item.Item;
+import net.minecraft.world.item.Item;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.items.abilities.IHasAbilities;
 
@@ -11,7 +11,7 @@ public abstract class ModdedItem extends Item implements IHasAbilities {
 
     protected final List<IAbility> abilities = new ArrayList<>();
 
-    public ModdedItem(Settings settings) {
+    public ModdedItem(Properties settings) {
         super(settings);
     }
 

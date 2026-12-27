@@ -1,8 +1,8 @@
 package net.soulsweaponry.items.abilities.targetdeath;
 
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.registry.ComponentRegistry;
 
@@ -11,7 +11,7 @@ import java.util.Optional;
 public interface ISoulHarvest extends IAbility {
 
     default void handleKill(LivingEntity target, ItemStack stack) {
-        if (target.getType().isIn(ConventionalEntityTypeTags.BOSSES)) {
+        if (target.getType().is(ConventionalEntityTypeTags.BOSSES)) {
             addAmount(stack, 50);
         } else {
             this.addKillCounter(stack);

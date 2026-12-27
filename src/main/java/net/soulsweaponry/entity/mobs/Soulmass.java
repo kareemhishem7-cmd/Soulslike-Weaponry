@@ -1,35 +1,40 @@
 package net.soulsweaponry.entity.mobs;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityStatuses;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.EvokerFangsEntity;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.TameableEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.math.*;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.World;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.EvokerFangs;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.particles.ParticleEvents;
 import net.soulsweaponry.particles.ParticleHandler;
@@ -52,17 +57,17 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
     public int deathTicks;
     private List<Integer> summonIds = new ArrayList<>();
 
-    private static final TrackedData<Boolean> CLAP = DataTracker.registerData(Soulmass.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> SMASH = DataTracker.registerData(Soulmass.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> START_BEAM = DataTracker.registerData(Soulmass.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> STOP_BEAM = DataTracker.registerData(Soulmass.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> BEAMING = DataTracker.registerData(Soulmass.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> SACRIFICE = DataTracker.registerData(Soulmass.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<BlockPos> BEAM_CORDS = DataTracker.registerData(Soulmass.class, TrackedDataHandlerRegistry.BLOCK_POS);
+    private static final EntityDataAccessor<Boolean> CLAP = SynchedEntityData.defineId(Soulmass.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SMASH = SynchedEntityData.defineId(Soulmass.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> START_BEAM = SynchedEntityData.defineId(Soulmass.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> STOP_BEAM = SynchedEntityData.defineId(Soulmass.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> BEAMING = SynchedEntityData.defineId(Soulmass.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SACRIFICE = SynchedEntityData.defineId(Soulmass.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<BlockPos> BEAM_CORDS = SynchedEntityData.defineId(Soulmass.class, EntityDataSerializers.BLOCK_POS);
 
-    public Soulmass(EntityType<? extends TameableEntity> entityType, World world) {
+    public Soulmass(EntityType<? extends TamableAnimal> entityType, Level world) {
         super(entityType, world);
-        this.experiencePoints = 30;
+        this.xpReward = 30;
     }
 
     private PlayState predicate(AnimationState<?> state) {
@@ -70,7 +75,7 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
             state.getController().setAnimation(RawAnimation.begin().thenPlay("sacrifice"));
         } else if (this.getStartBeam()) {
             state.getController().setAnimation(RawAnimation.begin().thenPlay("start_beam"));
-        } else if (this.isSneaking()) {
+        } else if (this.isShiftKeyDown()) {
             state.getController().setAnimation(RawAnimation.begin().then("start_beam", Animation.LoopType.HOLD_ON_LAST_FRAME));
         } else if (this.getStopBeam()) {
             state.getController().setAnimation(RawAnimation.begin().thenPlay("stop_beam"));
@@ -88,9 +93,9 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
     }
 
     @Override
-    protected void initGoals() {
-        this.goalSelector.add(2, new SoulmassGoal(this));
-        super.initGoals();
+    protected void registerGoals() {
+        this.goalSelector.addGoal(2, new SoulmassGoal(this));
+        super.registerGoals();
     }
 
     @Override
@@ -104,81 +109,81 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(CLAP, false);
-        builder.add(SMASH, false);
-        builder.add(START_BEAM, false);
-        builder.add(STOP_BEAM, false);
-        builder.add(BEAMING, false);
-        builder.add(SACRIFICE, false);
-        builder.add(BEAM_CORDS, BlockPos.ORIGIN);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(CLAP, false);
+        builder.define(SMASH, false);
+        builder.define(START_BEAM, false);
+        builder.define(STOP_BEAM, false);
+        builder.define(BEAMING, false);
+        builder.define(SACRIFICE, false);
+        builder.define(BEAM_CORDS, BlockPos.ZERO);
     }
 
-    public static DefaultAttributeContainer.Builder createSoulmassAttributes() {
-        return MobEntity.createMobAttributes()
-        .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 20D)
-        .add(EntityAttributes.GENERIC_MAX_HEALTH, BossConfig.soulmass_health)
-        .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.28D)
-        .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 8.0D)
-        .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0D)
-        .add(EntityAttributes.GENERIC_ARMOR, BossConfig.soulmass_armor);
+    public static AttributeSupplier.Builder createSoulmassAttributes() {
+        return Mob.createMobAttributes()
+        .add(Attributes.FOLLOW_RANGE, 20D)
+        .add(Attributes.MAX_HEALTH, BossConfig.soulmass_health)
+        .add(Attributes.MOVEMENT_SPEED, 0.28D)
+        .add(Attributes.ATTACK_DAMAGE, 8.0D)
+        .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
+        .add(Attributes.ARMOR, BossConfig.soulmass_armor);
     }
 
     public void setClap(boolean bl) {
-        this.dataTracker.set(CLAP, bl);
+        this.entityData.set(CLAP, bl);
     }
 
     public boolean getClap() {
-        return this.dataTracker.get(CLAP);
+        return this.entityData.get(CLAP);
     }
 
     public void setSmash(boolean bl) {
-        this.dataTracker.set(SMASH, bl);
+        this.entityData.set(SMASH, bl);
     }
 
     public boolean getSmash() {
-        return this.dataTracker.get(SMASH);
+        return this.entityData.get(SMASH);
     }
 
     public void setStartBeam(boolean bl) {
-        this.dataTracker.set(START_BEAM, bl);
+        this.entityData.set(START_BEAM, bl);
     }
 
     public boolean getStartBeam() {
-        return this.dataTracker.get(START_BEAM);
+        return this.entityData.get(START_BEAM);
     }
 
     public void setStopBeam(boolean bl) {
-        this.dataTracker.set(STOP_BEAM, bl);
+        this.entityData.set(STOP_BEAM, bl);
     }
 
     public boolean getStopBeam() {
-        return this.dataTracker.get(STOP_BEAM);
+        return this.entityData.get(STOP_BEAM);
     }
 
     public void setBeaming(boolean bl) {
-        this.dataTracker.set(BEAMING, bl);
+        this.entityData.set(BEAMING, bl);
     }
 
     public boolean getBeaming() {
-        return this.dataTracker.get(BEAMING);
+        return this.entityData.get(BEAMING);
     }
 
     public void setSacrifice(boolean bl) {
-        this.dataTracker.set(SACRIFICE, bl);
+        this.entityData.set(SACRIFICE, bl);
     }
 
     public boolean getSacrifice() {
-        return this.dataTracker.get(SACRIFICE);
+        return this.entityData.get(SACRIFICE);
     }
 
     public void setBeamCords(double x, double y, double z) {
-        this.dataTracker.set(BEAM_CORDS, BlockPos.ofFloored(x, y, z));
+        this.entityData.set(BEAM_CORDS, BlockPos.containing(x, y, z));
     }
 
     public BlockPos getBeamCords() {
-        return this.dataTracker.get(BEAM_CORDS);
+        return this.entityData.get(BEAM_CORDS);
     }
 
     public void resetAnimations() {
@@ -200,8 +205,8 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
     }
 
     @Override
-    public void onDeath(DamageSource damageSource) {
-        super.onDeath(damageSource);
+    public void die(DamageSource damageSource) {
+        super.die(damageSource);
         this.setDeath();
     }
 
@@ -211,56 +216,56 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
     }
 
     @Override
-    public void updatePostDeath() {
+    public void tickDeath() {
         this.deathTicks++;
-        if (this.deathTicks >= this.getTicksUntilDeath() && !this.getWorld().isClient()) {
-            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_DEATH_PARTICLES);
-            CustomDeathHandler.deathExplosionEvent(this.getWorld(), this.getPos(), SoundRegistry.DAWNBREAKER_EVENT, ParticleRegistry.PURPLE_FLAME, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.LARGE_SMOKE);
+        if (this.deathTicks >= this.getTicksUntilDeath() && !this.level().isClientSide()) {
+            this.level().broadcastEntityEvent(this, EntityEvent.POOF);
+            CustomDeathHandler.deathExplosionEvent(this.level(), this.position(), SoundRegistry.DAWNBREAKER_EVENT, ParticleRegistry.PURPLE_FLAME, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.LARGE_SMOKE);
             this.sacrificeEvent();
             this.remove(RemovalReason.KILLED);
         }
     }
 
     @Override
-    public ActionResult interactMob(PlayerEntity player, Hand hand) {
-        ItemStack stack = player.getStackInHand(hand);
-        if (stack.isIn(ModTags.Items.LOST_SOUL) && this.getHealth() < this.getMaxHealth()) {
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (stack.is(ModTags.Items.LOST_SOUL) && this.getHealth() < this.getMaxHealth()) {
             this.heal(10f);
-            if (!player.getAbilities().creativeMode) {
-                stack.decrement(1);
+            if (!player.getAbilities().instabuild) {
+                stack.shrink(1);
             }
             this.playAmbientSound();
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-        return super.interactMob(player, hand);
+        return super.mobInteract(player, hand);
     }
 
     public void sacrificeEvent() {
-        Box chunkBox = new Box(this.getBlockPos()).expand(16);
-        List<Entity> nearbyEntities = this.getWorld().getOtherEntities(this, chunkBox);
-        var atk = this.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE);
+        AABB chunkBox = new AABB(this.blockPosition()).inflate(16);
+        List<Entity> nearbyEntities = this.level().getEntities(this, chunkBox);
+        var atk = this.getAttribute(Attributes.ATTACK_DAMAGE);
         double damage = 16f;
         if (atk != null) {
             damage = atk.getValue() * 2f;
         }
         for (Entity nearbyEntity : nearbyEntities) {
-            if (nearbyEntity instanceof HostileEntity closestTarget) {
-                closestTarget.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 80, 1));
-                closestTarget.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 80, 1));
-                closestTarget.damage(this.getWorld().getDamageSources().magic(), (float) damage);
+            if (nearbyEntity instanceof Monster closestTarget) {
+                closestTarget.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
+                closestTarget.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 1));
+                closestTarget.hurt(this.level().damageSources().magic(), (float) damage);
             }
         }
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    public void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putIntArray("summon_ids", this.summonIds);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    public void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         if (nbt.contains("summon_ids")) {
             this.summonIds = WeaponUtil.arrayToList(nbt.getIntArray("summon_ids"));
         }
@@ -271,9 +276,9 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
     }
 
     public boolean hasSummonsAlive() {
-        if (!this.getWorld().isClient) {
+        if (!this.level().isClientSide) {
             for (int id : summonIds) {
-                if (getWorld().getEntityById(id) != null) {
+                if (level().getEntity(id) != null) {
                     return true;
                 }
             }
@@ -291,20 +296,20 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
 
         public SoulmassGoal(Soulmass entity) {
             this.entity = entity;
-            this.setControls(EnumSet.of(Control.MOVE, Control.LOOK));
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
 
         @Override
-        public boolean canStart() {
+        public boolean canUse() {
             LivingEntity target = this.entity.getTarget();
-            return target != null && target.isAlive() && this.entity.canTarget(target);
+            return target != null && target.isAlive() && this.entity.canAttack(target);
         }
 
         @Override
         public void stop() {
             super.stop();
             this.entity.resetAnimations();
-            this.entity.setAttacking(false);
+            this.entity.setAggressive(false);
             this.resetCooldowns(10, 10);
         }
 
@@ -325,9 +330,9 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
             LivingEntity target = this.entity.getTarget();
             
             if (target != null) {
-                double distanceToEntity = this.entity.squaredDistanceTo(target);
-                this.entity.setAttacking(true);
-                this.entity.getLookControl().lookAt(target.getX(), target.getEyeY(), target.getZ());
+                double distanceToEntity = this.entity.distanceToSqr(target);
+                this.entity.setAggressive(true);
+                this.entity.getLookControl().setLookAt(target.getX(), target.getEyeY(), target.getZ());
 
                 if (this.attackCooldown < 0) {
                     if (this.nextAttack > 1) {
@@ -364,20 +369,20 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
                     if (this.attackStatus == 10) {
                         int[][] cords = {{4,4}, {-4,4}, {4,-4}, {-4,-4}};
                         for (int[] cord : cords) {
-                            Vec3d pos = new Vec3d(this.entity.getX() + cord[0], this.entity.getY(), this.entity.getZ() + cord[1]);
-                            if (!this.entity.getWorld().isClient) {
-                                ParticleHandler.particleOutburstMap(this.entity.getWorld(), 50, pos.getX(), pos.getY(), pos.getZ(), ParticleEvents.CONJURE_ENTITY_MAP, 1f);
+                            Vec3 pos = new Vec3(this.entity.getX() + cord[0], this.entity.getY(), this.entity.getZ() + cord[1]);
+                            if (!this.entity.level().isClientSide) {
+                                ParticleHandler.particleOutburstMap(this.entity.level(), 50, pos.x(), pos.y(), pos.z(), ParticleEvents.CONJURE_ENTITY_MAP, 1f);
                             }
 
-                            this.entity.getWorld().playSound(null, target.getBlockPos(), SoundRegistry.NIGHTFALL_SPAWN_EVENT, SoundCategory.PLAYERS, 0.6f, 1f);
-                            SoulReaperGhost mob = new SoulReaperGhost(EntityRegistry.SOUL_REAPER_GHOST, this.entity.getWorld());
+                            this.entity.level().playSound(null, target.blockPosition(), SoundRegistry.NIGHTFALL_SPAWN_EVENT, SoundSource.PLAYERS, 0.6f, 1f);
+                            SoulReaperGhost mob = new SoulReaperGhost(EntityRegistry.SOUL_REAPER_GHOST, this.entity.level());
                             mob.setSoulAmount(0);
                             this.entity.addSummonIds(mob.getId());
-                            mob.setPos(this.entity.getX() + cord[0], this.entity.getY() + .1f, this.entity.getZ() + cord[1]);
-                            if (this.entity.getOwner() instanceof PlayerEntity) {
-                                mob.setOwner((PlayerEntity) this.entity.getOwner());
+                            mob.setPosRaw(this.entity.getX() + cord[0], this.entity.getY() + .1f, this.entity.getZ() + cord[1]);
+                            if (this.entity.getOwner() instanceof Player) {
+                                mob.tame((Player) this.entity.getOwner());
                             }
-                            this.entity.getWorld().spawnEntity(mob);
+                            this.entity.level().addFreshEntity(mob);
                         }
                     } else if (this.attackStatus >= 20) {
                         this.entity.setSmash(false);
@@ -394,21 +399,21 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
                 }
                 if (this.entity.getBeaming()) {
                     attackStatus++;
-                    if (attackStatus > 30 || target.isDead() || distanceToEntity > 140f) {
+                    if (attackStatus > 30 || target.isDeadOrDying() || distanceToEntity > 140f) {
                         this.entity.setBeaming(false);
                         this.entity.setStopBeam(true);
                         this.attackStatus = 0;
                     }
                     this.entity.setBeamCords(target.getBlockX(), target.getEyeY(), target.getBlockZ());
-                    var atk = this.entity.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE);
+                    var atk = this.entity.getAttribute(Attributes.ATTACK_DAMAGE);
                     double damage = 6f;
                     if (atk != null) {
                         damage = atk.getValue() * 0.8f;
                     }
                     if (attackStatus % 5 == 0 && distanceToEntity < 130f) {
-                        target.damage(this.entity.getWorld().getDamageSources().mobAttack(this.entity), (float) damage);
+                        target.hurt(this.entity.level().damageSources().mobAttack(this.entity), (float) damage);
                         this.entity.heal(2f);
-                        this.entity.getWorld().playSound(null, target.getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 1f, 1f);
+                        this.entity.level().playSound(null, target.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1f, 1f);
                     }
                 }
                 if (this.entity.getStopBeam()) {
@@ -426,22 +431,22 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
         protected void castSpell(LivingEntity livingEntity) {
             double d = Math.min(livingEntity.getY(), this.entity.getY());
             double e = Math.max(livingEntity.getY(), this.entity.getY()) + 1.0;
-            float f = (float)MathHelper.atan2(livingEntity.getZ() - this.entity.getZ(), livingEntity.getX() - this.entity.getX());
-            if (this.entity.squaredDistanceTo(livingEntity) < 9.0) {
+            float f = (float)Mth.atan2(livingEntity.getZ() - this.entity.getZ(), livingEntity.getX() - this.entity.getX());
+            if (this.entity.distanceToSqr(livingEntity) < 9.0) {
                 float g;
                 int i;
                 for (i = 0; i < 5; ++i) {
                     g = f + (float)i * (float)Math.PI * 0.4f;
-                    this.conjureFangs(this.entity.getX() + (double)MathHelper.cos(g) * 1.5, this.entity.getZ() + (double)MathHelper.sin(g) * 1.5, d, e, g, 0);
+                    this.conjureFangs(this.entity.getX() + (double)Mth.cos(g) * 1.5, this.entity.getZ() + (double)Mth.sin(g) * 1.5, d, e, g, 0);
                 }
                 for (i = 0; i < 8; ++i) {
                     g = f + (float)i * (float)Math.PI * 2.0f / 8.0f + 1.2566371f;
-                    this.conjureFangs(this.entity.getX() + (double)MathHelper.cos(g) * 2.5, this.entity.getZ() + (double)MathHelper.sin(g) * 2.5, d, e, g, 3);
+                    this.conjureFangs(this.entity.getX() + (double)Mth.cos(g) * 2.5, this.entity.getZ() + (double)Mth.sin(g) * 2.5, d, e, g, 3);
                 }
             } else {
                 for (int i = 0; i < 16; ++i) {
                     double h = 1.25 * (double)(i + 1);
-                    this.conjureFangs(this.entity.getX() + (double)MathHelper.cos(f) * h, this.entity.getZ() + (double)MathHelper.sin(f) * h, d, e, f, i);
+                    this.conjureFangs(this.entity.getX() + (double)Mth.cos(f) * h, this.entity.getZ() + (double)Mth.sin(f) * h, d, e, f, i);
                 }
             }
         }
@@ -456,30 +461,30 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
                 VoxelShape voxelShape;
                 BlockPos blockPos2;
                 BlockState blockState;
-                if (!(blockState = this.entity.getWorld().getBlockState(blockPos2 = blockPos.down())).isSideSolidFullSquare(this.entity.getWorld(), blockPos2, Direction.UP)) continue;
-                if (!this.entity.getWorld().isAir(blockPos) && !(voxelShape = (blockState2 = this.entity.getWorld().getBlockState(blockPos)).getCollisionShape(this.entity.getWorld(), blockPos)).isEmpty()) {
-                    d = voxelShape.getMax(Direction.Axis.Y);
+                if (!(blockState = this.entity.level().getBlockState(blockPos2 = blockPos.below())).isFaceSturdy(this.entity.level(), blockPos2, Direction.UP)) continue;
+                if (!this.entity.level().isEmptyBlock(blockPos) && !(voxelShape = (blockState2 = this.entity.level().getBlockState(blockPos)).getCollisionShape(this.entity.level(), blockPos)).isEmpty()) {
+                    d = voxelShape.max(Direction.Axis.Y);
                 }
                 bl = true;
                 break;
-            } while ((blockPos = blockPos.down()).getY() >= MathHelper.floor(maxY) - 1);
+            } while ((blockPos = blockPos.below()).getY() >= Mth.floor(maxY) - 1);
             if (bl) {
-                this.entity.getWorld().spawnEntity(new EvokerFangsEntity(this.entity.getWorld(), x, (double)blockPos.getY() + d, z, yaw, warmup, this.entity));
+                this.entity.level().addFreshEntity(new EvokerFangs(this.entity.level(), x, (double)blockPos.getY() + d, z, yaw, warmup, this.entity));
             }
         }
     }
 
     @Override
-    public void tickMovement() {
-        super.tickMovement();
-        this.getWorld().addParticle(ParticleTypes.LARGE_SMOKE, this.getParticleX(0.5D), this.getRandomBodyY(), this.getParticleZ(0.5D), 0.0D, 0.0D, 0.0D);
+    public void aiStep() {
+        super.aiStep();
+        this.level().addParticle(ParticleTypes.LARGE_SMOKE, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0.0D, 0.0D, 0.0D);
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (this.isSneaking() && !this.isDead()) {
-            this.soulCircle(this.getWorld(), this.getX(), this.getEyeY() + 1.0F, this.getZ());
+        if (this.isShiftKeyDown() && !this.isDeadOrDying()) {
+            this.soulCircle(this.level(), this.getX(), this.getEyeY() + 1.0F, this.getZ());
             if (this.getHealth() < this.getMaxHealth()) {
                 this.heal((float) (0.002 * this.getMaxHealth()));
             }
@@ -494,14 +499,14 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
             double j = this.random.nextDouble();
             for (int i = 0; i < 10; i++) {
                 j += .5f + this.random.nextDouble();
-                this.getWorld().addParticle(ParticleTypes.SOUL_FIRE_FLAME, this.getX() + e * j, this.getEyeY() + 1 + f * j, this.getZ() + g * j, 0.0D, 0.0D, 0.0D);
-                this.getWorld().addParticle(ParticleTypes.SOUL, this.getX() + e * j, this.getEyeY() + 1 + f * j, this.getZ() + g * j, 0.0D, 0.0D, 0.0D);
+                this.level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, this.getX() + e * j, this.getEyeY() + 1 + f * j, this.getZ() + g * j, 0.0D, 0.0D, 0.0D);
+                this.level().addParticle(ParticleTypes.SOUL, this.getX() + e * j, this.getEyeY() + 1 + f * j, this.getZ() + g * j, 0.0D, 0.0D, 0.0D);
             }
-            this.soulCircle(this.getWorld(), this.getX(), this.getEyeY() + 1.0F, this.getZ());
+            this.soulCircle(this.level(), this.getX(), this.getEyeY() + 1.0F, this.getZ());
         }
     }
 
-    public void soulCircle(World world, double x, double y, double z) {
+    public void soulCircle(Level world, double x, double y, double z) {
         double points = 30;
         double phi = Math.PI * (3. - Math.sqrt(5.));
         for (int i = 0; i < points; i++) {
@@ -516,7 +521,7 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENTITY_WITHER_HURT;
+        return SoundEvents.WITHER_HURT;
     }
 
     @Override
@@ -526,7 +531,7 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ITEM_TOTEM_USE;
+        return SoundEvents.TOTEM_USE;
     }
 
     @Override

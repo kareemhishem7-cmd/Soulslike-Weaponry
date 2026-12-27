@@ -1,9 +1,9 @@
 package net.soulsweaponry.entitydata;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.soulsweaponry.api.entitystats.EntityBleed;
 import net.soulsweaponry.networking.S2C.packets.BleedSyncS2C;
 
@@ -12,7 +12,7 @@ public class BleedData {
     public static final String BLEED_ID = "bleed";
 
     public static void addBleed(LivingEntity entity, int amount) {
-        if (!EntityBleed.isBleedDisabled(entity) && !entity.isDead() && !entity.getWorld().isClient) {
+        if (!EntityBleed.isBleedDisabled(entity) && !entity.isDeadOrDying() && !entity.level().isClientSide) {
             if (amount > 0) {
                 amount = EntityBleed.getBleedBuildup(entity, amount);
             }
@@ -21,7 +21,7 @@ public class BleedData {
     }
 
     private static int addBleed(IEntityDataSaver entity, int amount, int max) {
-        NbtCompound nbt = entity.getPersistentData();
+        CompoundTag nbt = entity.getPersistentData();
         if (!nbt.contains(BLEED_ID)) {
             nbt.putInt(BLEED_ID, 0);
         }
@@ -32,8 +32,8 @@ public class BleedData {
             value = Math.min(value + amount, max);
         }
         nbt.putInt(BLEED_ID, value);
-        if (entity instanceof ServerPlayerEntity) {
-            syncData(value, (ServerPlayerEntity) entity);
+        if (entity instanceof ServerPlayer) {
+            syncData(value, (ServerPlayer) entity);
         }
         return value;
     }
@@ -51,15 +51,15 @@ public class BleedData {
     }
 
     public static int setBleed(IEntityDataSaver entity, int amount) {
-        NbtCompound nbt = entity.getPersistentData();
+        CompoundTag nbt = entity.getPersistentData();
         nbt.putInt(BLEED_ID, amount);
-        if (entity instanceof ServerPlayerEntity) {
-            syncData(amount, (ServerPlayerEntity) entity);
+        if (entity instanceof ServerPlayer) {
+            syncData(amount, (ServerPlayer) entity);
         }
         return amount;
     }
 
-    public static void syncData(int data, ServerPlayerEntity entity) {
+    public static void syncData(int data, ServerPlayer entity) {
         ServerPlayNetworking.send(entity, new BleedSyncS2C(data));
     }
 }

@@ -1,29 +1,29 @@
 package net.soulsweaponry.entity.util;
 
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public class RandomSummonPos {
 
-    private final World world;
-    private final Random random;
+    private final Level world;
+    private final RandomSource random;
     private final int spawnAmount;
     private final int maxFails;
     private final BlockPos start;
     private final int radius;
     private final int minYOffset;
     private final int maxYOffset;
-    private final Consumer<Vec3d> consumer;
+    private final Consumer<Vec3> consumer;
 
     /**
      * Helper class that handles spawning of enemies during boss fights.
      * @param world world
-     * @param random random (of minecraft's own {@link Random} class)
+     * @param random random (of minecraft's own {@link RandomSource} class)
      * @param spawnAmount amount of entities to spawn
      * @param maxFails max amount of fails before aborting
      * @param start start position/center position
@@ -32,7 +32,7 @@ public class RandomSummonPos {
      * @param maxYOffset max Y offset from {@code start} position (handled by doing {@code start.getY() + maxYOffset}
      * @param consumer method call to handle actual spawning of the entity, called as soon as positions have been calculated and are ready
      */
-    public RandomSummonPos(World world, Random random, int spawnAmount, int maxFails, BlockPos start, int radius, int minYOffset, int maxYOffset, Consumer<Vec3d> consumer) {
+    public RandomSummonPos(Level world, RandomSource random, int spawnAmount, int maxFails, BlockPos start, int radius, int minYOffset, int maxYOffset, Consumer<Vec3> consumer) {
         this.world = world;
         this.random = random;
         this.spawnAmount = spawnAmount;
@@ -53,7 +53,7 @@ public class RandomSummonPos {
             }
             BlockPos blockPos = this.getRandomValidSpawn();
             if (blockPos != null) {
-                Vec3d pos = blockPos.toCenterPos();
+                Vec3 pos = blockPos.getCenter();
                 this.consumer.accept(pos);
                 spawns++;
             } else {
@@ -82,6 +82,6 @@ public class RandomSummonPos {
     }
 
     public boolean isValidSpawn(BlockPos pos) {
-        return this.world.getBlockState(pos).isAir() && !this.world.getBlockState(pos.down()).isAir();
+        return this.world.getBlockState(pos).isAir() && !this.world.getBlockState(pos.below()).isAir();
     }
 }

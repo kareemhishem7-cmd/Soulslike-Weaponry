@@ -1,8 +1,8 @@
 package net.soulsweaponry.items.abilities.bonusdamage;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IAbility;
 
 import java.util.List;
@@ -15,10 +15,10 @@ import java.util.List;
 public record BonusCritHitDamage(double percentBonus) implements IAbility {
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.posture_crit_bonus").formatted(Formatting.DARK_RED),
-                Text.translatable("tooltip.soulsweapons.posture_crit_bonus.1", String.format("%.1f", this.percentBonus * 100) + "%").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.posture_crit_bonus").withStyle(ChatFormatting.DARK_RED),
+                Component.translatable("tooltip.soulsweapons.posture_crit_bonus.1", String.format("%.1f", this.percentBonus * 100) + "%").withStyle(ChatFormatting.GRAY)
         );
     }
 }

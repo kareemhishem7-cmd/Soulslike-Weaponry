@@ -1,22 +1,38 @@
 package net.soulsweaponry.entity.ai.goal;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LightningEntity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.entity.projectile.*;
-import net.minecraft.entity.projectile.thrown.EggEntity;
-import net.minecraft.entity.projectile.thrown.ExperienceBottleEntity;
-import net.minecraft.entity.projectile.thrown.SnowballEntity;
-import net.minecraft.item.Items;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.tag.FluidTags;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.math.*;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.DragonFireball;
+import net.minecraft.world.entity.projectile.LargeFireball;
+import net.minecraft.world.entity.projectile.LlamaSpit;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ShulkerBullet;
+import net.minecraft.world.entity.projectile.SmallFireball;
+import net.minecraft.world.entity.projectile.Snowball;
+import net.minecraft.world.entity.projectile.SpectralArrow;
+import net.minecraft.world.entity.projectile.ThrownEgg;
+import net.minecraft.world.entity.projectile.ThrownExperienceBottle;
+import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.entity.projectile.WitherSkull;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.entity.mobs.ChaosMonarch;
 import net.soulsweaponry.entity.mobs.ChaosMonarch.Attack;
@@ -40,7 +56,7 @@ public class ChaosMonarchGoal extends Goal {
     
     public ChaosMonarchGoal(ChaosMonarch boss) {
         this.boss = boss;
-        this.setControls(EnumSet.of(Control.MOVE, Control.LOOK));
+        this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
     public float getModifiedDamage(float damage) {
@@ -48,16 +64,16 @@ public class ChaosMonarchGoal extends Goal {
     }
 
     @Override
-    public boolean canStart() {
+    public boolean canUse() {
         LivingEntity target = this.boss.getTarget();
-        return target != null && target.isAlive() && this.boss.canTarget(target);
+        return target != null && target.isAlive() && this.boss.canAttack(target);
     }
 
     @Override
     public void stop() {
         super.stop();
         this.boss.setAttack(0);
-        this.boss.setAttacking(false);
+        this.boss.setAggressive(false);
     }
 
     public void resetAttack(float cooldownModifier) {
@@ -70,13 +86,13 @@ public class ChaosMonarchGoal extends Goal {
     }
 
     private int adjustCooldown(float cooldownModifier) {
-        int reducedCooldown = MathHelper.floor(this.boss.getMaxHealth()/this.boss.getHealth())*4;
-        return MathHelper.floor(BossConfig.chaos_monarch_attack_cooldown_ticks * cooldownModifier - reducedCooldown);
+        int reducedCooldown = Mth.floor(this.boss.getMaxHealth()/this.boss.getHealth())*4;
+        return Mth.floor(BossConfig.chaos_monarch_attack_cooldown_ticks * cooldownModifier - reducedCooldown);
     }
 
     public void randomAttack() {
         int attack = this.boss.getRandom().nextInt(6 - 2 + 1) + 2;
-        if (attack == 3 && this.boss.getTarget() != null && this.boss.squaredDistanceTo(this.boss.getTarget()) > 40) {
+        if (attack == 3 && this.boss.getTarget() != null && this.boss.distanceToSqr(this.boss.getTarget()) > 40) {
             this.boss.setAttack(0);
         } else {
             this.boss.setAttack(attack);
@@ -88,8 +104,8 @@ public class ChaosMonarchGoal extends Goal {
         this.attackCooldown--;
         LivingEntity target = this.boss.getTarget();
         if (target != null) {
-            this.boss.setAttacking(true);
-            this.boss.getLookControl().lookAt(target.getX(), target.getEyeY(), target.getZ());
+            this.boss.setAggressive(true);
+            this.boss.getLookControl().setLookAt(target.getX(), target.getEyeY(), target.getZ());
 
             if (this.attackCooldown < 0) {
                 if (this.boss.getAttack() == Attack.IDLE) this.randomAttack();
@@ -97,18 +113,18 @@ public class ChaosMonarchGoal extends Goal {
                     case TELEPORT -> {
                         this.attackStatus++;
                         if (this.attackStatus % 2 == 0 && this.attackStatus < 10) {
-                            if (!this.boss.getWorld().isClient){
-                                ParticleHandler.particleSphere(this.boss.getWorld(), 1000, this.boss.getX(), this.boss.getY(), this.boss.getZ(), ParticleTypes.PORTAL, 6f);
+                            if (!this.boss.level().isClientSide){
+                                ParticleHandler.particleSphere(this.boss.level(), 1000, this.boss.getX(), this.boss.getY(), this.boss.getZ(), ParticleTypes.PORTAL, 6f);
                             }
                         }
                         if (this.attackStatus == 23) {
-                            this.boss.getWorld().playSound(null, this.boss.getX(), this.boss.getY(), this.boss.getZ(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.HOSTILE, 1.0f, 1.0f);
+                            this.boss.level().playSound(null, this.boss.getX(), this.boss.getY(), this.boss.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1.0f, 1.0f);
                             boolean bl = this.teleportAway();
                             if (!bl) {
                                 this.explode();
                             } else {
-                                if (!this.boss.getWorld().isClient) {
-                                    ParticleHandler.particleSphereList(this.boss.getWorld(), 1000, this.boss.getX(), this.boss.getY(), this.boss.getZ(), 1f, ParticleTypes.DRAGON_BREATH, ParticleTypes.DRAGON_BREATH);
+                                if (!this.boss.level().isClientSide) {
+                                    ParticleHandler.particleSphereList(this.boss.level(), 1000, this.boss.getX(), this.boss.getY(), this.boss.getZ(), 1f, ParticleTypes.DRAGON_BREATH, ParticleTypes.DRAGON_BREATH);
                                 }
                             }
                         }
@@ -118,9 +134,9 @@ public class ChaosMonarchGoal extends Goal {
                     }
                     case MELEE -> {
                         this.attackStatus++;
-                        if (this.attackStatus < 5) this.blockPos = target.getBlockPos();
+                        if (this.attackStatus < 5) this.blockPos = target.blockPosition();
                         if (this.blockPos != null) {
-                            this.boss.getLookControl().lookAt(this.blockPos.getX(), this.blockPos.getY(), this.blockPos.getZ());
+                            this.boss.getLookControl().setLookAt(this.blockPos.getX(), this.blockPos.getY(), this.blockPos.getZ());
                             if (this.attackStatus == 8) this.hitBox(blockPos, HitboxType.SWIPE);
                             if (this.attackStatus == 16) this.hitBox(blockPos, HitboxType.SWIPE);
                             if (this.attackStatus == 27) this.hitBox(blockPos, HitboxType.THRUST);
@@ -132,7 +148,7 @@ public class ChaosMonarchGoal extends Goal {
                         this.attackStatus++;
                         int[] triggers = {15, 20, 25};
                         if (this.attackStatus == 5)
-                            this.boss.getWorld().playSound(null, this.boss.getX(), this.boss.getY(), this.boss.getZ(), SoundEvents.ENTITY_ZOMBIE_VILLAGER_CONVERTED, SoundCategory.HOSTILE, 1.0f, 1.5f);
+                            this.boss.level().playSound(null, this.boss.getX(), this.boss.getY(), this.boss.getZ(), SoundEvents.ZOMBIE_VILLAGER_CONVERTED, SoundSource.HOSTILE, 1.0f, 1.5f);
                         for (int i = 1; i < triggers.length + 1; i++) {
                             if (attackStatus == triggers[i - 1]) this.spawnLightning(i);
                         }
@@ -146,7 +162,7 @@ public class ChaosMonarchGoal extends Goal {
                     case BARRAGE -> {
                         this.attackStatus++;
                         if (this.attackStatus >= 9 && this.attackStatus < 25) {
-                            this.boss.getWorld().playSound(null, this.boss.getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.HOSTILE, 2f, 1f);
+                            this.boss.level().playSound(null, this.boss.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2f, 1f);
                             if (this.randomOrNot) {
                                 this.randomProjectiles();
                             } else {
@@ -171,128 +187,128 @@ public class ChaosMonarchGoal extends Goal {
     private void hitBox(BlockPos blockPos, HitboxType type) {
         switch (type) {
             case SWIPE -> {
-                this.boss.getWorld().playSound(null, blockPos, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.HOSTILE, 1f, 1f);
+                this.boss.level().playSound(null, blockPos, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1f, 1f);
                 this.generateHitbox(blockPos, 3, 15f);
             }
             case THRUST -> {
-                this.boss.getWorld().playSound(null, blockPos, SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, SoundCategory.HOSTILE, 1f, 1f);
+                this.boss.level().playSound(null, blockPos, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.HOSTILE, 1f, 1f);
                 this.generateHitbox(blockPos, 2, 20);
             }
             case BONK -> {
                 this.generateHitbox(blockPos, 2, 30f);
-                this.boss.getWorld().playSound(null, blockPos, SoundEvents.ENTITY_WITHER_BREAK_BLOCK, SoundCategory.HOSTILE, 1f, 1f);
-                if (!this.boss.getWorld().isClient) {
-                    ParticleHandler.particleSphereList(this.boss.getWorld(), 100, blockPos.getX(), blockPos.getY(), blockPos.getZ(), ParticleEvents.DARK_EXPLOSION_LIST, 0.3f);
+                this.boss.level().playSound(null, blockPos, SoundEvents.WITHER_BREAK_BLOCK, SoundSource.HOSTILE, 1f, 1f);
+                if (!this.boss.level().isClientSide) {
+                    ParticleHandler.particleSphereList(this.boss.level(), 100, blockPos.getX(), blockPos.getY(), blockPos.getZ(), ParticleEvents.DARK_EXPLOSION_LIST, 0.3f);
                 }
             }
         }
     }
 
     private void generateHitbox(BlockPos blockPos, double expand, float damage) {
-        Box box = new Box(blockPos).expand(expand);
-        List<Entity> intersectingEntities = this.boss.getWorld().getOtherEntities(this.boss, box);
+        AABB box = new AABB(blockPos).inflate(expand);
+        List<Entity> intersectingEntities = this.boss.level().getEntities(this.boss, box);
         for (Entity entity : intersectingEntities) {
             if (entity instanceof LivingEntity livingEntity) {
-                livingEntity.damage(this.boss.getWorld().getDamageSources().mobAttack(this.boss), this.getModifiedDamage(damage));
-                livingEntity.takeKnockback(this.boss.getRandom().nextDouble(), this.boss.getX() - livingEntity.getX(), this.boss.getZ() - livingEntity.getZ());
+                livingEntity.hurt(this.boss.level().damageSources().mobAttack(this.boss), this.getModifiedDamage(damage));
+                livingEntity.knockback(this.boss.getRandom().nextDouble(), this.boss.getX() - livingEntity.getX(), this.boss.getZ() - livingEntity.getZ());
             }
         }
     }
 
     private void chaosSkull(LivingEntity target) {
         double e = target.getX() - (this.boss.getX());
-        double f = target.getBodyY(0.5D) - this.boss.getBodyY(1.0D);
+        double f = target.getY(0.5D) - this.boss.getY(1.0D);
         double g = target.getZ() - this.boss.getZ();
-        ChaosSkull skull = new ChaosSkull(this.boss.getX(), this.boss.getEyeY(), this.boss.getZ(), new Vec3d(e, f + 1, g), this.boss.getWorld());
+        ChaosSkull skull = new ChaosSkull(this.boss.getX(), this.boss.getEyeY(), this.boss.getZ(), new Vec3(e, f + 1, g), this.boss.level());
         skull.setOwner(this.boss);
-        this.boss.getWorld().spawnEntity(skull);
-        this.boss.getWorld().playSound(null, this.boss.getBlockPos(), SoundEvents.ENTITY_WITHER_SHOOT, SoundCategory.HOSTILE, 1f, 1f);
+        this.boss.level().addFreshEntity(skull);
+        this.boss.level().playSound(null, this.boss.blockPosition(), SoundEvents.WITHER_SHOOT, SoundSource.HOSTILE, 1f, 1f);
     }
 
     private void controlledProjectiles(LivingEntity target) {
         double e = target.getX() - (this.boss.getX());
-        double f = target.getBodyY(0.5D) - this.boss.getBodyY(1.0D);
+        double f = target.getY(0.5D) - this.boss.getY(1.0D);
         double g = target.getZ() - this.boss.getZ();
-        Vec3d vel = new Vec3d(e, f, g).multiply(0.15D);
+        Vec3 vel = new Vec3(e, f, g).scale(0.15D);
         switch (controlledProjectile) {
             case 1 -> {
-                ShulkerBulletEntity bullet = new ShulkerBulletEntity(this.boss.getWorld(), this.boss, target, this.boss.getMovementDirection().getAxis());
-                bullet.setPosition(this.getBossPos());
-                this.boss.getWorld().spawnEntity(bullet);
+                ShulkerBullet bullet = new ShulkerBullet(this.boss.level(), this.boss, target, this.boss.getMotionDirection().getAxis());
+                bullet.setPos(this.getBossPos());
+                this.boss.level().addFreshEntity(bullet);
             }
             case 2 -> {
-                ExperienceBottleEntity bottle = new ExperienceBottleEntity(EntityType.EXPERIENCE_BOTTLE, this.boss.getWorld());
-                bottle.setPosition(this.getBossPos());
-                bottle.setVelocity(vel);
-                this.boss.getWorld().spawnEntity(bottle);
+                ThrownExperienceBottle bottle = new ThrownExperienceBottle(EntityType.EXPERIENCE_BOTTLE, this.boss.level());
+                bottle.setPos(this.getBossPos());
+                bottle.setDeltaMovement(vel);
+                this.boss.level().addFreshEntity(bottle);
             }
             case 3 -> {
                 if (this.attackStatus % 2 == 0 && this.attackStatus > 18) {
-                    FireballEntity fireball = new FireballEntity(this.boss.getWorld(), this.boss, new Vec3d(e, f, g), this.boss.getRandom().nextInt(3) + 1);
-                    fireball.setPosition(this.getBossPos());
-                    this.boss.getWorld().spawnEntity(fireball);
+                    LargeFireball fireball = new LargeFireball(this.boss.level(), this.boss, new Vec3(e, f, g), this.boss.getRandom().nextInt(3) + 1);
+                    fireball.setPos(this.getBossPos());
+                    this.boss.level().addFreshEntity(fireball);
                 } else if (this.attackStatus < 16) {
-                    SmallFireballEntity fireball = new SmallFireballEntity(this.boss.getWorld(), this.boss.getX(), this.boss.getEyeY(), this.boss.getZ(), new Vec3d(e, f, g));
-                    this.boss.getWorld().spawnEntity(fireball);
+                    SmallFireball fireball = new SmallFireball(this.boss.level(), this.boss.getX(), this.boss.getEyeY(), this.boss.getZ(), new Vec3(e, f, g));
+                    this.boss.level().addFreshEntity(fireball);
                 }
             }
             case 4 -> {
-                SnowballEntity snow = new SnowballEntity(EntityType.SNOWBALL, this.boss.getWorld());
-                snow.setPosition(this.getBossPos());
-                snow.setVelocity(vel);
-                this.boss.getWorld().spawnEntity(snow);
+                Snowball snow = new Snowball(EntityType.SNOWBALL, this.boss.level());
+                snow.setPos(this.getBossPos());
+                snow.setDeltaMovement(vel);
+                this.boss.level().addFreshEntity(snow);
             }
             default -> {
-                SpectralArrowEntity arrow = new SpectralArrowEntity(EntityType.SPECTRAL_ARROW, this.boss.getWorld());
-                arrow.setPosition(this.getBossPos());
-                arrow.setDamage(8f);
-                arrow.setVelocity(vel.getX(), vel.getY() + .2f, vel.getZ());
-                this.boss.getWorld().spawnEntity(arrow);
+                SpectralArrow arrow = new SpectralArrow(EntityType.SPECTRAL_ARROW, this.boss.level());
+                arrow.setPos(this.getBossPos());
+                arrow.setBaseDamage(8f);
+                arrow.setDeltaMovement(vel.x(), vel.y() + .2f, vel.z());
+                this.boss.level().addFreshEntity(arrow);
             }
         }
     }
 
-    private Vec3d getBossPos() {
-        return new Vec3d(this.boss.getX(), this.boss.getEyeY(), this.boss.getZ());
+    private Vec3 getBossPos() {
+        return new Vec3(this.boss.getX(), this.boss.getEyeY(), this.boss.getZ());
     }
 
     private void randomProjectiles() {
-        ProjectileEntity[] projectiles = {
-            new ArrowEntity(this.boss.getWorld(), this.boss, Items.ARROW.getDefaultStack(), null),
-            new DragonFireballEntity(EntityType.DRAGON_FIREBALL, this.boss.getWorld()),
-            new FireballEntity(EntityType.FIREBALL, this.boss.getWorld()),
-            new LlamaSpitEntity(EntityType.LLAMA_SPIT, this.boss.getWorld()),
-            new SmallFireballEntity(EntityType.SMALL_FIREBALL, this.boss.getWorld()),
-            new SpectralArrowEntity(this.boss.getWorld(), this.boss, Items.SPECTRAL_ARROW.getDefaultStack(), null),
-            new WitherSkullEntity(EntityType.WITHER_SKULL, this.boss.getWorld()),
-            new EggEntity(EntityType.EGG, this.boss.getWorld()),
-            new ExperienceBottleEntity(EntityType.EXPERIENCE_BOTTLE, this.boss.getWorld()),
-            new SnowballEntity(EntityType.SNOWBALL, this.boss.getWorld()),
-            new TridentEntity(EntityType.TRIDENT, this.boss.getWorld()),
+        Projectile[] projectiles = {
+            new Arrow(this.boss.level(), this.boss, Items.ARROW.getDefaultInstance(), null),
+            new DragonFireball(EntityType.DRAGON_FIREBALL, this.boss.level()),
+            new LargeFireball(EntityType.FIREBALL, this.boss.level()),
+            new LlamaSpit(EntityType.LLAMA_SPIT, this.boss.level()),
+            new SmallFireball(EntityType.SMALL_FIREBALL, this.boss.level()),
+            new SpectralArrow(this.boss.level(), this.boss, Items.SPECTRAL_ARROW.getDefaultInstance(), null),
+            new WitherSkull(EntityType.WITHER_SKULL, this.boss.level()),
+            new ThrownEgg(EntityType.EGG, this.boss.level()),
+            new ThrownExperienceBottle(EntityType.EXPERIENCE_BOTTLE, this.boss.level()),
+            new Snowball(EntityType.SNOWBALL, this.boss.level()),
+            new ThrownTrident(EntityType.TRIDENT, this.boss.level()),
             //Mod projectiles
-            new Cannonball(this.boss.getWorld(), this.boss),
-            new ChargedArrow(EntityRegistry.CHARGED_ARROW_ENTITY_TYPE, this.boss.getWorld()),
-            new CometSpearEntity(EntityRegistry.COMET_SPEAR_ENTITY_TYPE, this.boss.getWorld()),
-            new DragonslayerSwordspearEntity(EntityRegistry.SWORDSPEAR_ENTITY_TYPE, this.boss.getWorld()),
-            new MoonlightProjectile(EntityRegistry.MOONLIGHT_BIG_ENTITY_TYPE, this.boss.getWorld(), this.boss),
-            new SilverBulletEntity(EntityRegistry.SILVER_BULLET_ENTITY_TYPE, this.boss.getWorld())
+            new Cannonball(this.boss.level(), this.boss),
+            new ChargedArrow(EntityRegistry.CHARGED_ARROW_ENTITY_TYPE, this.boss.level()),
+            new CometSpearEntity(EntityRegistry.COMET_SPEAR_ENTITY_TYPE, this.boss.level()),
+            new DragonslayerSwordspearEntity(EntityRegistry.SWORDSPEAR_ENTITY_TYPE, this.boss.level()),
+            new MoonlightProjectile(EntityRegistry.MOONLIGHT_BIG_ENTITY_TYPE, this.boss.level(), this.boss),
+            new SilverBulletEntity(EntityRegistry.SILVER_BULLET_ENTITY_TYPE, this.boss.level())
         };
         if (this.boss.getTarget() != null) {
             LivingEntity target = this.boss.getTarget();
             double e = target.getX() - (this.boss.getX());
-            double f = target.getBodyY(0.5D) - this.boss.getBodyY(1.0D);
+            double f = target.getY(0.5D) - this.boss.getY(1.0D);
             double g = target.getZ() - this.boss.getZ();
             int random = this.boss.getRandom().nextInt(projectiles.length);
-            ProjectileEntity entity = projectiles[random];
-            if (entity instanceof FireballEntity) {
-                entity = new FireballEntity(this.boss.getWorld(), this.boss, new Vec3d(e, f, g), this.boss.getRandom().nextInt(3) + 1);
+            Projectile entity = projectiles[random];
+            if (entity instanceof LargeFireball) {
+                entity = new LargeFireball(this.boss.level(), this.boss, new Vec3(e, f, g), this.boss.getRandom().nextInt(3) + 1);
             }
-            entity.setPos(this.boss.getX(), this.boss.getEyeY(), this.boss.getZ());
-            if (entity instanceof PersistentProjectileEntity) {
-                ((PersistentProjectileEntity)entity).setDamage(6f);
+            entity.setPosRaw(this.boss.getX(), this.boss.getEyeY(), this.boss.getZ());
+            if (entity instanceof AbstractArrow) {
+                ((AbstractArrow)entity).setBaseDamage(6f);
             }
-            entity.setVelocity(new Vec3d(e, f + 1, g).multiply(0.15D));
-            this.boss.getWorld().spawnEntity(entity);
+            entity.setDeltaMovement(new Vec3(e, f + 1, g).scale(0.15D));
+            this.boss.level().addFreshEntity(entity);
         }
     }
 
@@ -303,15 +319,15 @@ public class ChaosMonarchGoal extends Goal {
             double z0 = this.boss.getZ();
             double x = x0 + r * Math.cos(theta * Math.PI / 180);
             double z = z0 + r * Math.sin(theta * Math.PI / 180);
-            BlockPos pos = BlockPos.ofFloored(x, this.boss.getY(), z);
-            LightningEntity entity = new LightningEntity(EntityType.LIGHTNING_BOLT, this.boss.getWorld());
-            entity.setPos(pos.getX(), pos.getY(), pos.getZ());
-            this.boss.getWorld().spawnEntity(entity);
+            BlockPos pos = BlockPos.containing(x, this.boss.getY(), z);
+            LightningBolt entity = new LightningBolt(EntityType.LIGHTNING_BOLT, this.boss.level());
+            entity.setPosRaw(pos.getX(), pos.getY(), pos.getZ());
+            this.boss.level().addFreshEntity(entity);
         }
     }
 
     protected boolean teleportAway() {
-        if (this.boss.getWorld().isClient() || !this.boss.isAlive()) {
+        if (this.boss.level().isClientSide() || !this.boss.isAlive()) {
             return false;
         }
         double d = this.boss.getX() + (this.boss.getRandom().nextDouble() - 0.5) * 64.0;
@@ -321,43 +337,43 @@ public class ChaosMonarchGoal extends Goal {
     }
 
     private boolean teleportTo(double x, double y, double z) {
-        BlockPos.Mutable mutable = new BlockPos.Mutable(x, y, z);
-        while (mutable.getY() > this.boss.getWorld().getBottomY() && !this.boss.getWorld().getBlockState(mutable).blocksMovement()) {
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos(x, y, z);
+        while (mutable.getY() > this.boss.level().getMinBuildHeight() && !this.boss.level().getBlockState(mutable).blocksMotion()) {
             mutable.move(Direction.DOWN);
         }
-        BlockState blockState = this.boss.getWorld().getBlockState(mutable);
-        boolean bl = blockState.blocksMovement();
-        boolean bl2 = blockState.getFluidState().isIn(FluidTags.WATER);
+        BlockState blockState = this.boss.level().getBlockState(mutable);
+        boolean bl = blockState.blocksMotion();
+        boolean bl2 = blockState.getFluidState().is(FluidTags.WATER);
         if (!bl || bl2) {
             return false;
         }
-        Vec3d vec3d = this.boss.getPos();
-        boolean bl3 = this.boss.teleport(x, y, z, true);
+        Vec3 vec3d = this.boss.position();
+        boolean bl3 = this.boss.randomTeleport(x, y, z, true);
         if (bl3) {
-            this.boss.getWorld().emitGameEvent(GameEvent.TELEPORT, vec3d, GameEvent.Emitter.of(this.boss));
+            this.boss.level().gameEvent(GameEvent.TELEPORT, vec3d, GameEvent.Context.of(this.boss));
             if (!this.boss.isSilent()) {
-                this.boss.getWorld().playSound(null, this.boss.prevX, this.boss.prevY, this.boss.prevZ, SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.HOSTILE, 1.0f, 1.0f);
-                this.boss.playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.0f, 1.0f);
+                this.boss.level().playSound(null, this.boss.xo, this.boss.yo, this.boss.zo, SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1.0f, 1.0f);
+                this.boss.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0f, 1.0f);
             }
         }
         return bl3;
     }
 
     private void explode() {
-        this.boss.getWorld().playSound(null, this.boss.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 5f, 1f);
-        Box chunkBox = new Box(this.boss.getBlockPos()).expand(5);
-        List<Entity> nearbyEntities = this.boss.getWorld().getOtherEntities(this.boss, chunkBox);
+        this.boss.level().playSound(null, this.boss.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 5f, 1f);
+        AABB chunkBox = new AABB(this.boss.blockPosition()).inflate(5);
+        List<Entity> nearbyEntities = this.boss.level().getEntities(this.boss, chunkBox);
         for (Entity nearbyEntity : nearbyEntities) {
             if (nearbyEntity instanceof LivingEntity closestTarget) {
                 double x = closestTarget.getX() - (this.boss.getX());
                 double z = closestTarget.getZ() - this.boss.getZ();
-                closestTarget.takeKnockback(10F, -x, -z);
-                closestTarget.damage(this.boss.getWorld().getDamageSources().mobAttack(this.boss), this.getModifiedDamage(30f));
+                closestTarget.knockback(10F, -x, -z);
+                closestTarget.hurt(this.boss.level().damageSources().mobAttack(this.boss), this.getModifiedDamage(30f));
             }
         }
 
-        if (!this.boss.getWorld().isClient) {
-            ParticleHandler.particleSphereList(this.boss.getWorld(), 1000, this.boss.getX(), this.boss.getY(), this.boss.getZ(), 1f, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.LARGE_SMOKE);
+        if (!this.boss.level().isClientSide) {
+            ParticleHandler.particleSphereList(this.boss.level(), 1000, this.boss.getX(), this.boss.getY(), this.boss.getZ(), 1f, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.LARGE_SMOKE);
         }
     }
 

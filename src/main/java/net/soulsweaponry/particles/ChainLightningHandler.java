@@ -1,8 +1,8 @@
 package net.soulsweaponry.particles;
 
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.registry.ParticleRegistry;
 import org.joml.Vector3f;
 
@@ -19,8 +19,8 @@ public class ChainLightningHandler {
     private static final float BRANCH_CHANCE = 2f;
     private static final int DENSITY = 8; // particles per block
 
-    public static void spawnChainLightning(World world, Vector3f start0, Vector3f end0) {
-        Random rand = world.random;
+    public static void spawnChainLightning(Level world, Vector3f start0, Vector3f end0) {
+        RandomSource rand = world.random;
         // work on copies only
         Vector3f start = new Vector3f(start0);
         Vector3f end   = new Vector3f(end0);
@@ -43,7 +43,7 @@ public class ChainLightningHandler {
             ).mul(INACCURACY);
             dir.add(rnd).normalize();
 
-            float len = MathHelper.nextFloat(rand, ARC_LENGTH * ARC_VARIATION, ARC_LENGTH);
+            float len = Mth.nextFloat(rand, ARC_LENGTH * ARC_VARIATION, ARC_LENGTH);
             // compute next = last + dir * len without touching last
             Vector3f next = new Vector3f(dir).mul(len).add(last);
             points.add(next);
@@ -67,7 +67,7 @@ public class ChainLightningHandler {
                         rand.nextFloat() * 2 - 1
                 ).mul(INACCURACY*2)).normalize();
 
-                float branchLen = MathHelper.nextFloat(rand,
+                float branchLen = Mth.nextFloat(rand,
                         ARC_LENGTH * ARC_VARIATION * 0.5f,
                         ARC_LENGTH * 0.5f
                 );
@@ -77,14 +77,14 @@ public class ChainLightningHandler {
         }
     }
 
-    private static void spawnParticlesOnLine(World world, Vector3f a, Vector3f b) {
+    private static void spawnParticlesOnLine(Level world, Vector3f a, Vector3f b) {
         double dist = a.distance(b);
-        int steps = MathHelper.ceil(dist * DENSITY);
+        int steps = Mth.ceil(dist * DENSITY);
         for (int i = 0; i <= steps; i++) {
             double t = (double)i / (double)steps;
-            double x = MathHelper.lerp(t, a.x, b.x);
-            double y = MathHelper.lerp(t, a.y, b.y);
-            double z = MathHelper.lerp(t, a.z, b.z);
+            double x = Mth.lerp(t, a.x, b.x);
+            double y = Mth.lerp(t, a.y, b.y);
+            double z = Mth.lerp(t, a.z, b.z);
             world.addParticle(ParticleRegistry.SOUL_SPARK, x, y, z,0, 0, 0);
         }
     }

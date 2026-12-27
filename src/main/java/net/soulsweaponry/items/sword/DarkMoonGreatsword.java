@@ -1,11 +1,11 @@
 package net.soulsweaponry.items.sword;
 
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.abilitykeybind.BasicKeybindAbility;
@@ -25,13 +25,13 @@ public class DarkMoonGreatsword extends ModdedSword {
             ConfigConstructor.dark_moon_greatsword_post_hit_permafrost_amp_per_level
     );
     private static final BasicKeybindAbility GIVE_FROST_MOON = new BasicKeybindAbility(
-            (serverWorld, stack, player) -> player.addStatusEffect(new StatusEffectInstance(EffectRegistry.FROST_MOON,
+            (serverWorld, stack, player) -> player.addEffect(new MobEffectInstance(EffectRegistry.FROST_MOON,
                     (int) ConfigConstructor.dark_moon_greatsword_frost_moon_duration,  (int) ConfigConstructor.dark_moon_greatsword_frost_moon_amp)),
-            (clientWorld, stack, player) -> player.playSound(SoundEvents.ENTITY_SKELETON_CONVERTED_TO_STRAY, 1.0F, 1.0F),
+            (clientWorld, stack, player) -> player.playSound(SoundEvents.SKELETON_CONVERTED_TO_STRAY, 1.0F, 1.0F),
             List.of(
-                    Text.translatable("tooltip.soulsweapons.frost_moon").formatted(Formatting.WHITE),
-                    Text.translatable("tooltip.soulsweapons.frost_moon.1").formatted(Formatting.GRAY),
-                    Text.translatable("tooltip.soulsweapons.frost_moon.2").formatted(Formatting.GRAY)
+                    Component.translatable("tooltip.soulsweapons.frost_moon").withStyle(ChatFormatting.WHITE),
+                    Component.translatable("tooltip.soulsweapons.frost_moon.1").withStyle(ChatFormatting.GRAY),
+                    Component.translatable("tooltip.soulsweapons.frost_moon.2").withStyle(ChatFormatting.GRAY)
             ), 1,
             (int) ConfigConstructor.dark_moon_greatsword_frost_moon_min_cooldown,
             (int) ConfigConstructor.dark_moon_greatsword_frost_moon_cooldown,
@@ -50,7 +50,7 @@ public class DarkMoonGreatsword extends ModdedSword {
     );
     private static final FrostMoonNeeded FROST_MOON_NEEDED = new FrostMoonNeeded((int) ConfigConstructor.dark_moon_greatsword_item_upgrade_needed_to_remove_frost_moon_requirement);
 
-    public DarkMoonGreatsword(ToolMaterial toolMaterial, Settings settings) {
+    public DarkMoonGreatsword(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.dark_moon_greatsword_damage, ConfigConstructor.dark_moon_greatsword_attack_speed, settings);
         this.addAbility(PERMAFROST, GIVE_FROST_MOON, FROST_MOON_NEEDED, FROST_MOONLIGHT);
     }

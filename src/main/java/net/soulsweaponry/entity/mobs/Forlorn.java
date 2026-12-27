@@ -1,16 +1,16 @@
 package net.soulsweaponry.entity.mobs;
 
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.TameableEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.world.World;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.registry.ArmorRegistry;
 import net.soulsweaponry.registry.WeaponRegistry;
@@ -22,23 +22,23 @@ import java.util.Map;
 
 public class Forlorn extends Remnant {
     
-    public Forlorn(EntityType<? extends TameableEntity> entityType, World world) {
+    public Forlorn(EntityType<? extends TamableAnimal> entityType, Level world) {
         super(entityType, world);
         Forlorn.initEquip(this, Collections.emptyMap());
     }
 
     @Override
-    protected void initGoals() {
-        super.initGoals();
+    protected void registerGoals() {
+        super.registerGoals();
     }
 
-    public static DefaultAttributeContainer.Builder createForlornAttributes() {
-        return MobEntity.createMobAttributes()
-        .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 25D)
-        .add(EntityAttributes.GENERIC_MAX_HEALTH, BossConfig.forlorn_health)
-        .add(EntityAttributes.GENERIC_ARMOR, BossConfig.forlorn_bonus_armor)
-        .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3000000003D)
-        .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 2.0D);
+    public static AttributeSupplier.Builder createForlornAttributes() {
+        return Mob.createMobAttributes()
+        .add(Attributes.FOLLOW_RANGE, 25D)
+        .add(Attributes.MAX_HEALTH, BossConfig.forlorn_health)
+        .add(Attributes.ARMOR, BossConfig.forlorn_bonus_armor)
+        .add(Attributes.MOVEMENT_SPEED, 0.3000000003D)
+        .add(Attributes.ATTACK_DAMAGE, 2.0D);
     }
 
     @Override
@@ -46,7 +46,7 @@ public class Forlorn extends Remnant {
         return 10;
     }
 
-    public static void initEquip(LivingEntity entity, Map<RegistryKey<Enchantment>, Integer> enchants) {
+    public static void initEquip(LivingEntity entity, Map<ResourceKey<Enchantment>, Integer> enchants) {
         HashMap<EquipmentSlot, ItemStack> equip = new HashMap<>();
         if (entity.getRandom().nextBoolean()) {
             equip.put(EquipmentSlot.MAINHAND, new ItemStack(WeaponRegistry.FORLORN_SCYTHE));
@@ -59,10 +59,10 @@ public class Forlorn extends Remnant {
         equip.put(EquipmentSlot.FEET, new ItemStack(ArmorRegistry.FORLORN_BOOTS));
         for (EquipmentSlot slot : equip.keySet()) {
             ItemStack item = equip.get(slot);
-            for (RegistryKey<Enchantment> enchant : enchants.keySet()) {
-                WeaponUtil.applyEnchantment(entity.getWorld(), item, enchant, enchants.get(enchant));
+            for (ResourceKey<Enchantment> enchant : enchants.keySet()) {
+                WeaponUtil.applyEnchantment(entity.level(), item, enchant, enchants.get(enchant));
             }
-            entity.equipStack(slot, item);
+            entity.setItemSlot(slot, item);
         }
     }
 }

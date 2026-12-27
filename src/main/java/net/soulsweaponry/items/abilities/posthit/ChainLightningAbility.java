@@ -1,9 +1,9 @@
 package net.soulsweaponry.items.abilities.posthit;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.ChainLightning;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.util.WeaponUtil;
@@ -17,14 +17,14 @@ public record ChainLightningAbility(float baseRange, float bonusRangePerLvl, flo
         int lvl = WeaponUtil.getUpgradeLevel(stack);
         float radius = this.baseRange + this.bonusRangePerLvl * lvl;
         float damage = this.baseDamage + this.bonusDamagePerLvl * lvl;
-        ChainLightning.trigger(attacker.getWorld(), target, attacker, damage, radius);
+        ChainLightning.trigger(attacker.level(), target, attacker, damage, radius);
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.chain_lightning").formatted(Formatting.AQUA),
-                Text.translatable("tooltip.soulsweapons.chain_lightning.1").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.chain_lightning").withStyle(ChatFormatting.AQUA),
+                Component.translatable("tooltip.soulsweapons.chain_lightning.1").withStyle(ChatFormatting.GRAY)
         );
     }
 }

@@ -1,15 +1,15 @@
 package net.soulsweaponry.items.abilities.use;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.client.registry.KeyBindRegistry;
 import net.soulsweaponry.entity.mobs.FreyrSwordEntity;
 import net.soulsweaponry.entitydata.FreyrSwordSummonData;
@@ -23,39 +23,39 @@ public class SummonFreyrSword implements IAbility {
 
     //TODO make FreyrSwordEntity more dynamic/open up for damage changes and even model changes
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand, ItemStack stack) {
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
         FreyrSwordEntity entity = new FreyrSwordEntity(world, user, stack);
-        UUID uuid = entity.getUuid();
+        UUID uuid = entity.getUUID();
         UUID prevUuid = FreyrSwordSummonData.getSummonUuid(user);
-        if (world instanceof ServerWorld serverWorld) {
+        if (world instanceof ServerLevel serverWorld) {
             if (prevUuid == null) {
                 FreyrSwordSummonData.setSummonUuid(user, uuid);
                 prevUuid = uuid;
             }
             Entity sword = serverWorld.getEntity(prevUuid);
             if (sword instanceof FreyrSwordEntity) {
-                return TypedActionResult.fail(stack);
+                return InteractionResultHolder.fail(stack);
             } else {
-                user.getInventory().removeOne(stack);
-                entity.setPos(user.getX(), user.getY(), user.getZ());
+                user.getInventory().removeItem(stack);
+                entity.setPosRaw(user.getX(), user.getY(), user.getZ());
                 entity.setStationaryPos(FreyrSwordEntity.NULLISH_POS);
-                world.spawnEntity(entity);
+                world.addFreshEntity(entity);
             }
             FreyrSwordSummonData.setSummonUuid(user, uuid);
         }
-        user.playSound(SoundEvents.ENTITY_ZOMBIE_VILLAGER_CONVERTED, 1f, 1f);
-        return TypedActionResult.success(stack);
+        user.playSound(SoundEvents.ZOMBIE_VILLAGER_CONVERTED, 1f, 1f);
+        return InteractionResultHolder.success(stack);
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.summon_weapon").formatted(Formatting.AQUA),
-                Text.translatable("tooltip.soulsweapons.summon_weapon.1").formatted(Formatting.GRAY),
-                Text.translatable("tooltip.soulsweapons.summon_weapon.2", IHasAbilities.formatKeybindText(KeyBindRegistry.returnFreyrSword.getBoundKeyLocalizedText())).formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.summon_weapon.3", IHasAbilities.formatKeybindText(KeyBindRegistry.stationaryFreyrSword.getBoundKeyLocalizedText())).formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.summon_weapon.4").formatted(Formatting.DARK_GRAY),
-                Text.translatable("tooltip.soulsweapons.summon_weapon.5").formatted(Formatting.DARK_GRAY)
+                Component.translatable("tooltip.soulsweapons.summon_weapon").withStyle(ChatFormatting.AQUA),
+                Component.translatable("tooltip.soulsweapons.summon_weapon.1").withStyle(ChatFormatting.GRAY),
+                Component.translatable("tooltip.soulsweapons.summon_weapon.2", IHasAbilities.formatKeybindText(KeyBindRegistry.returnFreyrSword.getTranslatedKeyMessage())).withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.summon_weapon.3", IHasAbilities.formatKeybindText(KeyBindRegistry.stationaryFreyrSword.getTranslatedKeyMessage())).withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.summon_weapon.4").withStyle(ChatFormatting.DARK_GRAY),
+                Component.translatable("tooltip.soulsweapons.summon_weapon.5").withStyle(ChatFormatting.DARK_GRAY)
         );
     }
 }

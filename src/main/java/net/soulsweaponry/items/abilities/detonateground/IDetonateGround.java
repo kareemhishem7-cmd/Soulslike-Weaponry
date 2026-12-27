@@ -1,20 +1,20 @@
 package net.soulsweaponry.items.abilities.detonateground;
 
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.IHasAbilities;
@@ -32,20 +32,20 @@ import java.util.Optional;
 
 public interface IDetonateGround {
 
-    default void detonateGroundEffect(LivingEntity user, int amplifier, float fallDistance, World world, ItemStack stack) {
+    default void detonateGroundEffect(LivingEntity user, int amplifier, float fallDistance, Level world, ItemStack stack) {
         float expansion = this.getDetonationAttributes().baseExpansion() + this.getDetonationAttributes().expansionMod() * Math.min(this.getDetonationAttributes().maxExpansion(), fallDistance / 10);
         float power = Math.min(this.getDetonationAttributes().maxDamage(), amplifier + fallDistance * this.getDetonationAttributes().fallDistanceDamageMod()); // fallDistance was prev. divided by 5
-        Box box = user.getBoundingBox().expand(expansion);
-        List<Entity> entities = world.getOtherEntities(user, box);
+        AABB box = user.getBoundingBox().inflate(expansion);
+        List<Entity> entities = world.getEntities(user, box);
         for (Entity targets : entities) {
             if (targets instanceof LivingEntity livingEntity) {
-                if (!livingEntity.isAlive() || livingEntity.isTeammate(user)) {
+                if (!livingEntity.isAlive() || livingEntity.isAlliedTo(user)) {
                     continue;
                 }
-                float bonus = world instanceof ServerWorld serverWorld ? EnchantmentHelper.getDamage(serverWorld, stack, livingEntity, user.getDamageSources().mobAttack(user), 0) : 0;
-                boolean canDamageTarget = livingEntity.damage(DamageSourceRegistry.create(world, DamageSourceRegistry.OBLITERATED, user), power + bonus);
+                float bonus = world instanceof ServerLevel serverWorld ? EnchantmentHelper.modifyDamage(serverWorld, stack, livingEntity, user.damageSources().mobAttack(user), 0) : 0;
+                boolean canDamageTarget = livingEntity.hurt(DamageSourceRegistry.create(world, DamageSourceRegistry.OBLITERATED, user), power + bonus);
                 if (canDamageTarget || ConfigConstructor.calculated_fall_hits_immune_entities) {
-                    livingEntity.addVelocity(0, Math.min(fallDistance * this.getDetonationAttributes().launchMod(), this.getDetonationAttributes().maxLaunchPower()), 0);
+                    livingEntity.push(0, Math.min(fallDistance * this.getDetonationAttributes().launchMod(), this.getDetonationAttributes().maxLaunchPower()), 0);
                     float healMod = this.getDetonationAttributes().healMod();
                     if (healMod > 0) user.heal(power * healMod); // power was prev. divided by 10
                     this.getDetonationAttributes().onEntityDamage().accept(livingEntity, user, fallDistance);
@@ -53,12 +53,12 @@ public interface IDetonateGround {
             }
         }
         this.getDetonationAttributes().onTrigger().accept(user, fallDistance, stack);
-        world.playSound(null, user.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 1f, 1f);
+        world.playSound(null, user.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1f, 1f);
         float pDistance = fallDistance >= 25 ? fallDistance/25 : 1;
-        if (!world.isClient) {
-            ParticleHandler.particleOutburstMap(world, MathHelper.floor(200 * pDistance), user.getX(), user.getY(), user.getZ(), ParticleEvents.BASE_GRAND_SKYFALL_MAP, pDistance);
-            for (ParticleEffect particle : this.getDetonationAttributes().particles().keySet()) {
-                ParticleHandler.particleOutburst(world, MathHelper.floor(200 * pDistance), user.getX(), user.getY(), user.getZ(), particle, this.getDetonationAttributes().particles().get(particle), pDistance);
+        if (!world.isClientSide) {
+            ParticleHandler.particleOutburstMap(world, Mth.floor(200 * pDistance), user.getX(), user.getY(), user.getZ(), ParticleEvents.BASE_GRAND_SKYFALL_MAP, pDistance);
+            for (ParticleOptions particle : this.getDetonationAttributes().particles().keySet()) {
+                ParticleHandler.particleOutburst(world, Mth.floor(200 * pDistance), user.getX(), user.getY(), user.getZ(), particle, this.getDetonationAttributes().particles().get(particle), pDistance);
             }
         }
     }
@@ -73,12 +73,12 @@ public interface IDetonateGround {
      * @return whether the event was successful, i.e. had the effect, damage was from falling and the ground was detonated
      */
     static boolean triggerCalculateFall(LivingEntity entity, float fallDistance, DamageSource source) {
-        if (source.isOf(DamageTypes.FALL) && entity.hasStatusEffect(EffectRegistry.CALCULATED_FALL)) {
-            StatusEffectInstance effect = entity.getStatusEffect(EffectRegistry.CALCULATED_FALL);
+        if (source.is(DamageTypes.FALL) && entity.hasEffect(EffectRegistry.CALCULATED_FALL)) {
+            MobEffectInstance effect = entity.getEffect(EffectRegistry.CALCULATED_FALL);
             DetonateGroundAbility ability = CometSpear.METEOR_STRIKE;
-            ItemStack stack = WeaponRegistry.COMET_SPEAR.getDefaultStack();
-            for (Hand hand : Hand.values()) {
-                ItemStack itemStack = entity.getStackInHand(hand);
+            ItemStack stack = WeaponRegistry.COMET_SPEAR.getDefaultInstance();
+            for (InteractionHand hand : InteractionHand.values()) {
+                ItemStack itemStack = entity.getItemInHand(hand);
                 Optional<DetonateGroundAbility> op = IHasAbilities.getAbility(itemStack, DetonateGroundAbility.class);
                 if (op.isPresent()) {
                     ability = op.get();
@@ -86,10 +86,10 @@ public interface IDetonateGround {
                     break;
                 }
             }
-            ability.detonateGroundEffect(entity, effect.getAmplifier(), fallDistance, entity.getWorld(), stack);
-            entity.removeStatusEffect(EffectRegistry.CALCULATED_FALL);
+            ability.detonateGroundEffect(entity, effect.getAmplifier(), fallDistance, entity.level(), stack);
+            entity.removeEffect(EffectRegistry.CALCULATED_FALL);
             //Removes, then re-adds for half a second so that "dream_on" advancement may trigger
-            entity.addStatusEffect(new StatusEffectInstance(EffectRegistry.CALCULATED_FALL, 10, 0));
+            entity.addEffect(new MobEffectInstance(EffectRegistry.CALCULATED_FALL, 10, 0));
             return true;
         }
         return false;

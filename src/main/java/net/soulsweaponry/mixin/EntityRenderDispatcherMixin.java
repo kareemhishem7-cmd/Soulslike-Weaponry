@@ -1,10 +1,10 @@
 package net.soulsweaponry.mixin;
 
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.soulsweaponry.registry.EffectRegistry;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,8 +16,8 @@ public class EntityRenderDispatcherMixin {
 
     // TODO: The player with the effect is only invisible to himself, other players on a server still see him.
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
-    public <E extends Entity> void render(E entity, double x, double y, double z, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, CallbackInfo info) {
-        if (entity instanceof LivingEntity living && living.hasStatusEffect(EffectRegistry.GHOSTLY)) {
+    public <E extends Entity> void render(E entity, double x, double y, double z, float yaw, float tickDelta, PoseStack matrices, MultiBufferSource vertexConsumers, int light, CallbackInfo info) {
+        if (entity instanceof LivingEntity living && living.hasEffect(EffectRegistry.GHOSTLY)) {
             info.cancel();
         }
     }

@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.bow;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.Ingredient;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.customarrows.ThirdShotTrue;
 
@@ -18,7 +18,7 @@ public class KrakenSlayer extends ModdedBow {
             (int) ConfigConstructor.kraken_slayer_bow_max_stacks_until_true_damage
     );
 
-    public KrakenSlayer(Settings settings, Supplier<Ingredient> repairIngredientSupplier) {
+    public KrakenSlayer(Properties settings, Supplier<Ingredient> repairIngredientSupplier) {
         super(settings, createConfig((int) ConfigConstructor.kraken_slayer_bow_pull_time_ticks,
                 ConfigConstructor.kraken_slayer_bow_damage, ConfigConstructor.kraken_slayer_bow_bonus_velocity),
                 repairIngredientSupplier);

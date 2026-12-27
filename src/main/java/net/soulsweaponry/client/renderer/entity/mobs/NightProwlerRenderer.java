@@ -1,11 +1,11 @@
 package net.soulsweaponry.client.renderer.entity.mobs;
 
-import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.util.math.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.soulsweaponry.client.SoulsWeaponryClient;
 import net.soulsweaponry.client.model.entity.mobs.NightProwlerModel;
 import net.soulsweaponry.entity.ai.goal.NightProwlerGoal;
@@ -22,7 +22,7 @@ public class NightProwlerRenderer extends GeoEntityRenderer<NightProwler> {
     int[] rgbColorFour = {235, 185, 232};
     double[] translation = {0, 3, 0};
 
-    public NightProwlerRenderer(EntityRendererFactory.Context ctx) {
+    public NightProwlerRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new NightProwlerModel());
         this.shadowRadius = 1F;
     }
@@ -33,22 +33,22 @@ public class NightProwlerRenderer extends GeoEntityRenderer<NightProwler> {
     }
 
     @Override
-    public void render(NightProwler entity, float entityYaw, float partialTicks, MatrixStack stack,
-            VertexConsumerProvider bufferIn, int packedLightIn) {
+    public void render(NightProwler entity, float entityYaw, float partialTicks, PoseStack stack,
+            MultiBufferSource bufferIn, int packedLightIn) {
         super.render(entity, entityYaw, partialTicks, stack, bufferIn, packedLightIn);
         //TODO find other method
         CustomDeathHandler.renderDeathLight(entity, entityYaw, partialTicks, stack, this.translation, bufferIn, packedLightIn, 
             entity.deathTicks, this.rgbColorOne, this.rgbColorTwo, this.rgbColorThree, this.rgbColorFour);
 
         if (this.shouldRenderPortal(entity)) {
-            stack.push();
+            stack.pushPose();
             stack.translate(0, this.getBottomYOffset(), 0);
-            Matrix4f matrix = stack.peek().getPositionMatrix();
+            Matrix4f matrix = stack.last().pose();
             VertexConsumer vertexConsumer = bufferIn.getBuffer(this.getLayer());
             float radius = calculatePortalRadius(NightProwlerGoal.PORTAL_RADIUS, entity.getOpenPortalTicks(), partialTicks);
             int segments = 32; // more = smoother
             renderCircle(matrix, vertexConsumer, radius, segments);
-            stack.pop();
+            stack.popPose();
         }
     }
 
@@ -120,10 +120,10 @@ public class NightProwlerRenderer extends GeoEntityRenderer<NightProwler> {
 
                 // Submit the vertices for this quad.
                 // The order is chosen so that the vertices wind correctly.
-                vertexConsumer.vertex(matrix, innerX1, 0, innerZ1);
-                vertexConsumer.vertex(matrix, outerX1, 0, outerZ1);
-                vertexConsumer.vertex(matrix, outerX2, 0, outerZ2);
-                vertexConsumer.vertex(matrix, innerX2, 0, innerZ2);
+                vertexConsumer.addVertex(matrix, innerX1, 0, innerZ1);
+                vertexConsumer.addVertex(matrix, outerX1, 0, outerZ1);
+                vertexConsumer.addVertex(matrix, outerX2, 0, outerZ2);
+                vertexConsumer.addVertex(matrix, innerX2, 0, innerZ2);
             }
         }
     }
@@ -138,7 +138,7 @@ public class NightProwlerRenderer extends GeoEntityRenderer<NightProwler> {
         return 8f;
     }
 
-    protected RenderLayer getLayer() {
+    protected RenderType getLayer() {
         return SoulsWeaponryClient.NIGHT_PROWLER_PORTAL;
     }
 

@@ -1,9 +1,9 @@
 package net.soulsweaponry.util;
 
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 @Deprecated
 public interface IKeybindAbility {
@@ -17,7 +17,7 @@ public interface IKeybindAbility {
      * @param stack item stack
      * @param player (server) player
      */
-    void useKeybindAbilityServer(ServerWorld world, ItemStack stack, PlayerEntity player);
+    void useKeybindAbilityServer(ServerLevel world, ItemStack stack, Player player);
 
     /**
      * Client side effects.
@@ -27,5 +27,5 @@ public interface IKeybindAbility {
      * @param stack item stack
      * @param player client player
      */
-    void useKeybindAbilityClient(ClientWorld world, ItemStack stack, PlayerEntity player);
+    void useKeybindAbilityClient(ClientLevel world, ItemStack stack, Player player);
 }

@@ -1,22 +1,27 @@
 package net.soulsweaponry.items.abilities;
 
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.component.type.AttributeModifierSlot;
-import net.minecraft.component.type.AttributeModifiersComponent;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.text.Texts;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.*;
-import net.minecraft.world.World;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.level.Level;
 import net.soulsweaponry.client.registry.KeyBindRegistry;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.predicate.EssenceNeeded;
@@ -33,12 +38,12 @@ public interface IAbility extends ICooldownItem {
     /**
      * Called when the player readies his main hand (scrolling to/selecting the slot the item is in)
      */
-    default void onMainHandEquip(PlayerEntity player, ItemStack stack) {}
+    default void onMainHandEquip(Player player, ItemStack stack) {}
 
     /**
      * Called when equipping/inserting the item in a slot, such as putting it in the armor slot or switching from
      * offhand to main-hand. This is NOT called when scrolling to/selecting the item and readying it
-     * in the main-hand, {@link #onMainHandEquip(PlayerEntity, ItemStack)} is called instead.
+     * in the main-hand, {@link #onMainHandEquip(Player, ItemStack)} is called instead.
      * @param entity owner of the items
      * @param slot equipment slot inserted in
      * @param oldStack old stack that was in the slot
@@ -53,8 +58,8 @@ public interface IAbility extends ICooldownItem {
     /**
      * Called when {@link #isChargeToUse()} returns {@code true}.
      * Will not be called if the user is sneaking or if the item is in offhand,
-     * if so {@link #sneakingOnStoppedUsing(ItemStack, World, LivingEntity, int)}
-     * or {@link #offhandOnStoppedUsing(ItemStack, World, LivingEntity, int)}
+     * if so {@link #sneakingOnStoppedUsing(ItemStack, Level, LivingEntity, int)}
+     * or {@link #offhandOnStoppedUsing(ItemStack, Level, LivingEntity, int)}
      * will be called instead.
      * @param stack itemstack used
      * @param world world
@@ -63,7 +68,7 @@ public interface IAbility extends ICooldownItem {
      *                          to get accurate ticks based on mods installed (epic fight mod messes things up for example), so no need
      *                          to call it again
      */
-    default void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int ticksUsed) {}
+    default void onStoppedUsing(ItemStack stack, Level world, LivingEntity user, int ticksUsed) {}
 
     /**
      * Called when {@link #isChargeToUse()} returns {@code true} and the user is sneaking.
@@ -75,7 +80,7 @@ public interface IAbility extends ICooldownItem {
      *                          to get accurate ticks based on mods installed (epic fight mod messes things up for example), so no need
      *                          to call it again
      */
-    default void sneakingOnStoppedUsing(ItemStack stack, World world, LivingEntity user, int ticksUsed) {}
+    default void sneakingOnStoppedUsing(ItemStack stack, Level world, LivingEntity user, int ticksUsed) {}
 
     /**
      * Called when {@link #isChargeToUse()} returns {@code true} and only if the item is in offhand.
@@ -90,11 +95,11 @@ public interface IAbility extends ICooldownItem {
      *                          to call it again
      */
     @Deprecated
-    default void offhandOnStoppedUsing(ItemStack stack, World world, LivingEntity user, int ticksUsed) {}
+    default void offhandOnStoppedUsing(ItemStack stack, Level world, LivingEntity user, int ticksUsed) {}
 
     /**
      * Called when {@link #isChargeToUse()} returns {@code false}.
-     * Will not be called if the user is sneaking, if so {@link #sneakingUse(World, PlayerEntity, Hand, ItemStack)}
+     * Will not be called if the user is sneaking, if so {@link #sneakingUse(Level, Player, InteractionHand, ItemStack)}
      * will be called instead.
      * @param world world
      * @param user user
@@ -102,7 +107,7 @@ public interface IAbility extends ICooldownItem {
      * @param stack stack in the hand used
      * @return the typed action result
      */
-    default TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand, ItemStack stack) { return TypedActionResult.pass(user.getStackInHand(hand)); }
+    default InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) { return InteractionResultHolder.pass(user.getItemInHand(hand)); }
 
     /**
      * Called when {@link #isChargeToUse()} returns {@code false} and the user is sneaking.
@@ -113,7 +118,7 @@ public interface IAbility extends ICooldownItem {
      * @param stack stack in the hand used
      * @return the typed action result
      */
-    default TypedActionResult<ItemStack> sneakingUse(World world, PlayerEntity user, Hand hand, ItemStack stack) { return TypedActionResult.pass(user.getStackInHand(hand)); }
+    default InteractionResultHolder<ItemStack> sneakingUse(Level world, Player user, InteractionHand hand, ItemStack stack) { return InteractionResultHolder.pass(user.getItemInHand(hand)); }
 
     /**
      * Called when {@link #isChargeToUse()} returns {@code false} and the item is in offhand.
@@ -127,24 +132,24 @@ public interface IAbility extends ICooldownItem {
      * @return the typed action result
      */
     @Deprecated
-    default TypedActionResult<ItemStack> offhandUse(World world, PlayerEntity user, Hand hand, ItemStack stack) { return TypedActionResult.pass(user.getStackInHand(hand)); }
+    default InteractionResultHolder<ItemStack> offhandUse(Level world, Player user, InteractionHand hand, ItemStack stack) { return InteractionResultHolder.pass(user.getItemInHand(hand)); }
 
     /**
      * NOTE: This must return true if the ability needs to be charged (hold down right click) for a certain time to be
      * used, for example shooting moonlight beams with Moonlight Greatsword.
      * <p>
-     * If this returns false, then the {@link #use(World, PlayerEntity, Hand, ItemStack)} method will be called for all abilities.
+     * If this returns false, then the {@link #use(Level, Player, InteractionHand, ItemStack)} method will be called for all abilities.
      * <p>
-     * If this returns true, then the {@link #onStoppedUsing(ItemStack, World, LivingEntity, int)} method will be called after releasing the charge on the item
-     * and the {@link #use(World, PlayerEntity, Hand, ItemStack)} call is skipped for all other abilities as well.
+     * If this returns true, then the {@link #onStoppedUsing(ItemStack, Level, LivingEntity, int)} method will be called after releasing the charge on the item
+     * and the {@link #use(Level, Player, InteractionHand, ItemStack)} call is skipped for all other abilities as well.
      * <p>
      * In other words, either only {@code use()} is called or only {@code onStoppedUsing()} is called for all abilities depending on the return of this.
      */
     default boolean isChargeToUse() { return false; }
 
     /**
-     * If true, all "sneaking" methods will be called instead of the regular ones, such as {@link #use(World, PlayerEntity, Hand, ItemStack)}
-     * and {@link #onStoppedUsing(ItemStack, World, LivingEntity, int)}.
+     * If true, all "sneaking" methods will be called instead of the regular ones, such as {@link #use(Level, Player, InteractionHand, ItemStack)}
+     * and {@link #onStoppedUsing(ItemStack, Level, LivingEntity, int)}.
      * <p>
      * This way, if no ability returns true, regular use methods are called, meaning those are the
      * only abilities that exist on the item and should still trigger, preventing nothing from happening at all.
@@ -152,7 +157,7 @@ public interface IAbility extends ICooldownItem {
     default boolean isSneakAbility() { return false; }
 
     /**
-     * If true, calls for both {@link #use(World, PlayerEntity, Hand, ItemStack)} and {@link #onStoppedUsing(ItemStack, World, LivingEntity, int)}
+     * If true, calls for both {@link #use(Level, Player, InteractionHand, ItemStack)} and {@link #onStoppedUsing(ItemStack, Level, LivingEntity, int)}
      * will be prevented.
      * <p>
      * This way, if no ability returns true, regular use methods are called, meaning those are the
@@ -187,7 +192,7 @@ public interface IAbility extends ICooldownItem {
     /**
      * Called every tick the item is in the users inventory.
      */
-    default void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {}
+    default void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {}
 
     /**
      * Server side effects when pressing the {@link KeyBindRegistry#keybindAbility}.
@@ -197,7 +202,7 @@ public interface IAbility extends ICooldownItem {
      * @param player (server) player
      * @param hand hand, might be null if the method was called from for example an armor slot
      */
-    default void useKeybindAbilityServer(ServerWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {}
+    default void useKeybindAbilityServer(ServerLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {}
 
     /**
      * Server side effects when pressing the {@link KeyBindRegistry#keybindAbility} and the player is sneaking.
@@ -207,7 +212,7 @@ public interface IAbility extends ICooldownItem {
      * @param player (server) player
      * @param hand hand, might be null if the method was called from for example an armor slot
      */
-    default void sneakingUseKeybindAbilityServer(ServerWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {}
+    default void sneakingUseKeybindAbilityServer(ServerLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {}
 
     /**
      * Server side effects when pressing the {@link KeyBindRegistry#keybindAbility} and the item is in offhand.
@@ -220,7 +225,7 @@ public interface IAbility extends ICooldownItem {
      * @param hand hand, might be null if the method was called from for example an armor slot
      */
     @Deprecated
-    default void offhandUseKeybindAbilityServer(ServerWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {}
+    default void offhandUseKeybindAbilityServer(ServerLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {}
 
     /**
      * Client side effects when pressing the {@link KeyBindRegistry#keybindAbility}.
@@ -230,7 +235,7 @@ public interface IAbility extends ICooldownItem {
      * @param player client player
      * @param hand hand, might be null if the method was called from for example an armor slot
      */
-    default void useKeybindAbilityClient(ClientWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {}
+    default void useKeybindAbilityClient(ClientLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {}
 
     /**
      * Client side effects when pressing the {@link KeyBindRegistry#keybindAbility} and the player is sneaking.
@@ -240,7 +245,7 @@ public interface IAbility extends ICooldownItem {
      * @param player client player
      * @param hand hand, might be null if the method was called from for example an armor slot
      */
-    default void sneakingUseKeybindAbilityClient(ClientWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {}
+    default void sneakingUseKeybindAbilityClient(ClientLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {}
 
     /**
      * Client side effects when pressing the {@link KeyBindRegistry#keybindAbility} and the item is in offhand.
@@ -253,7 +258,7 @@ public interface IAbility extends ICooldownItem {
      * @param hand hand, might be null if the method was called from for example an armor slot
      */
     @Deprecated
-    default void offhandUseKeybindAbilityClient(ClientWorld world, ItemStack stack, PlayerEntity player, @Nullable Hand hand) {}
+    default void offhandUseKeybindAbilityClient(ClientLevel world, ItemStack stack, Player player, @Nullable InteractionHand hand) {}
 
     /**
      * Called whenever an entity dies and the last damage source was the attacker,
@@ -284,30 +289,30 @@ public interface IAbility extends ICooldownItem {
     /**
      * Called when the user interacts with an entity with the item with this ability.
      */
-    default ActionResult useOnEntity(ItemStack stack, PlayerEntity user, LivingEntity entity, Hand hand) {
-        return ActionResult.PASS;
+    default InteractionResult useOnEntity(ItemStack stack, Player user, LivingEntity entity, InteractionHand hand) {
+        return InteractionResult.PASS;
     }
 
     /**
      * Called when the user finishes using the item.
      */
-    default ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
+    default ItemStack finishUsing(ItemStack stack, Level world, LivingEntity user) {
         return stack;
     }
 
     /**
      * If true, <b>prevents</b> any usage ability call, namely the calls:
-     * <li> {@link IHasAbilities#use(World, PlayerEntity, Hand)}
-     * <li> {@link IHasAbilities#onStoppedUsing(ItemStack, World, LivingEntity, int)}
-     * <li> {@link IHasAbilities#inventoryTick(ItemStack, World, Entity, int, boolean)}
+     * <li> {@link IHasAbilities#use(Level, Player, InteractionHand)}
+     * <li> {@link IHasAbilities#onStoppedUsing(ItemStack, Level, LivingEntity, int)}
+     * <li> {@link IHasAbilities#inventoryTick(ItemStack, Level, Entity, int, boolean)}
      * <li> {@link IHasAbilities#useKeybindAbilityClient(ClientWorld, ItemStack, PlayerEntity, Hand)}
-     * <li> {@link IHasAbilities#useKeybindAbilityServer(ServerWorld, ItemStack, PlayerEntity, Hand)}
-     * <li> {@link IHasAbilities#useOnEntity(ItemStack, PlayerEntity, LivingEntity, Hand)}
+     * <li> {@link IHasAbilities#useKeybindAbilityServer(ServerLevel, ItemStack, Player, InteractionHand)}
+     * <li> {@link IHasAbilities#useOnEntity(ItemStack, Player, LivingEntity, InteractionHand)}
      * <p>
      * Can be overwritten to for example prevent use() call if {@link EssenceNeeded}
      * returns insufficient essence amount, so the ability can't be used.
      */
-    default boolean preventUsePredicate(ItemStack stack, PlayerEntity user) {
+    default boolean preventUsePredicate(ItemStack stack, Player user) {
         return false;
     }
 
@@ -320,7 +325,7 @@ public interface IAbility extends ICooldownItem {
      *                          to get accurate ticks based on mods installed (epic fight mod messes things up for example), so no need
      *                          to call it again
      */
-    default void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {}
+    default void usageTick(Level world, LivingEntity user, ItemStack stack, int remainingUseTicks) {}
 
     /**
      * Called each tick when sneaking and {@link #isSneakAbility()} returns true.
@@ -331,7 +336,7 @@ public interface IAbility extends ICooldownItem {
      *                          to get accurate ticks based on mods installed (epic fight mod messes things up for example), so no need
      *                          to call it again
      */
-    default void sneakingUsageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {}
+    default void sneakingUsageTick(Level world, LivingEntity user, ItemStack stack, int remainingUseTicks) {}
 
     /**
      * Called each tick when in offhand and {@link #isOffhandAbility()} returns true.
@@ -344,7 +349,7 @@ public interface IAbility extends ICooldownItem {
      *                          to call it again
      */
     @Deprecated
-    default void offhandUsageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {}
+    default void offhandUsageTick(Level world, LivingEntity user, ItemStack stack, int remainingUseTicks) {}
 
     /**
      * Called when the player presses the attack button (usually left click).
@@ -353,7 +358,7 @@ public interface IAbility extends ICooldownItem {
      * @param stack stack
      * @param player client player
      */
-    default void onAttackClickClient(ClientWorld world, ItemStack stack, PlayerEntity player) {}
+    default void onAttackClickClient(ClientLevel world, ItemStack stack, Player player) {}
 
     /**
      * Called when the player presses the attack button (usually left click).
@@ -362,23 +367,23 @@ public interface IAbility extends ICooldownItem {
      * @param stack stack
      * @param player server player
      */
-    default void onAttackClickServer(ServerWorld world, ItemStack stack, PlayerEntity player) {}
+    default void onAttackClickServer(ServerLevel world, ItemStack stack, Player player) {}
 
     /**
-     * Called at the end of the {@link LivingEntity#damage(DamageSource, float)} method.
+     * Called at the end of the {@link LivingEntity#hurt(DamageSource, float)} method.
      * Use to modify the users damage taken, either increase, decrease or nullify.
      * @return the modified {@param damageTaken} value
      */
-    default float modifyUserDamageTaken(LivingEntity user, float damageTaken, DamageSource source, ItemStack stack, Hand hand) {
+    default float modifyUserDamageTaken(LivingEntity user, float damageTaken, DamageSource source, ItemStack stack, InteractionHand hand) {
         return damageTaken;
     }
 
     /**
-     * Called at the end of the {@link LivingEntity#damage(DamageSource, float)} method.
+     * Called at the end of the {@link LivingEntity#hurt(DamageSource, float)} method.
      * Use to modify the targets damage taken, either increase, decrease or nullify.
      * @return the modified {@param damageTaken} value
      */
-    default float modifyTargetDamageTaken(LivingEntity target, float damageTaken, DamageSource source, ItemStack stack, LivingEntity attacker, Hand hand) {
+    default float modifyTargetDamageTaken(LivingEntity target, float damageTaken, DamageSource source, ItemStack stack, LivingEntity attacker, InteractionHand hand) {
         return damageTaken;
     }
 
@@ -394,8 +399,8 @@ public interface IAbility extends ICooldownItem {
     /**
      * What animation to show when holding the item.
      */
-    default UseAction getUseAction() {
-        return UseAction.NONE;
+    default UseAnim getUseAction() {
+        return UseAnim.NONE;
     }
 
     /**
@@ -406,7 +411,7 @@ public interface IAbility extends ICooldownItem {
     }
 
     /**
-     * Called in {@link net.minecraft.item.RangedWeaponItem} items. Override to make the ranged item need
+     * Called in {@link net.minecraft.world.item.ProjectileWeaponItem} items. Override to make the ranged item need
      * certain items, such as Silver Bullets for the {@link net.soulsweaponry.items.gun.GunItem} abilities.
      */
     default Predicate<ItemStack> getProjectiles() {
@@ -419,29 +424,29 @@ public interface IAbility extends ICooldownItem {
      * @param equipmentSlot equipment slot the armor item is meant for
      * @param attributeModifierSlot attribute modifier slot the item will apply to
      */
-    default void addArmorAttributeModifiers(AttributeModifiersComponent.Builder builder, EquipmentSlot equipmentSlot, AttributeModifierSlot attributeModifierSlot) {}
+    default void addArmorAttributeModifiers(ItemAttributeModifiers.Builder builder, EquipmentSlot equipmentSlot, EquipmentSlotGroup attributeModifierSlot) {}
 
     /**
      * @return set of status effects the wielder cannot gain at all (trying to apply returns false and fails)
      */
-    default Set<RegistryEntry<StatusEffect>> getStatusEffectsImmuneTo() {
+    default Set<Holder<MobEffect>> getStatusEffectsImmuneTo() {
         return Set.of();
     }
 
     /**
-     * Called when {@link LivingEntity#canHaveStatusEffect(StatusEffectInstance)} returns false because the
+     * Called when {@link LivingEntity#canBeAffected(MobEffectInstance)} returns false because the
      * effect was inside the {@link #getStatusEffectsImmuneTo()} list.
      * @param entity entity that got the effect
      * @param declinedEffectInstance the declined status effect instance
      */
-    default void onStatusEffectDeclined(LivingEntity entity, StatusEffectInstance declinedEffectInstance, ItemStack stack) {}
+    default void onStatusEffectDeclined(LivingEntity entity, MobEffectInstance declinedEffectInstance, ItemStack stack) {}
 
-    List<Text> getTooltipAbilities(ItemStack stack);
+    List<Component> getTooltipAbilities(ItemStack stack);
 
     /**
      * Override this when you want to add additional tooltip right after the main tooltip.
      */
-    default List<Text> getBonusAbilityTooltip(ItemStack stack) {
+    default List<Component> getBonusAbilityTooltip(ItemStack stack) {
         return List.of();
     }
 
@@ -449,37 +454,37 @@ public interface IAbility extends ICooldownItem {
      * Override this when you want to add lore tooltips which are specific to the ability instead
      * of item. If item specific, override {@link IHasAbilities#getItemLore()} on the item instead.
      */
-    default List<Text> getLoreTooltips(ItemStack stack) {
+    default List<Component> getLoreTooltips(ItemStack stack) {
         return List.of();
     }
 
     /**
      * Notify the player that it is out of range for the ability to trigger if config value allows it.
      */
-    default void notifyRange(PlayerEntity player) {
+    default void notifyRange(Player player) {
         if (ConfigConstructor.inform_player_about_out_of_range) {
-            player.sendMessage(Text.translatable("soulsweapons.weapon.out_of_range"), true);
+            player.displayClientMessage(Component.translatable("soulsweapons.weapon.out_of_range"), true);
         }
     }
 
-    default Text getLocalizedEffectInstanceNames(List<StatusEffectInstance> effects) {
+    default Component getLocalizedEffectInstanceNames(List<MobEffectInstance> effects) {
         if (effects == null || effects.isEmpty()) {
-            return Text.empty();
+            return Component.empty();
         }
         var entries = effects.stream()
-                .map(StatusEffectInstance::getEffectType)
+                .map(MobEffectInstance::getEffect)
                 .toList();
         return getLocalizedEffectNames(entries);
     }
 
-    default Text getLocalizedEffectNames(Collection<RegistryEntry<StatusEffect>> effects) {
+    default Component getLocalizedEffectNames(Collection<Holder<MobEffect>> effects) {
         if (effects == null || effects.isEmpty()) {
-            return Text.empty();
+            return Component.empty();
         }
         var effectNames = effects.stream()
-                .map(eff -> Text.translatable(eff.value().getTranslationKey())
-                        .formatted(Formatting.DARK_GREEN))
+                .map(eff -> Component.translatable(eff.value().getDescriptionId())
+                        .withStyle(ChatFormatting.DARK_GREEN))
                 .toList();
-        return Texts.join(effectNames, Text.literal(", ").formatted(Formatting.GRAY));
+        return ComponentUtils.formatList(effectNames, Component.literal(", ").withStyle(ChatFormatting.GRAY));
     }
 }

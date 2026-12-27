@@ -1,12 +1,12 @@
 package net.soulsweaponry.items.armor;
 
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ArmorMaterial;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.inventorytick.BasicInventoryTickAbility;
 import net.soulsweaponry.items.abilities.predicate.FullSetEquipped;
@@ -24,18 +24,18 @@ public class SoulIngotArmor extends ModdedArmor {
             () -> ArmorRegistry.SOUL_INGOT_BOOTS
     );
     private static final BasicInventoryTickAbility RESISTANCE = new BasicInventoryTickAbility(
-            (stack, world, entity, slot, selected) -> entity.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE,
+            (stack, world, entity, slot, selected) -> entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,
                     (int) ConfigConstructor.soul_ingot_armor_fortified_resistance_duration,
                     (int) (ConfigConstructor.soul_ingot_armor_fortified_resistance_amp
                             + ConfigConstructor.soul_ingot_armor_fortified_resistance_amp_per_level * WeaponUtil.getUpgradeLevel(stack)),
                     false, false)),
             List.of(
-                    Text.translatable("tooltip.soulsweapons.fortified").formatted(Formatting.BLUE),
-                    Text.translatable("tooltip.soulsweapons.fortified.1", StatusEffects.RESISTANCE.value().getName()).formatted(Formatting.GRAY)
+                    Component.translatable("tooltip.soulsweapons.fortified").withStyle(ChatFormatting.BLUE),
+                    Component.translatable("tooltip.soulsweapons.fortified.1", MobEffects.DAMAGE_RESISTANCE.value().getDisplayName()).withStyle(ChatFormatting.GRAY)
             ), 20
     );
 
-    public SoulIngotArmor(RegistryEntry<ArmorMaterial> material, Type slot, Settings settings) {
+    public SoulIngotArmor(Holder<ArmorMaterial> material, Type slot, Properties settings) {
         super(material, slot, settings);
         this.addAbility(SET_BONUS, RESISTANCE);
     }

@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.item;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.sword.Dawnbreaker;
 import software.bernie.geckolib.model.GeoModel;
@@ -8,18 +8,18 @@ import software.bernie.geckolib.model.GeoModel;
 public class DawnbreakerModel extends GeoModel<Dawnbreaker> {
 
     @Override
-    public Identifier getAnimationResource(Dawnbreaker animatable) {
+    public ResourceLocation getAnimationResource(Dawnbreaker animatable) {
         return null;
     }
 
     @Override
-    public Identifier getModelResource(Dawnbreaker object) {
-        return Identifier.of(SoulsWeaponry.ModId, "geo/dawnbreaker.geo.json");
+    public ResourceLocation getModelResource(Dawnbreaker object) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/dawnbreaker.geo.json");
     }
 
     @Override
-    public Identifier getTextureResource(Dawnbreaker object) {
-        return Identifier.of(SoulsWeaponry.ModId, "textures/item/dawnbreaker_texture.png");
+    public ResourceLocation getTextureResource(Dawnbreaker object) {
+        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/item/dawnbreaker_texture.png");
     }
     
 }

@@ -1,25 +1,25 @@
 package net.soulsweaponry.items.abilities.use;
 
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.RangedWeaponItem;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.stat.Stats;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entity.projectile.SilverBulletEntity;
 import net.soulsweaponry.items.abilities.IAbility;
@@ -87,29 +87,29 @@ public class ShootSilverBullet implements IAbility {
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand, ItemStack stack) {
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
         ItemStack bulletStack = this.canShoot(user, stack);
         if (bulletStack != null) {
             this.shootProjectiles(world, user, stack);
             this.spawnShotParticles(world, user, this.particleAmount, this.particleSpread);
             this.postShot(world, user, stack);
-            return TypedActionResult.consume(stack);
+            return InteractionResultHolder.consume(stack);
         }
-        return TypedActionResult.fail(stack);
+        return InteractionResultHolder.fail(stack);
     }
 
-    public void shootProjectiles(World world, PlayerEntity user, ItemStack stack) {
+    public void shootProjectiles(Level world, Player user, ItemStack stack) {
         int projectileCount = (int) (this.projectileCount + this.projectileCountPerLvl * WeaponUtil.getUpgradeLevel(stack));
         for (int i = 0; i < projectileCount; i++) {
-            PersistentProjectileEntity entity = this.createSilverBulletEntity(world, user, stack);
-            world.spawnEntity(entity);
+            AbstractArrow entity = this.createSilverBulletEntity(world, user, stack);
+            world.addFreshEntity(entity);
         }
     }
 
-    public PersistentProjectileEntity createSilverBulletEntity(World world, LivingEntity shooter, ItemStack gunStack) {
-        if (WeaponUtil.getLevel(gunStack, EnchantRegistry.MISFIRE_CURSE) > 0 && !world.isClient && shooter.getRandom().nextDouble() < ConfigConstructor.misfire_curse_enchant_trigger_chance) {
-            world.createExplosion(null, shooter.getX(), shooter.getBodyY(0.5f), shooter.getZ(), 3f, true, World.ExplosionSourceType.MOB);
-            shooter.setOnFireFor(3);
+    public AbstractArrow createSilverBulletEntity(Level world, LivingEntity shooter, ItemStack gunStack) {
+        if (WeaponUtil.getLevel(gunStack, EnchantRegistry.MISFIRE_CURSE) > 0 && !world.isClientSide && shooter.getRandom().nextDouble() < ConfigConstructor.misfire_curse_enchant_trigger_chance) {
+            world.explode(null, shooter.getX(), shooter.getY(0.5f), shooter.getZ(), 3f, true, Level.ExplosionInteraction.MOB);
+            shooter.igniteForSeconds(3);
         }
         float power = this.getCalculatedDamage(this.damage, gunStack);
         int ethereal = WeaponUtil.getLevel(gunStack, EnchantRegistry.ETHEREAL);
@@ -123,19 +123,19 @@ public class ShootSilverBullet implements IAbility {
 
         SilverBulletEntity entity = this.getModdedProjectile(world, shooter, gunStack);
         if (this.bypassIFrames) {
-            entity.setCustomDamageSource(DamageSourceRegistry.create(entity.getWorld(), DamageSourceRegistry.SILVER_BULLET_BYPASS_COOLDOWN));
+            entity.setCustomDamageSource(DamageSourceRegistry.create(entity.level(), DamageSourceRegistry.SILVER_BULLET_BYPASS_COOLDOWN));
         }
-        entity.setPos(shooter.getX(), shooter.getEyeY() - 0.4f, shooter.getZ());
-        entity.pickupType = PersistentProjectileEntity.PickupPermission.DISALLOWED;
+        entity.setPosRaw(shooter.getX(), shooter.getEyeY() - 0.4f, shooter.getZ());
+        entity.pickup = AbstractArrow.Pickup.DISALLOWED;
         entity.setMaxAge(this.maxProjectileAge);
         if (ethereal > 0) {
-            entity.setNoClip(true);
+            entity.setNoPhysics(true);
             entity.setEthereal(true);
             entity.setMaxAge(this.maxProjectileAgeEthereal);
         }
-        entity.setVelocity(shooter, shooter.getPitch(), shooter.getYaw(), 0.0F, this.velocity, this.divergence);
+        entity.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot(), 0.0F, this.velocity, this.divergence);
         entity.setPostureLoss(this.getPostureLoss(gunStack));
-        entity.setDamage(power);
+        entity.setBaseDamage(power);
         if (explosivePower > 0) {
             entity.setExplosionPower(explosivePower);
         }
@@ -158,24 +158,24 @@ public class ShootSilverBullet implements IAbility {
         if (phantomTraceLevel > 0) {
             for (int i = 1; i < phantomTraceLevel + 1; i++) {
                 SilverBulletEntity copy = this.getModdedProjectile(world, shooter, gunStack);
-                copy.copyFrom(entity);
-                copy.setNoClip(ethereal > 0);
+                copy.restoreFrom(entity);
+                copy.setNoPhysics(ethereal > 0);
                 copy.setEthereal(ethereal > 0);
-                copy.setUuid(UUID.randomUUID());
+                copy.setUUID(UUID.randomUUID());
                 copy.setEchoCopy(true);
                 copy.setEchoCopyTimer(10 * i);
                 copy.setMaxEchoDelay(10 * i);
-                copy.setDamage(this.getCalculatedDamage(this.damage * ConfigConstructor.phantom_trace_enchant_phantom_projectile_damage_mod, gunStack));
-                world.spawnEntity(copy);
+                copy.setBaseDamage(this.getCalculatedDamage(this.damage * ConfigConstructor.phantom_trace_enchant_phantom_projectile_damage_mod, gunStack));
+                world.addFreshEntity(copy);
             }
         }
         return entity;
     }
 
     @Nullable
-    public ItemStack canShoot(PlayerEntity user, ItemStack stack) {
+    public ItemStack canShoot(Player user, ItemStack stack) {
         boolean infinity = this.hasInfinity(stack);
-        boolean bl = user.getAbilities().creativeMode || (infinity && this.bulletsNeededWithInfinity <= 0);
+        boolean bl = user.getAbilities().instabuild || (infinity && this.bulletsNeededWithInfinity <= 0);
         ItemStack bullet = this.getProjectileType(user, stack);
         if (!bullet.isEmpty() || bl) {
             if (bullet.isEmpty()) {
@@ -186,11 +186,11 @@ public class ShootSilverBullet implements IAbility {
             if (infinity) {
                 return bullet;
             }
-            for (int slot = 0; slot < user.getInventory().size() && toRemove > 0; slot++) {
-                ItemStack slotStack = user.getInventory().getStack(slot);
-                if (slotStack.isOf(bulletItem)) {
+            for (int slot = 0; slot < user.getInventory().getContainerSize() && toRemove > 0; slot++) {
+                ItemStack slotStack = user.getInventory().getItem(slot);
+                if (slotStack.is(bulletItem)) {
                     int removed = Math.min(slotStack.getCount(), toRemove);
-                    slotStack.decrement(removed);
+                    slotStack.shrink(removed);
                     toRemove -= removed;
                 }
             }
@@ -199,22 +199,22 @@ public class ShootSilverBullet implements IAbility {
         return null;
     }
 
-    public ItemStack getProjectileType(PlayerEntity player, ItemStack stack) {
+    public ItemStack getProjectileType(Player player, ItemStack stack) {
         int needed = this.getBulletsNeeded(stack);
         Item bulletItem = ItemRegistry.SILVER_BULLET;
-        ItemStack held = RangedWeaponItem.getHeldProjectile(player, this.getProjectiles());
+        ItemStack held = ProjectileWeaponItem.getHeldProjectile(player, this.getProjectiles());
         if (!held.isEmpty()) return held;
 
         int totalFound = 0;
-        for (int slot = 0; slot < player.getInventory().size(); slot++) {
-            ItemStack slotStack = player.getInventory().getStack(slot);
-            if (slotStack.isOf(bulletItem)) {
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack slotStack = player.getInventory().getItem(slot);
+            if (slotStack.is(bulletItem)) {
                 totalFound += slotStack.getCount();
                 if (totalFound >= needed) break;
             }
         }
         if (totalFound < needed) {
-            if (player.getAbilities().creativeMode) {
+            if (player.getAbilities().instabuild) {
                 return new ItemStack(bulletItem, needed);
             }
             else {
@@ -224,16 +224,16 @@ public class ShootSilverBullet implements IAbility {
         return new ItemStack(bulletItem, needed);
     }
 
-    public SilverBulletEntity getModdedProjectile(World world, LivingEntity shooter, ItemStack gunStack) {
+    public SilverBulletEntity getModdedProjectile(Level world, LivingEntity shooter, ItemStack gunStack) {
         return new SilverBulletEntity(world, shooter, gunStack);
     }
 
-    public void spawnShotParticles(World world, PlayerEntity user, int amount, float spread) {
-        Vec3d look = user.getRotationVector();
-        Vec3d eyePos = user.getEyePos();
-        Vec3d muzzle = eyePos.add(look);
+    public void spawnShotParticles(Level world, Player user, int amount, float spread) {
+        Vec3 look = user.getLookAngle();
+        Vec3 eyePos = user.getEyePosition();
+        Vec3 muzzle = eyePos.add(look);
 
-        Random rand = user.getRandom();
+        RandomSource rand = user.getRandom();
         for (int i = 0; i < amount; i++) {
             double vx = look.x + rand.nextGaussian() * spread;
             double vy = look.y + rand.nextGaussian() * spread;
@@ -253,10 +253,10 @@ public class ShootSilverBullet implements IAbility {
         }
     }
 
-    public void postShot(World world, PlayerEntity user, ItemStack stack) {
-        world.playSound(user, user.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 1f,1f);
-        stack.damage(this.stackDamage, user, WeaponUtil.getActiveHandSlot(user));
-        user.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));
+    public void postShot(Level world, Player user, ItemStack stack) {
+        world.playSound(user, user.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1f,1f);
+        stack.hurtAndBreak(this.stackDamage, user, WeaponUtil.getActiveHandSlot(user));
+        user.awardStat(Stats.ITEM_USED.get(stack.getItem()));
         if (!user.isCreative()) {
             this.applyItemCooldown(stack, user, this.getCooldown(stack));
         }
@@ -286,7 +286,7 @@ public class ShootSilverBullet implements IAbility {
     }
 
     public boolean hasInfinity(ItemStack stack) {
-        return EnchantmentHelper.hasAnyEnchantmentsIn(stack, ModTags.Enchantments.PREVENTS_AMMO_CONSUME) || WeaponUtil.getUpgradeLevel(stack) >= this.levelToUnlockInfinity;
+        return EnchantmentHelper.hasTag(stack, ModTags.Enchantments.PREVENTS_AMMO_CONSUME) || WeaponUtil.getUpgradeLevel(stack) >= this.levelToUnlockInfinity;
     }
 
     public int getBulletsNeeded(ItemStack stack) {
@@ -295,33 +295,33 @@ public class ShootSilverBullet implements IAbility {
 
     @Override
     public Predicate<ItemStack> getProjectiles() {
-        return (stack) -> stack.isOf(ItemRegistry.SILVER_BULLET) && stack.getCount() >= this.getBulletsNeeded(stack);
+        return (stack) -> stack.is(ItemRegistry.SILVER_BULLET) && stack.getCount() >= this.getBulletsNeeded(stack);
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
-        List<Text> tooltip = new ArrayList<>();
+    public List<Component> getTooltipAbilities(ItemStack stack) {
+        List<Component> tooltip = new ArrayList<>();
         float bonus = stack.getOrDefault(ComponentRegistry.GUN_BONUS_DAMAGE, 0f);
         int lvl = WeaponUtil.getUpgradeLevel(stack);
-        MutableText damage = Text.literal(String.format("%.1f", (this.damage + bonus)));
-        MutableText postureLoss = Text.literal(String.valueOf(this.getPostureLoss(stack)));
-        MutableText cooldown = Text.literal(String.valueOf(this.getCooldown(stack)));
+        MutableComponent damage = Component.literal(String.format("%.1f", (this.damage + bonus)));
+        MutableComponent postureLoss = Component.literal(String.valueOf(this.getPostureLoss(stack)));
+        MutableComponent cooldown = Component.literal(String.valueOf(this.getCooldown(stack)));
         if (bonus > 0) {
-            damage.formatted(Formatting.BLUE);
+            damage.withStyle(ChatFormatting.BLUE);
         }
         if (this.getPostureLoss(stack) > this.postureLoss) {
-            postureLoss.formatted(Formatting.BLUE);
+            postureLoss.withStyle(ChatFormatting.BLUE);
         }
         if (this.getCooldown(stack) < this.cooldown) {
-            cooldown.formatted(Formatting.BLUE);
+            cooldown.withStyle(ChatFormatting.BLUE);
         }
-        tooltip.add(Text.translatable("tooltip.soulsweapons.gun_posture_loss").append(postureLoss).formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.gun_posture_loss_on_players", MathHelper.floor(ConfigConstructor.silver_bullet_posture_loss_on_player_modifier * 100f) + "%").formatted(Formatting.DARK_GRAY));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.gun_damage").formatted(Formatting.GRAY).append(damage));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.gun_cooldown").append(cooldown).formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable("tooltip.soulsweapons.gun_bullets_used").append(Text.literal(String.valueOf(this.bulletsNeeded))).formatted(Formatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.gun_posture_loss").append(postureLoss).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.gun_posture_loss_on_players", Mth.floor(ConfigConstructor.silver_bullet_posture_loss_on_player_modifier * 100f) + "%").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.gun_damage").withStyle(ChatFormatting.GRAY).append(damage));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.gun_cooldown").append(cooldown).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.soulsweapons.gun_bullets_used").append(Component.literal(String.valueOf(this.bulletsNeeded))).withStyle(ChatFormatting.GRAY));
         if (lvl >= this.levelToUnlockInfinity) {
-            tooltip.add(Text.translatable("enchantment.minecraft.infinity").formatted(Formatting.BLUE));
+            tooltip.add(Component.translatable("enchantment.minecraft.infinity").withStyle(ChatFormatting.BLUE));
         }
         return tooltip;
     }

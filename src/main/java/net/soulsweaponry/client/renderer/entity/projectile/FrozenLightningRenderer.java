@@ -1,42 +1,42 @@
 package net.soulsweaponry.client.renderer.entity.projectile;
 
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.screen.PlayerScreenHandler;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.random.Random;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.soulsweaponry.entity.projectile.noclip.FrozenLightning;
 import org.joml.Matrix4f;
 
 public class FrozenLightningRenderer extends EntityRenderer<FrozenLightning> {
 
-    public FrozenLightningRenderer(EntityRendererFactory.Context ctx) {
+    public FrozenLightningRenderer(EntityRendererProvider.Context ctx) {
         super(ctx);
     }
 
     @Override
-    public void render(FrozenLightning entity, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+    public void render(FrozenLightning entity, float yaw, float tickDelta, PoseStack matrices, MultiBufferSource vertexConsumers, int light) {
         for (long seed : entity.seeds) {
             float[] xCoords = new float[8];
             float[] zCoords = new float[8];
             float currentX = 0.0F;
             float currentZ = 0.0F;
 
-            Random random = Random.create(seed);
+            RandomSource random = RandomSource.create(seed);
             for (int segmentIndex = 7; segmentIndex >= 0; segmentIndex--) {
                 xCoords[segmentIndex] = currentX;
                 zCoords[segmentIndex] = currentZ;
                 currentX += (float) (random.nextInt(11) - 5);
                 currentZ += (float) (random.nextInt(11) - 5);
             }
-            VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getLightning());
-            Matrix4f positionMatrix = matrices.peek().getPositionMatrix();
+            VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderType.lightning());
+            Matrix4f positionMatrix = matrices.last().pose();
             for (int layer = 0; layer < 4; layer++) {
-                Random layerRandom = Random.create(seed);
+                RandomSource layerRandom = RandomSource.create(seed);
                 float red;
                 float green;
                 float blue;
@@ -114,16 +114,16 @@ public class FrozenLightningRenderer extends EntityRenderer<FrozenLightning> {
             boolean shiftEast2,
             boolean shiftSouth2
     ) {
-        buffer.vertex(matrix, x1 + (shiftEast1 ? offset1 : -offset1), (float)(y * 16), z1 + (shiftSouth1 ? offset1 : -offset1)).color(red, green, blue, 0.3F);
-        buffer.vertex(matrix, x2 + (shiftEast1 ? offset2 : -offset2), (float)((y + 1) * 16), z2 + (shiftSouth1 ? offset2 : -offset2))
-                .color(red, green, blue, 0.3F);
-        buffer.vertex(matrix, x2 + (shiftEast2 ? offset2 : -offset2), (float)((y + 1) * 16), z2 + (shiftSouth2 ? offset2 : -offset2))
-                .color(red, green, blue, 0.3F);
-        buffer.vertex(matrix, x1 + (shiftEast2 ? offset1 : -offset1), (float)(y * 16), z1 + (shiftSouth2 ? offset1 : -offset1)).color(red, green, blue, 0.3F);
+        buffer.addVertex(matrix, x1 + (shiftEast1 ? offset1 : -offset1), (float)(y * 16), z1 + (shiftSouth1 ? offset1 : -offset1)).setColor(red, green, blue, 0.3F);
+        buffer.addVertex(matrix, x2 + (shiftEast1 ? offset2 : -offset2), (float)((y + 1) * 16), z2 + (shiftSouth1 ? offset2 : -offset2))
+                .setColor(red, green, blue, 0.3F);
+        buffer.addVertex(matrix, x2 + (shiftEast2 ? offset2 : -offset2), (float)((y + 1) * 16), z2 + (shiftSouth2 ? offset2 : -offset2))
+                .setColor(red, green, blue, 0.3F);
+        buffer.addVertex(matrix, x1 + (shiftEast2 ? offset1 : -offset1), (float)(y * 16), z1 + (shiftSouth2 ? offset1 : -offset1)).setColor(red, green, blue, 0.3F);
     }
 
     @Override
-    public Identifier getTexture(FrozenLightning entity) {
-        return PlayerScreenHandler.BLOCK_ATLAS_TEXTURE;
+    public ResourceLocation getTexture(FrozenLightning entity) {
+        return InventoryMenu.BLOCK_ATLAS;
     }
 }

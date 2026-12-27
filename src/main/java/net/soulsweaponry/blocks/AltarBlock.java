@@ -1,20 +1,21 @@
 package net.soulsweaponry.blocks;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.FacingBlock;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.*;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.soulsweaponry.config.BossConfig;
 import net.soulsweaponry.entity.mobs.DraugrBoss;
 import net.soulsweaponry.entity.mobs.Moonknight;
@@ -24,24 +25,24 @@ import net.soulsweaponry.util.ModTags;
 
 public class AltarBlock extends SpawnBossBlock {
 
-    public static final DirectionProperty FACING = FacingBlock.FACING;
+    public static final DirectionProperty FACING = DirectionalBlock.FACING;
 
-    public AltarBlock(Settings settings) {
+    public AltarBlock(Properties settings) {
         super(settings);
-        this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     @Override
-    public boolean spawnBoss(World world, BlockPos pos, PlayerEntity player, ItemStack itemStack) {
-        if (itemStack.isIn(ModTags.Items.LOST_SOUL)) {
+    public boolean spawnBoss(Level world, BlockPos pos, Player player, ItemStack itemStack) {
+        if (itemStack.is(ModTags.Items.LOST_SOUL)) {
             ReturningKnight entity = new ReturningKnight(EntityRegistry.RETURNING_KNIGHT, world);
             entity.setSpawning(true);
             return spawnEntity(world, pos, player, entity, BossConfig.returning_knight_disable_respawn, itemStack, BossConfig.returning_knight_consume_item_on_summoning);
-        } else if (itemStack.isOf(WeaponRegistry.DRAUGR)) {
+        } else if (itemStack.is(WeaponRegistry.DRAUGR)) {
             DraugrBoss entity = new DraugrBoss(EntityRegistry.DRAUGR_BOSS, world);
             entity.setSpawning();
             return spawnEntity(world, pos, player, entity, BossConfig.old_champions_remains_disable_respawn, itemStack, BossConfig.old_champions_remains_consume_item_on_summoning);
-        } else if (itemStack.isOf(ItemRegistry.ESSENCE_OF_EVENTIDE)) {
+        } else if (itemStack.is(ItemRegistry.ESSENCE_OF_EVENTIDE)) {
             Moonknight entity = new Moonknight(EntityRegistry.MOONKNIGHT, world);
             entity.setSpawning(true);
             return spawnEntity(world, pos, player, entity, BossConfig.fallen_icon_disable_respawn, itemStack, BossConfig.fallen_icon_consume_item_on_summoning);
@@ -49,8 +50,8 @@ public class AltarBlock extends SpawnBossBlock {
         return false;
     }
 
-    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
-        if (world.isClient && random.nextInt(5) < 2) {
+    public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
+        if (world.isClientSide && random.nextInt(5) < 2) {
             double e = .5f;
             double d = .375f;
             double f = .375f;
@@ -64,7 +65,7 @@ public class AltarBlock extends SpawnBossBlock {
         }
     }
 
-    private void particleCircle(World world, BlockPos pos, int spaceBetweenEach, float radius) {
+    private void particleCircle(Level world, BlockPos pos, int spaceBetweenEach, float radius) {
         for (int theta = 0; theta < 360; theta += spaceBetweenEach) {
             float x0 = pos.getX() + .5f;
             float z0 = pos.getZ() + .5f;
@@ -74,7 +75,7 @@ public class AltarBlock extends SpawnBossBlock {
         }
     }
 
-    private void particlePentagram(World world, BlockPos pos, ParticleEffect particle, float radius) {
+    private void particlePentagram(Level world, BlockPos pos, ParticleOptions particle, float radius) {
         double centerX = pos.getX() + 0.5;
         double centerY = pos.getY() + 0.2;
         double centerZ = pos.getZ() + 0.5;
@@ -98,7 +99,7 @@ public class AltarBlock extends SpawnBossBlock {
         }
     }
 
-    private void drawParticleLine(World world, ParticleEffect particle, double x1, double y, double z1, double x2, double z2, int steps) {
+    private void drawParticleLine(Level world, ParticleOptions particle, double x1, double y, double z1, double x2, double z2, int steps) {
         for (int i = 0; i <= steps; i++) {
             double t = (double) i / steps;
             double x = x1 + t * (x2 - x1);
@@ -107,27 +108,27 @@ public class AltarBlock extends SpawnBossBlock {
         }
     }
 
-    private ParticleEffect getParticleType() {
+    private ParticleOptions getParticleType() {
         return ParticleRegistry.NIGHTFALL_PARTICLE;
     }
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return this.getDefaultState().with(FACING, ctx.getPlayerLookDirection().getOpposite());
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return this.defaultBlockState().setValue(FACING, ctx.getNearestLookingDirection().getOpposite());
     }
 
     @Override
-    public BlockState rotate(BlockState state, BlockRotation rotation) {
-        return state.with(FACING, rotation.rotate(state.get(FACING)));
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState state, BlockMirror mirror) {
-        return state.rotate(mirror.getRotation(state.get(FACING)));
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }
 }

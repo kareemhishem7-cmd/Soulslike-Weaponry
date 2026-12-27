@@ -1,13 +1,16 @@
 package net.soulsweaponry.registry;
 
-import net.minecraft.component.type.FoodComponent;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.*;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Rarity;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.ShovelItem;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.datagen.DatagenUtil;
@@ -27,59 +30,59 @@ public class ItemRegistry {
 
     public static final Set<Item> FIREPROOF_ITEMS = new HashSet<>();
 
-    public static final FoodComponent DEMON_HEART_EDIBLE = new FoodComponent.Builder()
+    public static final FoodProperties DEMON_HEART_EDIBLE = new FoodProperties.Builder()
             .nutrition(4).saturationModifier(6f).alwaysEdible()
-            .statusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 150, 0), 1)
-            .statusEffect(new StatusEffectInstance(EffectRegistry.BLOODTHIRSTY, 150, 0), 10)
-            .statusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 400, 0), 1).build();
+            .effect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 150, 0), 1)
+            .effect(new MobEffectInstance(EffectRegistry.BLOODTHIRSTY, 150, 0), 10)
+            .effect(new MobEffectInstance(MobEffects.CONFUSION, 400, 0), 1).build();
 
-    public static final LoreItem LORD_SOUL_RED = new LoreItem(new Item.Settings().rarity(Rarity.EPIC).fireproof(), 4);
-    public static final LoreItem LORD_SOUL_DARK = new LoreItem(new Item.Settings().rarity(Rarity.EPIC).fireproof(), 3);
-    public static final LoreItem LORD_SOUL_VOID = new LoreItem(new Item.Settings().rarity(Rarity.EPIC).fireproof(), 3);
-    public static final LoreItem LORD_SOUL_ROSE = new LoreItem(new Item.Settings().rarity(Rarity.EPIC).fireproof(), 3);
-    public static final LoreItem LORD_SOUL_PURPLE = new LoreItem(new Item.Settings().rarity(Rarity.EPIC).fireproof(), 3);
-    public static final LoreItem LORD_SOUL_WHITE = new LoreItem(new Item.Settings().rarity(Rarity.EPIC).fireproof(), 3);
-    public static final LoreItem LORD_SOUL_DAY_STALKER = new LoreItem(new Item.Settings().rarity(Rarity.EPIC).fireproof(), 2);
-    public static final LoreItem LORD_SOUL_NIGHT_PROWLER = new LoreItem(new Item.Settings().rarity(Rarity.EPIC).fireproof(), 3);
-    public static final Item LOST_SOUL = new LoreItem(new Item.Settings().rarity(Rarity.RARE), 5);
-    public static final Item MOONSTONE = new Item(new Item.Settings());
-    public static final Item CHUNGUS_EMERALD = new LoreItem(new Item.Settings().rarity(Rarity.UNCOMMON), 1, true);
-    public static final Item DEMON_HEART = new LoreItem(new Item.Settings().food(DEMON_HEART_EDIBLE), 3);
-    public static final Item MOLTEN_DEMON_HEART= new Item(new Item.Settings());
-    public static final Item DEMON_CHUNK = new LoreItem(new Item.Settings(), 1, true);
-    public static final Item CRIMSON_INGOT = new Item(new Item.Settings());
-    public static final Item SOUL_INGOT = new Item(new Item.Settings());
-    public static final Item SILVER_BULLET = new Item(new Item.Settings().maxCount(20));
-    public static final Item BOSS_COMPASS = new BossCompass(new Item.Settings().rarity(Rarity.RARE));
-    public static final Item MOONSTONE_RING = new MoonstoneRing(new Item.Settings().rarity(Rarity.EPIC).maxDamage(25));
-    public static final Item SHARD_OF_UNCERTAINTY = new LoreItem(new Item.Settings().rarity(Rarity.RARE).fireproof(), 1, true);
-    public static final Item VERGLAS = new Item(new Item.Settings());
-    public static final Item SKOFNUNG_STONE = new SkofnungStone(new Item.Settings().maxDamage(20));
-    public static final Item IRON_SKULL = new Item(new Item.Settings());
-    public static final Item TWINKLING_TITANITE = new Item(new Item.Settings().rarity(Rarity.RARE));
+    public static final LoreItem LORD_SOUL_RED = new LoreItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant(), 4);
+    public static final LoreItem LORD_SOUL_DARK = new LoreItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant(), 3);
+    public static final LoreItem LORD_SOUL_VOID = new LoreItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant(), 3);
+    public static final LoreItem LORD_SOUL_ROSE = new LoreItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant(), 3);
+    public static final LoreItem LORD_SOUL_PURPLE = new LoreItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant(), 3);
+    public static final LoreItem LORD_SOUL_WHITE = new LoreItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant(), 3);
+    public static final LoreItem LORD_SOUL_DAY_STALKER = new LoreItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant(), 2);
+    public static final LoreItem LORD_SOUL_NIGHT_PROWLER = new LoreItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant(), 3);
+    public static final Item LOST_SOUL = new LoreItem(new Item.Properties().rarity(Rarity.RARE), 5);
+    public static final Item MOONSTONE = new Item(new Item.Properties());
+    public static final Item CHUNGUS_EMERALD = new LoreItem(new Item.Properties().rarity(Rarity.UNCOMMON), 1, true);
+    public static final Item DEMON_HEART = new LoreItem(new Item.Properties().food(DEMON_HEART_EDIBLE), 3);
+    public static final Item MOLTEN_DEMON_HEART= new Item(new Item.Properties());
+    public static final Item DEMON_CHUNK = new LoreItem(new Item.Properties(), 1, true);
+    public static final Item CRIMSON_INGOT = new Item(new Item.Properties());
+    public static final Item SOUL_INGOT = new Item(new Item.Properties());
+    public static final Item SILVER_BULLET = new Item(new Item.Properties().stacksTo(20));
+    public static final Item BOSS_COMPASS = new BossCompass(new Item.Properties().rarity(Rarity.RARE));
+    public static final Item MOONSTONE_RING = new MoonstoneRing(new Item.Properties().rarity(Rarity.EPIC).durability(25));
+    public static final Item SHARD_OF_UNCERTAINTY = new LoreItem(new Item.Properties().rarity(Rarity.RARE).fireResistant(), 1, true);
+    public static final Item VERGLAS = new Item(new Item.Properties());
+    public static final Item SKOFNUNG_STONE = new SkofnungStone(new Item.Properties().durability(20));
+    public static final Item IRON_SKULL = new Item(new Item.Properties());
+    public static final Item TWINKLING_TITANITE = new Item(new Item.Properties().rarity(Rarity.RARE));
 
-    public static final Item BLOOD_VIAL_RECIPE_PAGE = new LoreItem(new Item.Settings().rarity(Rarity.UNCOMMON).fireproof(), 12, true);
+    public static final Item BLOOD_VIAL_RECIPE_PAGE = new LoreItem(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant(), 12, true);
 
-    public static final Item MOONSTONE_SHOVEL = new ShovelItem(ModToolMaterials.MOONSTONE_TOOL, new Item.Settings()
-            .attributeModifiers(ShovelItem.createAttributeModifiers(ModToolMaterials.MOONSTONE_TOOL, 1.5f, -3.0f)));
-    public static final Item MOONSTONE_PICKAXE = new PickaxeItem(ModToolMaterials.MOONSTONE_TOOL, new Item.Settings()
-            .attributeModifiers(PickaxeItem.createAttributeModifiers(ModToolMaterials.MOONSTONE_TOOL, 1, -2.8f)));
-    public static final Item MOONSTONE_AXE = new AxeItem(ModToolMaterials.MOONSTONE_TOOL, new Item.Settings()
-            .attributeModifiers(AxeItem.createAttributeModifiers(ModToolMaterials.MOONSTONE_TOOL, 5.0f, -3.0f)));
-    public static final Item MOONSTONE_HOE = new HoeItem(ModToolMaterials.MOONSTONE_TOOL, new Item.Settings()
-            .attributeModifiers(HoeItem.createAttributeModifiers(ModToolMaterials.MOONSTONE_TOOL, -3, 0.0f)));
+    public static final Item MOONSTONE_SHOVEL = new ShovelItem(ModToolMaterials.MOONSTONE_TOOL, new Item.Properties()
+            .attributes(ShovelItem.createAttributes(ModToolMaterials.MOONSTONE_TOOL, 1.5f, -3.0f)));
+    public static final Item MOONSTONE_PICKAXE = new PickaxeItem(ModToolMaterials.MOONSTONE_TOOL, new Item.Properties()
+            .attributes(PickaxeItem.createAttributes(ModToolMaterials.MOONSTONE_TOOL, 1, -2.8f)));
+    public static final Item MOONSTONE_AXE = new AxeItem(ModToolMaterials.MOONSTONE_TOOL, new Item.Properties()
+            .attributes(AxeItem.createAttributes(ModToolMaterials.MOONSTONE_TOOL, 5.0f, -3.0f)));
+    public static final Item MOONSTONE_HOE = new HoeItem(ModToolMaterials.MOONSTONE_TOOL, new Item.Properties()
+            .attributes(HoeItem.createAttributes(ModToolMaterials.MOONSTONE_TOOL, -3, 0.0f)));
 
-    public static final LoreItem WITHERED_DEMON_HEART = new LoreItem(new Item.Settings().rarity(Rarity.RARE).fireproof(), 4);
-    public static final LoreItem ARKENSTONE = new LoreItem(new Item.Settings().rarity(Rarity.RARE).fireproof(), 4);
-    public static final LoreItem ESSENCE_OF_EVENTIDE = new LoreItem(new Item.Settings().rarity(Rarity.RARE).fireproof(), 4, true);
-    public static final LoreItem ESSENCE_OF_LUMINESCENCE = new LoreItem(new Item.Settings().rarity(Rarity.RARE).fireproof(), 3);
-    public static final Item CHAOS_ORB = new ChaosOrb(new Item.Settings().rarity(Rarity.EPIC).fireproof());
-    public static final Item GLASS_VIAL = new Item(new Item.Settings());
-    public static final Item BLOOD_VIAL = new BloodVial(new Item.Settings().maxCount(20));
+    public static final LoreItem WITHERED_DEMON_HEART = new LoreItem(new Item.Properties().rarity(Rarity.RARE).fireResistant(), 4);
+    public static final LoreItem ARKENSTONE = new LoreItem(new Item.Properties().rarity(Rarity.RARE).fireResistant(), 4);
+    public static final LoreItem ESSENCE_OF_EVENTIDE = new LoreItem(new Item.Properties().rarity(Rarity.RARE).fireResistant(), 4, true);
+    public static final LoreItem ESSENCE_OF_LUMINESCENCE = new LoreItem(new Item.Properties().rarity(Rarity.RARE).fireResistant(), 3);
+    public static final Item CHAOS_ORB = new ChaosOrb(new Item.Properties().rarity(Rarity.EPIC).fireResistant());
+    public static final Item GLASS_VIAL = new Item(new Item.Properties());
+    public static final Item BLOOD_VIAL = new BloodVial(new Item.Properties().stacksTo(20));
 
-    public static final Item CHUNGUS_DISC = new Item(new Item.Settings().jukeboxPlayable(SoundRegistry.BIG_CHUNGUS_SONG_EVENT_KEY).maxCount(1));
-    public static final Item FALLEN_ICON_DISC = new Item(new Item.Settings().jukeboxPlayable(SoundRegistry.FALLEN_ICON_MONO_KEY).maxCount(1));
-    public static final Item DRAUGR_BOSS_DISC = new Item(new Item.Settings().jukeboxPlayable(SoundRegistry.DRAUGR_BOSS_SONG_MONO_KEY).maxCount(1));
+    public static final Item CHUNGUS_DISC = new Item(new Item.Properties().jukeboxPlayable(SoundRegistry.BIG_CHUNGUS_SONG_EVENT_KEY).stacksTo(1));
+    public static final Item FALLEN_ICON_DISC = new Item(new Item.Properties().jukeboxPlayable(SoundRegistry.FALLEN_ICON_MONO_KEY).stacksTo(1));
+    public static final Item DRAUGR_BOSS_DISC = new Item(new Item.Properties().jukeboxPlayable(SoundRegistry.DRAUGR_BOSS_SONG_MONO_KEY).stacksTo(1));
     //public static final Item FRENZIED_SHADE_DISC = new Item(new Item.Settings().jukeboxPlayable(SoundRegistry.FRENZIED_SHADE_SONG_MONO_KEY).maxCount(1));
 
     public static void init() {
@@ -166,7 +169,7 @@ public class ItemRegistry {
     }
 
     public static <I extends Item> I registerItemRemovableRecipe(I item, String name, boolean removeRecipe, boolean fireproof) {
-        RecipeHandler.RECIPE_IDS.put(Identifier.of(SoulsWeaponry.ModId, name), removeRecipe);
+        RecipeHandler.RECIPE_IDS.put(ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, name), removeRecipe);
         return registerItem(item, name, fireproof);
     }
 

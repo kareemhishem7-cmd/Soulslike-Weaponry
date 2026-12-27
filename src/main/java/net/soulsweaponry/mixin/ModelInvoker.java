@@ -1,16 +1,16 @@
 package net.soulsweaponry.mixin;
 
-import net.minecraft.data.client.Model;
-import net.minecraft.data.client.Models;
-import net.minecraft.data.client.TextureKey;
+import net.minecraft.data.models.model.ModelTemplate;
+import net.minecraft.data.models.model.ModelTemplates;
+import net.minecraft.data.models.model.TextureSlot;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-@Mixin(Models.class)
+@Mixin(ModelTemplates.class)
 public interface ModelInvoker {
 
     @Invoker("item")
-    static Model invokeItemModelBuilder(String parent, TextureKey... requiredTextureKeys) {
+    static ModelTemplate invokeItemModelBuilder(String parent, TextureSlot... requiredTextureKeys) {
         throw new AssertionError();
     }
 }

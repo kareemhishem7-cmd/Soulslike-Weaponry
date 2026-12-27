@@ -1,10 +1,10 @@
 package net.soulsweaponry.items.abilities.posthit;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.util.WeaponUtil;
 
@@ -32,7 +32,7 @@ public class LifeSteal implements IAbility {
     }
 
     public void checkAndHeal(ItemStack stack, LivingEntity attacker) {
-        if (attacker instanceof PlayerEntity player && !this.isCoolingDown(player, stack) && attacker.getHealth() < attacker.getMaxHealth()) {
+        if (attacker instanceof Player player && !this.isCoolingDown(player, stack) && attacker.getHealth() < attacker.getMaxHealth()) {
             int lvl = WeaponUtil.getUpgradeLevel(stack);
             attacker.heal(this.baseHeal + this.bonusHealPerLvl * lvl);
             this.applyItemCooldown(stack.getItem(), player, Math.max(this.minCooldown, this.cooldown - this.reducedCooldownPerLvl * lvl));
@@ -40,10 +40,10 @@ public class LifeSteal implements IAbility {
     }
 
     @Override
-    public List<Text> getTooltipAbilities(ItemStack stack) {
+    public List<Component> getTooltipAbilities(ItemStack stack) {
         return List.of(
-                Text.translatable("tooltip.soulsweapons.life_steal").formatted(Formatting.DARK_RED),
-                Text.translatable("tooltip.soulsweapons.life_steal.1").formatted(Formatting.GRAY)
+                Component.translatable("tooltip.soulsweapons.life_steal").withStyle(ChatFormatting.DARK_RED),
+                Component.translatable("tooltip.soulsweapons.life_steal.1").withStyle(ChatFormatting.GRAY)
         );
     }
 }

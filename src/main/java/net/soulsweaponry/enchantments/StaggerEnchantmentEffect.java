@@ -1,15 +1,15 @@
 package net.soulsweaponry.enchantments;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.enchantment.EnchantmentEffectContext;
-import net.minecraft.enchantment.effect.EnchantmentEntityEffect;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantedItemInUse;
+import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
+import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entitydata.PostureData;
 import net.soulsweaponry.items.abilities.IHasAbilities;
@@ -20,16 +20,16 @@ public record StaggerEnchantmentEffect() implements EnchantmentEntityEffect {
     public static final MapCodec<StaggerEnchantmentEffect> CODEC = MapCodec.unit(StaggerEnchantmentEffect::new);
 
     @Override
-    public void apply(ServerWorld world, int level, EnchantmentEffectContext context, Entity target, Vec3d pos) {
+    public void apply(ServerLevel world, int level, EnchantedItemInUse context, Entity target, Vec3 pos) {
         if (ConfigConstructor.disable_enchantment_stagger) {
             return;
         }
-        if (target instanceof LivingEntity living && !living.isDead()) {
-            int postureLoss = MathHelper.floor(ConfigConstructor.stagger_enchant_posture_loss_on_player_modifier * ConfigConstructor.stagger_enchant_posture_loss_applied_per_level);
+        if (target instanceof LivingEntity living && !living.isDeadOrDying()) {
+            int postureLoss = Mth.floor(ConfigConstructor.stagger_enchant_posture_loss_on_player_modifier * ConfigConstructor.stagger_enchant_posture_loss_applied_per_level);
             if (context.owner() != null) {
-                ItemStack stack = context.owner().getStackInHand(Hand.MAIN_HAND);
+                ItemStack stack = context.owner().getItemInHand(InteractionHand.MAIN_HAND);
                 if (IHasAbilities.getAbility(stack, UltraHeavy.class).isPresent()) {
-                    postureLoss = MathHelper.floor(postureLoss * ConfigConstructor.ultra_heavy_posture_loss_modifier_when_stagger_enchant);
+                    postureLoss = Mth.floor(postureLoss * ConfigConstructor.ultra_heavy_posture_loss_modifier_when_stagger_enchant);
                 }
             }
             postureLoss *= level;
@@ -38,7 +38,7 @@ public record StaggerEnchantmentEffect() implements EnchantmentEntityEffect {
     }
 
     @Override
-    public MapCodec<? extends EnchantmentEntityEffect> getCodec() {
+    public MapCodec<? extends EnchantmentEntityEffect> codec() {
         return CODEC;
     }
 }

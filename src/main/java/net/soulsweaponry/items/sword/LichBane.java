@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.sword;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.posthit.ApplyEchoEffect;
@@ -32,7 +32,7 @@ public class LichBane extends ModdedSword {
             (int) ConfigConstructor.lich_bane_echo_reduced_cooldown_per_level
     );
 
-    public LichBane(ToolMaterial toolMaterial, Settings settings) {
+    public LichBane(Tier toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.lich_bane_damage, ConfigConstructor.lich_bane_attack_speed, settings);
         this.addAbility(BLAZING_BLADE, BONUS_MAGIC_DAMAGE, APPLY_ECHO_EFFECT);
     }
