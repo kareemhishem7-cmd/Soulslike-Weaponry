@@ -17,7 +17,7 @@ import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SwordItem;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
@@ -162,7 +162,7 @@ public class ChaosSkull extends WitherSkull {
         equip.put(new ItemStack(Items.STONE_SWORD), EquipmentSlot.MAINHAND);
         for (ItemStack stack : equip.keySet()) {
             if (entity.getRandom().nextDouble() < 0.5D) {
-                if (!(stack.getItem() instanceof SwordItem)) {
+                if (!stack.is(ItemTags.SWORDS)) {
                     WeaponUtil.applyEnchantment(entity.level(), stack, Enchantments.PROTECTION, 2);
                     WeaponUtil.applyEnchantment(entity.level(), stack, Enchantments.VANISHING_CURSE, 1);
                 }

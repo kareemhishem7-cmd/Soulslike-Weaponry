@@ -2,7 +2,8 @@ package net.soulsweaponry.client.registry;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.resources.Identifier;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
@@ -19,6 +20,8 @@ import net.soulsweaponry.util.WeaponUtil;
 import org.lwjgl.glfw.GLFW;
 
 public class KeyBindRegistry {
+
+    public static final KeyMapping.Category MAIN_CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "main"));
 
     public static KeyMapping returnFreyrSword;
     public static KeyMapping stationaryFreyrSword;
@@ -141,6 +144,6 @@ public class KeyBindRegistry {
     }
 
     private static KeyMapping registerKeyboard(String name, int keycode) {
-        return KeyBindingHelper.registerKeyBinding(new KeyMapping("key." + SoulsWeaponry.ModId + "." + name, InputConstants.Type.KEYSYM, keycode, "category." + SoulsWeaponry.ModId + ".main"));
+        return KeyMappingHelper.registerKeyMapping(new KeyMapping("key." + SoulsWeaponry.ModId + "." + name, InputConstants.Type.KEYSYM, keycode, MAIN_CATEGORY));
     }
 }

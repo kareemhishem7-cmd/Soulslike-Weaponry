@@ -7,10 +7,11 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ShovelItem;
 import net.soulsweaponry.SoulsWeaponry;
+import net.soulsweaponry.items.ModdedSword;
+import net.soulsweaponry.items.armor.ModdedArmor;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.datagen.DatagenUtil;
 import net.soulsweaponry.datagen.advancements.AdvancementsProvider;
@@ -62,14 +63,10 @@ public class ItemRegistry {
 
     public static final Item BLOOD_VIAL_RECIPE_PAGE = new LoreItem(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant(), 12, true);
 
-    public static final Item MOONSTONE_SHOVEL = new ShovelItem(ModToolMaterials.MOONSTONE_TOOL, new Item.Properties()
-            .attributes(ShovelItem.createAttributes(ModToolMaterials.MOONSTONE_TOOL, 1.5f, -3.0f)));
-    public static final Item MOONSTONE_PICKAXE = new PickaxeItem(ModToolMaterials.MOONSTONE_TOOL, new Item.Properties()
-            .attributes(PickaxeItem.createAttributes(ModToolMaterials.MOONSTONE_TOOL, 1, -2.8f)));
-    public static final Item MOONSTONE_AXE = new AxeItem(ModToolMaterials.MOONSTONE_TOOL, new Item.Properties()
-            .attributes(AxeItem.createAttributes(ModToolMaterials.MOONSTONE_TOOL, 5.0f, -3.0f)));
-    public static final Item MOONSTONE_HOE = new HoeItem(ModToolMaterials.MOONSTONE_TOOL, new Item.Properties()
-            .attributes(HoeItem.createAttributes(ModToolMaterials.MOONSTONE_TOOL, -3, 0.0f)));
+    public static final Item MOONSTONE_SHOVEL = new ShovelItem(ModToolMaterials.MOONSTONE_TOOL, 1.5f, -3.0f, new Item.Properties());
+    public static final Item MOONSTONE_PICKAXE = new Item(new Item.Properties().pickaxe(ModToolMaterials.MOONSTONE_TOOL, 1.0f, -2.8f));
+    public static final Item MOONSTONE_AXE = new AxeItem(ModToolMaterials.MOONSTONE_TOOL, 5.0f, -3.0f, new Item.Properties());
+    public static final Item MOONSTONE_HOE = new HoeItem(ModToolMaterials.MOONSTONE_TOOL, -3.0f, 0.0f, new Item.Properties());
 
     public static final LoreItem WITHERED_DEMON_HEART = new LoreItem(new Item.Properties().rarity(Rarity.RARE).fireResistant(), 4);
     public static final LoreItem ARKENSTONE = new LoreItem(new Item.Properties().rarity(Rarity.RARE).fireResistant(), 4);
@@ -134,12 +131,12 @@ public class ItemRegistry {
         SoulsWeaponry.ITEM_GROUP_LIST.add(item);
         if (DatagenUtil.isDatagenRunning()) {
             switch (item) {
-                case SwordItem s -> ItemTagsProvider.SWORDS.add(item);
+                case ModdedSword s -> ItemTagsProvider.SWORDS.add(item);
                 case AxeItem a -> ItemTagsProvider.AXES.add(item);
                 case BowItem b -> ItemTagsProvider.BOWS.add(item);
                 case CrossbowItem c -> ItemTagsProvider.CROSSBOWS.add(item);
                 case MaceItem m -> ItemTagsProvider.MACES.add(item);
-                case ArmorItem ar -> ItemTagsProvider.ARMORS.add(item);
+                case ModdedArmor ar -> ItemTagsProvider.ARMORS.add(item);
                 default -> {}
             }
             if (IHasAbilities.getAbility(item.getDefaultStack(), UltraHeavy.class).isPresent()) {
