@@ -5,6 +5,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 import net.soulsweaponry.client.particles.CyanTintedParticle;
 
 public class EchoSmokeFactory implements ParticleProvider<SimpleParticleType> {
@@ -15,7 +16,8 @@ public class EchoSmokeFactory implements ParticleProvider<SimpleParticleType> {
         this.spriteProvider = spriteProvider;
     }
 
-    public Particle createParticle(SimpleParticleType defaultParticleType, ClientLevel clientWorld, double d, double e, double f, double g, double h, double i) {
+    @Override
+    public Particle createParticle(SimpleParticleType defaultParticleType, ClientLevel clientWorld, double d, double e, double f, double g, double h, double i, RandomSource random) {
         return new CyanTintedParticle(clientWorld, d, e, f, g, h, i, 1.0F, this.spriteProvider);
     }
 }
