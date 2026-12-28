@@ -1,14 +1,15 @@
 package net.soulsweaponry.client.renderer.entity.mobs;
 
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.soulsweaponry.client.model.entity.mobs.ReturningKnightModel;
 import net.soulsweaponry.entity.mobs.ReturningKnight;
 import net.soulsweaponry.util.CustomDeathHandler;
-import com.geckolib.renderer.GeoEntityRenderer;
-import com.geckolib.renderer.base.GeoRenderState;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
 public class ReturningKnightRenderer extends GeoEntityRenderer<ReturningKnight, EntityRenderState> {
 
@@ -17,8 +18,8 @@ public class ReturningKnightRenderer extends GeoEntityRenderer<ReturningKnight, 
     int[] rgbColorThree = {106, 73, 156};
     int[] rgbColorFour = {176, 253, 252};
     double[] translation = {0, 4, 0};
-    
-    public ReturningKnightRenderer(Context ctx) {
+
+    public ReturningKnightRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new ReturningKnightModel());
         this.shadowRadius = 2.5F;
     }
@@ -29,11 +30,15 @@ public class ReturningKnightRenderer extends GeoEntityRenderer<ReturningKnight, 
     }
 
     @Override
-    public void render(ReturningKnight entity, float entityYaw, float partialTicks, PoseStack stack,
-            MultiBufferSource bufferIn, int packedLightIn) {
-        super.render(entity, entityYaw, partialTicks, stack, bufferIn, packedLightIn);
-        //TODO find other method
-        CustomDeathHandler.renderDeathLight(entity, entityYaw, partialTicks, stack, this.translation, bufferIn, packedLightIn, 
-            entity.deathTicks, this.rgbColorOne, this.rgbColorTwo, this.rgbColorThree, this.rgbColorFour);
+    public void addRenderData(ReturningKnight entity, Void relatedObject, EntityRenderState renderState, float partialTick) {
+        super.addRenderData(entity, relatedObject, renderState, partialTick);
+        renderState.addGeckolibData(CustomDeathHandler.DEATH_TICKS, entity.deathTicks);
     }
-}
+
+    @Override
+    public void submit(EntityRenderState renderState, PoseStack stack, SubmitNodeCollector collector, CameraRenderState cameraState) {
+        super.submit(renderState, stack, collector, cameraState);
+        int deathTicks = renderState.getOrDefaultGeckolibData(CustomDeathHandler.DEATH_TICKS, 0);
+        CustomDeathHandler.submitDeathLight(stack, collector, this.translation, deathTicks, renderState.getPartialTick(),
+                this.rgbColorOne, this.rgbColorTwo, this.rgbColorThree, this.rgbColorFour);
+    }}

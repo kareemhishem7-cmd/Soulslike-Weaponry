@@ -1,14 +1,15 @@
 package net.soulsweaponry.client.renderer.entity.mobs;
 
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.soulsweaponry.client.model.entity.mobs.SoulmassModel;
 import net.soulsweaponry.entity.mobs.Soulmass;
 import net.soulsweaponry.util.CustomDeathHandler;
-import com.geckolib.renderer.GeoEntityRenderer;
-import com.geckolib.renderer.base.GeoRenderState;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
 public class SoulmassRenderer extends GeoEntityRenderer<Soulmass, EntityRenderState> {
 
@@ -22,18 +23,22 @@ public class SoulmassRenderer extends GeoEntityRenderer<Soulmass, EntityRenderSt
         super(ctx, new SoulmassModel());
         this.shadowRadius = 0.7F;
     }
-    
+
     @Override
     protected float getDeathMaxRotation(GeoRenderState renderState) {
         return 0f;
     }
 
     @Override
-    public void render(Soulmass entity, float entityYaw, float partialTicks, PoseStack stack,
-            MultiBufferSource bufferIn, int packedLightIn) {
-        super.render(entity, entityYaw, partialTicks, stack, bufferIn, packedLightIn);
-        //TODO find other method
-        CustomDeathHandler.renderDeathLight(entity, entityYaw, partialTicks, stack, this.translation, bufferIn, packedLightIn, 
-            entity.deathTicks, this.rgbColorOne, this.rgbColorTwo, this.rgbColorThree, this.rgbColorFour);
+    public void addRenderData(Soulmass entity, Void relatedObject, EntityRenderState renderState, float partialTick) {
+        super.addRenderData(entity, relatedObject, renderState, partialTick);
+        renderState.addGeckolibData(CustomDeathHandler.DEATH_TICKS, entity.deathTicks);
     }
-}
+
+    @Override
+    public void submit(EntityRenderState renderState, PoseStack stack, SubmitNodeCollector collector, CameraRenderState cameraState) {
+        super.submit(renderState, stack, collector, cameraState);
+        int deathTicks = renderState.getOrDefaultGeckolibData(CustomDeathHandler.DEATH_TICKS, 0);
+        CustomDeathHandler.submitDeathLight(stack, collector, this.translation, deathTicks, renderState.getPartialTick(),
+                this.rgbColorOne, this.rgbColorTwo, this.rgbColorThree, this.rgbColorFour);
+    }}

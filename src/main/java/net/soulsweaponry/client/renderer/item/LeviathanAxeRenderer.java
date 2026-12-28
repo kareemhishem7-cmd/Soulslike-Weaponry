@@ -9,6 +9,6 @@ public class LeviathanAxeRenderer extends GeoItemRenderer<LeviathanAxe> {
 
     public LeviathanAxeRenderer() {
         super(new LeviathanAxeModel());
-        addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        withRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 }

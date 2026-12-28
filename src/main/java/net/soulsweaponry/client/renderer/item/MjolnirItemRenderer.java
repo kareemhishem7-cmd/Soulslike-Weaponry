@@ -9,6 +9,6 @@ public class MjolnirItemRenderer extends GeoItemRenderer<Mjolnir> {
 
     public MjolnirItemRenderer() {
         super (new MjolnirItemModel());
-        addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        withRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 }
