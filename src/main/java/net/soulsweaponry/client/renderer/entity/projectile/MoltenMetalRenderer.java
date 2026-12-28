@@ -2,9 +2,9 @@ package net.soulsweaponry.client.renderer.entity.projectile;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.client.model.entity.projectile.MoltenMetalModel;
 import net.soulsweaponry.entity.projectile.noclip.MoltenMetal;
 import com.geckolib.cache.model.BakedGeoModel;
@@ -28,7 +28,7 @@ public class MoltenMetalRenderer extends GeoEntityRenderer<MoltenMetal> {
     }
 
     @Override
-    public RenderType getRenderType(MoltenMetal animatable, ResourceLocation texture, MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(MoltenMetal animatable, Identifier texture, MultiBufferSource bufferSource, float partialTick) {
         return RenderType.entityTranslucentEmissive(texture);
     }
 }

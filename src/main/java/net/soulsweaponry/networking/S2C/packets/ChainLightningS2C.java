@@ -4,13 +4,13 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import org.joml.Vector3f;
 
 public record ChainLightningS2C(Vector3f from, Vector3f to) implements CustomPacketPayload {
 
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "chain_lightning");
+    public static final Identifier ID = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "chain_lightning");
     public static final CustomPacketPayload.Type<ChainLightningS2C> TYPE = new CustomPacketPayload.Type<>(ID);
     public static final StreamCodec<RegistryFriendlyByteBuf, ChainLightningS2C> CODEC =
             StreamCodec.composite(

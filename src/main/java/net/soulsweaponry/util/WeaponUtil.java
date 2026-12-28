@@ -9,7 +9,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -193,7 +193,7 @@ public class WeaponUtil {
 
         // copy everything EXCEPT the two base MAINHAND rows we want to replace
         for (ItemAttributeModifiers.Entry e : source.modifiers()) {
-            ResourceLocation id = e.modifier().id();
+            Identifier id = e.modifier().id();
             boolean isMainhand = e.slot() == EquipmentSlotGroup.MAINHAND;
 
             boolean isBaseDamage = isMainhand
@@ -259,7 +259,7 @@ public class WeaponUtil {
         if (statusEffectId == null || statusEffectId.isBlank()) {
             return defaultEntry;
         }
-        ResourceLocation directId = ResourceLocation.tryParse(statusEffectId.toLowerCase(Locale.ROOT));
+        Identifier directId = Identifier.tryParse(statusEffectId.toLowerCase(Locale.ROOT));
         if (directId != null) {
             MobEffect eff = BuiltInRegistries.MOB_EFFECT.get(directId);
             if (eff != null) {
@@ -449,7 +449,7 @@ public class WeaponUtil {
         }
         // e.g. "soulsweapons:bleed_buildup:chungus"
         // Any non [a-z0-9/._-] character will be replaced with "-" to satisfy Identifier class (Looking at you, Mjölnir)
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, String.format("%s.%s", attr.value().getDescriptionId(), name));
+        Identifier id = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, String.format("%s.%s", attr.value().getDescriptionId(), name));
         return new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_VALUE);
     }
 
@@ -481,7 +481,7 @@ public class WeaponUtil {
     public static List<EntityType<?>> getEntityListOffArray(String[] array) {
         Set<String> stringSet = Set.of(array);
         return stringSet.stream().map((str) -> {
-            ResourceLocation entityId = ResourceLocation.parse(str.contains(":") ? str : "minecraft:" + str);
+            Identifier entityId = Identifier.parse(str.contains(":") ? str : "minecraft:" + str);
             return BuiltInRegistries.ENTITY_TYPE.get(entityId);
         }).collect(Collectors.toList());
     }

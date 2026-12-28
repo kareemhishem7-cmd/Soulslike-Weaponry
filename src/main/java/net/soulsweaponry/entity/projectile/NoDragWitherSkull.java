@@ -1,7 +1,7 @@
 package net.soulsweaponry.entity.projectile;
 
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.projectile.WitherSkull;
+import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.level.Level;
 
 public class NoDragWitherSkull extends WitherSkull {

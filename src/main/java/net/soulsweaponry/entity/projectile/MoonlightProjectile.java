@@ -7,7 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -16,7 +16,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
@@ -218,12 +218,12 @@ public class MoonlightProjectile extends ModPersistentProjectile implements GeoE
         this.setAppliedEffectId(Objects.requireNonNull(BuiltInRegistries.MOB_EFFECT.getKey(effect)));
     }
 
-    public void setAppliedEffectId(ResourceLocation identifier) {
+    public void setAppliedEffectId(Identifier identifier) {
         this.setAppliedEffectId(identifier.toString());
     }
 
     public Holder<MobEffect> getAppliedEffect() {
-        var effect = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(this.getAppliedEffectId()));
+        var effect = BuiltInRegistries.MOB_EFFECT.getHolder(Identifier.parse(this.getAppliedEffectId()));
         if (effect.isPresent()) {
             return effect.get();
         }

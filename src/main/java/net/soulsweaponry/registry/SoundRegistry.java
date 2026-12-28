@@ -4,7 +4,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.JukeboxSong;
 import net.soulsweaponry.SoulsWeaponry;
@@ -94,12 +94,12 @@ public class SoundRegistry {
     public static final SoundEvent FRENZIED_SHADE_SONG_MONO = registerSound("frenzied_shade_song_mono");
     public static ResourceKey<JukeboxSong> FRENZIED_SHADE_SONG_MONO_KEY = registerJukeboxSong("frenzied_shade_song_mono");
 
-	public static ResourceLocation getId(String name) {
-		return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, name);
+	public static Identifier getId(String name) {
+		return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, name);
 	}
 
     public static SoundEvent registerSound(String id) {
-        ResourceLocation identifier = getId(id);
+        Identifier identifier = getId(id);
         return Registry.register(BuiltInRegistries.SOUND_EVENT, identifier, SoundEvent.createVariableRangeEvent(identifier));
     }
 

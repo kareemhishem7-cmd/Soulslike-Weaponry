@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.item;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.sword.DarkinBlade;
 import com.geckolib.model.GeoModel;
@@ -8,18 +8,18 @@ import com.geckolib.model.GeoModel;
 public class DarkinBladeModel extends GeoModel<DarkinBlade> {
 
     @Override
-    public ResourceLocation getAnimationResource(DarkinBlade animatable) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "animations/darkin_blade.animation.json");
+    public Identifier getAnimationResource(DarkinBlade animatable) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "animations/darkin_blade.animation.json");
     }
 
     @Override
-    public ResourceLocation getModelResource(DarkinBlade object) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/darkin_blade.geo.json");
+    public Identifier getModelResource(DarkinBlade object) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/darkin_blade.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(DarkinBlade object) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/item/darkin_blade_textures.png");
+    public Identifier getTextureResource(DarkinBlade object) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/item/darkin_blade_textures.png");
     }
     
 }

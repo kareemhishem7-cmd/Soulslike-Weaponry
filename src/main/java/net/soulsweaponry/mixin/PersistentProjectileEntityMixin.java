@@ -2,7 +2,7 @@ package net.soulsweaponry.mixin;
 
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.phys.EntityHitResult;
 import net.soulsweaponry.entity.projectile.ModPersistentProjectile;
 import org.spongepowered.asm.mixin.Mixin;

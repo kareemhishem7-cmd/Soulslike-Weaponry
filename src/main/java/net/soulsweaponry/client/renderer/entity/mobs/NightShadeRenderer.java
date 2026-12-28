@@ -2,9 +2,9 @@ package net.soulsweaponry.client.renderer.entity.mobs;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.client.model.entity.mobs.NightShadeModel;
 import net.soulsweaponry.entity.mobs.NightShade;
 import net.soulsweaponry.util.CustomDeathHandler;
@@ -40,7 +40,7 @@ public class NightShadeRenderer extends GeoEntityRenderer<NightShade> {
     }
 
     @Override
-    public RenderType getRenderType(NightShade animatable, ResourceLocation texture, MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(NightShade animatable, Identifier texture, MultiBufferSource bufferSource, float partialTick) {
         return RenderType.entityTranslucent(this.getTextureLocation(animatable));
     }
 }

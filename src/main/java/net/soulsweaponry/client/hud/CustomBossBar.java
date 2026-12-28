@@ -2,10 +2,10 @@ package net.soulsweaponry.client.hud;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 
-public record CustomBossBar(EntityType<?> entityType, ResourceLocation emptyBar, ResourceLocation filledBar) {
+public record CustomBossBar(EntityType<?> entityType, Identifier emptyBar, Identifier filledBar) {
 
     public static final List<CustomBossBar> CUSTOM_BOSS_BARS = new ArrayList<>();
 

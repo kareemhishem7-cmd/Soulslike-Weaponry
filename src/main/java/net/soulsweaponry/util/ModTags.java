@@ -1,7 +1,7 @@
 package net.soulsweaponry.util;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
@@ -38,11 +38,11 @@ public class ModTags {
         public static final TagKey<Block> INCORRECT_FOR_ECHO_SHARD_TOOL = createTag("incorrect_for_echo_shard_tool");
 
         private static TagKey<Block> createTag(String name) {
-            return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, name));
+            return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, name));
         }
 
         private static TagKey<Block> createCommonTag(String name) {
-            return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", name));
+            return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", name));
         }
     }
 
@@ -69,11 +69,11 @@ public class ModTags {
         public static final TagKey<Item> LOST_SOUL = createCommonTag("lost_soul");
 
         private static TagKey<Item> createTag(String name) {
-            return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, name));
+            return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, name));
         }
 
         private static TagKey<Item> createCommonTag(String name) {
-            return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", name));
+            return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", name));
         }
     }
 
@@ -82,7 +82,7 @@ public class ModTags {
         public static final TagKey<Structure> CHAMPIONS_GRAVES = createTag("champions_graves");
 
         private static TagKey<Structure> createTag(String id) {
-            return TagKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, id));
+            return TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, id));
         }
     }
 
@@ -92,7 +92,7 @@ public class ModTags {
         public static final TagKey<EntityType<?>> DRAGONS = createCommonTag("dragons");
 
         private static TagKey<EntityType<?>> createCommonTag(String id) {
-            return TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("c", id));
+            return TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("c", id));
         }
     }
 
@@ -101,11 +101,11 @@ public class ModTags {
         public static final TagKey<MobEffect> NIGHTLORD_ATTACK_BOOST_GAINED_FROM = createTag("nightlord_attack_boost_gained_from");
 
         private static TagKey<MobEffect> createCommonTag(String id) {
-            return TagKey.create(Registries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath("c", id));
+            return TagKey.create(Registries.MOB_EFFECT, Identifier.fromNamespaceAndPath("c", id));
         }
 
         private static TagKey<MobEffect> createTag(String id) {
-            return TagKey.create(Registries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, id));
+            return TagKey.create(Registries.MOB_EFFECT, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, id));
         }
     }
 
@@ -115,7 +115,7 @@ public class ModTags {
         public static final TagKey<Enchantment> PREVENTS_AMMO_CONSUME = createTag("prevents_ammo_consume");
 
         private static TagKey<Enchantment> createTag(String id) {
-            return TagKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, id));
+            return TagKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, id));
         }
     }
 }

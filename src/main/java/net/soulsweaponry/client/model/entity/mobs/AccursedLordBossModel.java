@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.entity.mobs;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.entity.mobs.AccursedLordBoss;
 import com.geckolib.model.DefaultedEntityGeoModel;
@@ -8,7 +8,7 @@ import com.geckolib.model.DefaultedEntityGeoModel;
 public class AccursedLordBossModel extends DefaultedEntityGeoModel<AccursedLordBoss> {
 
     public AccursedLordBossModel() {
-        super(ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "accursed_lord"), true);
+        super(Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "accursed_lord"), true);
     }
     // This creates a new GeoModel with the following asset paths:
     // Animation Json: assets/mymod/animations/entity/monster/my_entity.animation.json

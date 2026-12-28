@@ -1,8 +1,8 @@
 package net.soulsweaponry.client.renderer.armor;
 
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.soulsweaponry.client.model.armor.WitheredArmorModel;
 import org.jetbrains.annotations.Nullable;
@@ -16,7 +16,7 @@ public class WitheredArmorRenderer<T extends Item & GeoItem> extends GeoArmorRen
     }
 
     @Override
-    public RenderType getRenderType(T animatable, ResourceLocation texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(T animatable, Identifier texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
         return RenderType.entityTranslucent(this.getTextureLocation(animatable));
     }
 }

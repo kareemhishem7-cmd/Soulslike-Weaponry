@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -32,7 +32,7 @@ public class ChestLootTableProvider extends SimpleFabricLootTableProvider {
 
     @Override
     public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> lootTableBiConsumer) {
-        ResourceKey<LootTable> cathedralGoodLoot = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "chests/cathedral_good_loot"));
+        ResourceKey<LootTable> cathedralGoodLoot = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "chests/cathedral_good_loot"));
         LootPool.Builder pool = LootPool.lootPool()
                 .setRolls(UniformGenerator.between(2.0f, 5.0f))
                 .add(LootItem.lootTableItem(Items.DIAMOND).setWeight(4)
@@ -57,7 +57,7 @@ public class ChestLootTableProvider extends SimpleFabricLootTableProvider {
                 .add(LootItem.lootTableItem(Items.ENCHANTED_GOLDEN_APPLE).setWeight(2));
         lootTableBiConsumer.accept(cathedralGoodLoot, LootTable.lootTable().withPool(pool));
 
-        ResourceKey<LootTable> cathedralLoot = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "chests/cathedral_loot"));
+        ResourceKey<LootTable> cathedralLoot = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "chests/cathedral_loot"));
         LootPool.Builder p1 = LootPool.lootPool()
                 .setRolls(UniformGenerator.between(1.0f, 3.0f))
                 .add(LootItem.lootTableItem(Items.GOLDEN_APPLE).setWeight(15))

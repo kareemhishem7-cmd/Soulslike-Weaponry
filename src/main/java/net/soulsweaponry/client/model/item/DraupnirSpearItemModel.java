@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.item;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.spear.DraupnirSpear;
 import com.geckolib.model.GeoModel;
@@ -8,18 +8,18 @@ import com.geckolib.model.GeoModel;
 public class DraupnirSpearItemModel extends GeoModel<DraupnirSpear> {
 
     @Override
-    public ResourceLocation getAnimationResource(DraupnirSpear animatable) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "animations/draupnir_spear.animation.json");
+    public Identifier getAnimationResource(DraupnirSpear animatable) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "animations/draupnir_spear.animation.json");
     }
 
     @Override
-    public ResourceLocation getModelResource(DraupnirSpear object) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/draupnir_spear.geo.json");
+    public Identifier getModelResource(DraupnirSpear object) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/draupnir_spear.geo.json");
 
     }
 
     @Override
-    public ResourceLocation getTextureResource(DraupnirSpear object) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/draupnir_spear.png");
+    public Identifier getTextureResource(DraupnirSpear object) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/draupnir_spear.png");
     }
 }

@@ -3,7 +3,7 @@ package net.soulsweaponry.util;
 import net.rpg_foundation.ranged_weapon.api.EntityAttributes_RangedWeapon;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -23,18 +23,18 @@ import org.jetbrains.annotations.Nullable;
 
 public class UpgradeUtil {
 
-    private static final ResourceLocation UPGRADE_DAMAGE_ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.damage");
-    private static final ResourceLocation UPGRADE_ATTACK_SPEED_ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.attack_speed");
-    private static final ResourceLocation UPGRADE_RANGED_DAMAGE_ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.ranged.damage");
-    private static final ResourceLocation UPGRADE_RANGED_HASTE_ID  = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.ranged.haste");
-    private static final ResourceLocation UPGRADE_MINING_EFFICIENCY_ID  = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.mining.efficiency");
+    private static final Identifier UPGRADE_DAMAGE_ID = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.damage");
+    private static final Identifier UPGRADE_ATTACK_SPEED_ID = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.attack_speed");
+    private static final Identifier UPGRADE_RANGED_DAMAGE_ID = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.ranged.damage");
+    private static final Identifier UPGRADE_RANGED_HASTE_ID  = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.ranged.haste");
+    private static final Identifier UPGRADE_MINING_EFFICIENCY_ID  = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.mining.efficiency");
 
-    private static ResourceLocation armorUpgradeId(String slotName) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.armor." + slotName);
+    private static Identifier armorUpgradeId(String slotName) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.armor." + slotName);
     }
 
-    private static ResourceLocation armorToughnessUpgradeId(String slotName) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.armor_toughness." + slotName);
+    private static Identifier armorToughnessUpgradeId(String slotName) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.armor_toughness." + slotName);
     }
 
     private static EquipmentSlotGroup getArmorSlot(ArmorItem armor) {
@@ -107,7 +107,7 @@ public class UpgradeUtil {
         ItemAttributeModifiers.Builder b = ItemAttributeModifiers.builder();
         for (ItemAttributeModifiers.Entry e : current.modifiers()) {
             AttributeModifier mod = e.modifier();
-            ResourceLocation id = mod.id();
+            Identifier id = mod.id();
             // Keep any modifier that isn't of "soulsweapons:upgrade.*"
             if (id == null
                     || !id.getNamespace().equals(SoulsWeaponry.ModId)
@@ -122,12 +122,12 @@ public class UpgradeUtil {
      * Adds/replaces a single upgrade modifier while preserving all other modifiers.
      * This adds a "blue" addition modifier instead of changing the main value unlike other methods in WeaponUtil.
      */
-    private static void addOrReplaceUpgradeModifier(ItemStack stack, Holder<Attribute> attribute, EquipmentSlotGroup slot, ResourceLocation id, float amount, AttributeModifier.Operation operation) {
+    private static void addOrReplaceUpgradeModifier(ItemStack stack, Holder<Attribute> attribute, EquipmentSlotGroup slot, Identifier id, float amount, AttributeModifier.Operation operation) {
         ItemAttributeModifiers current = getEffectiveAttrComponent(stack);
 
         ItemAttributeModifiers.Builder b = ItemAttributeModifiers.builder();
         for (ItemAttributeModifiers.Entry e : current.modifiers()) {
-            ResourceLocation existing = e.modifier().id();
+            Identifier existing = e.modifier().id();
             if (existing == null || !existing.equals(id)) {
                 b.add(e.attribute(), e.modifier(), e.slot());
             }
@@ -138,7 +138,7 @@ public class UpgradeUtil {
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, b.build());
     }
 
-    private static void addOrReplaceUpgradeModifier(ItemStack stack, Holder<Attribute> attribute, EquipmentSlotGroup slot, ResourceLocation id, float amount) {
+    private static void addOrReplaceUpgradeModifier(ItemStack stack, Holder<Attribute> attribute, EquipmentSlotGroup slot, Identifier id, float amount) {
         addOrReplaceUpgradeModifier(stack, attribute, slot, id, amount, AttributeModifier.Operation.ADD_VALUE);
     }
 

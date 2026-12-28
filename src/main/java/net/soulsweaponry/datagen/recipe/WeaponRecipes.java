@@ -1,11 +1,11 @@
 package net.soulsweaponry.datagen.recipe;
 
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
-import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.soulsweaponry.SoulsWeaponry;
@@ -204,7 +204,7 @@ public class WeaponRecipes {
                 .pattern(" /")
                 .unlockedBy("has_item", inventoryTrigger(ItemPredicate.Builder.item()
                         .of(ModTags.Items.LORD_SOUL).build()))
-                .save(recipeExporter, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "leviathan_axe_left"));
+                .save(recipeExporter, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "leviathan_axe_left"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, WeaponRegistry.LEVIATHAN_AXE)
                 .define('#', ItemRegistry.VERGLAS)
@@ -215,7 +215,7 @@ public class WeaponRecipes {
                 .pattern("/ ")
                 .unlockedBy("has_item", inventoryTrigger(ItemPredicate.Builder.item()
                         .of(ModTags.Items.LORD_SOUL).build()))
-                .save(recipeExporter, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "leviathan_axe_right"));
+                .save(recipeExporter, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "leviathan_axe_right"));
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, WeaponRegistry.MJOLNIR)
                 .define('#', ConventionalItemTags.WOODEN_RODS)
                 .define('X', Items.IRON_BLOCK)

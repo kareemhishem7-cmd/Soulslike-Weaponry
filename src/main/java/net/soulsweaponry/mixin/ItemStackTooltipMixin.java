@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.SoulsWeaponry;
@@ -30,7 +30,7 @@ public class ItemStackTooltipMixin {
             index = 0
     )
     private ChatFormatting sw$colorUpgradeAttributeTooltip(ChatFormatting original, @Local(argsOnly = true) AttributeModifier mod) {
-        ResourceLocation id = mod.id();
+        Identifier id = mod.id();
         return id != null && SoulsWeaponry.ModId.equals(id.getNamespace()) && id.getPath().contains("upgrade") ? ChatFormatting.AQUA : original;
     }
 }

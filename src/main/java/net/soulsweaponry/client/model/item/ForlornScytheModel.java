@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.item;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.scythe.ForlornScythe;
 import com.geckolib.model.GeoModel;
@@ -8,18 +8,18 @@ import com.geckolib.model.GeoModel;
 public class ForlornScytheModel extends GeoModel<ForlornScythe> {
 
     @Override
-    public ResourceLocation getAnimationResource(ForlornScythe animatable) {
+    public Identifier getAnimationResource(ForlornScythe animatable) {
         return null;
     }
 
     @Override
-    public ResourceLocation getModelResource(ForlornScythe object) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/forlorn_scythe.geo.json");
+    public Identifier getModelResource(ForlornScythe object) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/forlorn_scythe.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(ForlornScythe object) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/item/forlorn_scythe.png");
+    public Identifier getTextureResource(ForlornScythe object) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/item/forlorn_scythe.png");
     }
     
 }

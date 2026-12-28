@@ -1,13 +1,13 @@
 package net.soulsweaponry.datagen.recipe;
 
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
-import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.soulsweaponry.SoulsWeaponry;
@@ -79,6 +79,6 @@ public class GunRecipes {
                 .requires(Items.GUNPOWDER)
                 .unlockedBy("has_lost_soul", RecipeProvider.inventoryTrigger(ItemPredicate.Builder.item()
                         .of(ModTags.Items.LOST_SOUL).build()))
-                .save(recipeExporter, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "silver_bullet_iron_ingot"));
+                .save(recipeExporter, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "silver_bullet_iron_ingot"));
     }
 }

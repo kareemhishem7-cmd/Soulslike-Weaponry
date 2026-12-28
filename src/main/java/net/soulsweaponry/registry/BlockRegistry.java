@@ -2,7 +2,7 @@ package net.soulsweaponry.registry;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -85,7 +85,7 @@ public class BlockRegistry {
 
         CRIMSON_OBSIDIAN_BLOCK_ENTITY = Registry.register(
                 BuiltInRegistries.BLOCK_ENTITY_TYPE,
-                ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "crimson_obsidian_block_entity"),
+                Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "crimson_obsidian_block_entity"),
                 BlockEntityType.Builder.of(CrimsonObsidianBlockEntity::new, BlockRegistry.CRIMSON_OBSIDIAN).build(null)
         );
     }
@@ -95,17 +95,17 @@ public class BlockRegistry {
     }
 
     public static <I extends Block> I registerBlockAlone(I block, String name) {
-		return Registry.register(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, name), block);
+		return Registry.register(BuiltInRegistries.BLOCK, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, name), block);
 	}
 
     public static <I extends Block> I registerBlock(I block, String name) {
         registerBlockItem(block, name);
-        return Registry.register(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, name), block);
+        return Registry.register(BuiltInRegistries.BLOCK, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, name), block);
     }
 
     public static Item registerBlockItem(Block block, String name) {
         Item item = new BlockItem(block, new Item.Properties());
         SoulsWeaponry.ITEM_GROUP_LIST.add(item);
-        return Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, name), item);
+        return Registry.register(BuiltInRegistries.ITEM, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, name), item);
     }
 }

@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 
 import java.util.UUID;
@@ -16,12 +16,12 @@ public record DamagingBoxC2S(
         float knockbackStrength,
         float knockbackX,
         float knockbackZ,
-        ResourceLocation soundId,
+        Identifier soundId,
         BlockPos soundPos,
         UUID attackerUuid
 ) implements CustomPacketPayload {
 
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "damaging_box");
+    public static final Identifier ID = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "damaging_box");
     public static final CustomPacketPayload.Type<DamagingBoxC2S> TYPE = new CustomPacketPayload.Type<>(ID);
     public static final StreamCodec<RegistryFriendlyByteBuf, DamagingBoxC2S> CODEC = StreamCodec.ofMember(
                     (pkt, buf) -> {

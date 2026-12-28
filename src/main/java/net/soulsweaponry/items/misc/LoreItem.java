@@ -5,7 +5,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 public class LoreItem extends ModdedItem {
@@ -24,7 +24,7 @@ public class LoreItem extends ModdedItem {
     }
 
     private String getIdName() {
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(this);
+        Identifier id = BuiltInRegistries.ITEM.getKey(this);
         return id.getPath();
     }
 

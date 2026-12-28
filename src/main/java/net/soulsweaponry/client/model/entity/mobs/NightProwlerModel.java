@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.entity.mobs;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.entity.mobs.NightProwler;
 import com.geckolib.model.DefaultedEntityGeoModel;
@@ -8,6 +8,6 @@ import com.geckolib.model.DefaultedEntityGeoModel;
 public class NightProwlerModel extends DefaultedEntityGeoModel<NightProwler> {
 
     public NightProwlerModel() {
-        super(ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "night_prowler"), true);
+        super(Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "night_prowler"), true);
     }
 }

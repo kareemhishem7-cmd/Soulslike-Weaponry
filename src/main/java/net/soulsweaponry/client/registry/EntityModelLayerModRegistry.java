@@ -6,7 +6,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.client.model.entity.mobs.BigChungusModel;
 import net.soulsweaponry.client.model.entity.projectile.ChungusHeadModel;
@@ -69,7 +69,7 @@ public class EntityModelLayerModRegistry {
     }
 
     private static ModelLayerLocation create(String id, String layer) {
-        return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, id), layer);
+        return new ModelLayerLocation(Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, id), layer);
     }
 
     private static void registerBiped(ModelLayerLocation layer) {

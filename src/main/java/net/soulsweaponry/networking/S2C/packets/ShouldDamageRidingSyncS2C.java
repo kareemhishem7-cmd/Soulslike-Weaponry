@@ -4,12 +4,12 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 
 public record ShouldDamageRidingSyncS2C(boolean damageRiding) implements CustomPacketPayload {
 
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "should_damage_riding_sync");
+    public static final Identifier ID = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "should_damage_riding_sync");
     public static final Type<ShouldDamageRidingSyncS2C> TYPE = new Type<>(ID);
     public static final StreamCodec<RegistryFriendlyByteBuf, ShouldDamageRidingSyncS2C> CODEC =
             StreamCodec.composite(ByteBufCodecs.BOOL, ShouldDamageRidingSyncS2C::damageRiding, ShouldDamageRidingSyncS2C::new);

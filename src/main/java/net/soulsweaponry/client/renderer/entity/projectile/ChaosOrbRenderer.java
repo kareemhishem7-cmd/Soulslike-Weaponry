@@ -1,10 +1,10 @@
 package net.soulsweaponry.client.renderer.entity.projectile;
 
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.client.model.entity.projectile.ChaosOrbModel;
 import net.soulsweaponry.entity.projectile.ChaosOrbEntity;
@@ -25,11 +25,11 @@ public class ChaosOrbRenderer extends GeoEntityRenderer<ChaosOrbEntity> {
 
     static class ChaosOrbColorLayer extends GeoRenderLayer<ChaosOrbEntity> {
 
-        private static final ResourceLocation[] LAYERS = {
-                ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/chaos_orb_1.png"),
-                ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/chaos_orb_2.png"),
-                ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/chaos_orb_3.png"),
-                ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/chaos_orb_4.png"),
+        private static final Identifier[] LAYERS = {
+                Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/chaos_orb_1.png"),
+                Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/chaos_orb_2.png"),
+                Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/chaos_orb_3.png"),
+                Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/chaos_orb_4.png"),
         };
         private RenderType previousLayer;
 

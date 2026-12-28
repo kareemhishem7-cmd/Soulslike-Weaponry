@@ -6,10 +6,10 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -80,10 +80,10 @@ public class ItemUpgradeRecipeJsonBuilder {
     }
 
     public void offerTo(RecipeOutput exporter, String id) {
-        this.offerTo(exporter, ResourceLocation.parse(id));
+        this.offerTo(exporter, Identifier.parse(id));
     }
 
-    public void offerTo(RecipeOutput exporter, ResourceLocation id) {
+    public void offerTo(RecipeOutput exporter, Identifier id) {
         validate(id);
 
         Advancement.Builder adv = exporter.advancement()
@@ -97,7 +97,7 @@ public class ItemUpgradeRecipeJsonBuilder {
         exporter.accept(id, recipe, adv.build(id.withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }
 
-    private void validate(ResourceLocation id) {
+    private void validate(Identifier id) {
         if (this.criteria.isEmpty()) {
             throw new IllegalStateException("No way of obtaining recipe " + id);
         }

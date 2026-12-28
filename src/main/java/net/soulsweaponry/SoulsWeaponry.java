@@ -11,7 +11,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -68,23 +68,23 @@ public class SoulsWeaponry implements ModInitializer {
         PacketReceiverRegistry.registerC2SReceivers();
 
         FabricLoader.getInstance().getModContainer(ModId).ifPresent(modContainer -> {
-            ResourceManagerHelper.registerBuiltinResourcePack(ResourceLocation.fromNamespaceAndPath(ModId, "2d_weapons"), modContainer, Component.literal("2D Weapon Models"), ResourcePackActivationType.NORMAL);
+            ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(ModId, "2d_weapons"), modContainer, Component.literal("2D Weapon Models"), ResourcePackActivationType.NORMAL);
             LOGGER.info("Successfully registered built-in 2D model resourcepack!");
         });
         FabricLoader.getInstance().getModContainer(ModId).ifPresent(modContainer -> {
-            ResourceManagerHelper.registerBuiltinResourcePack(ResourceLocation.fromNamespaceAndPath(ModId, "legacy_2d"), modContainer, Component.literal("Legacy 2D Models"), ResourcePackActivationType.NORMAL);
+            ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(ModId, "legacy_2d"), modContainer, Component.literal("Legacy 2D Models"), ResourcePackActivationType.NORMAL);
             LOGGER.info("Successfully registered built-in Legacy 2D Models resourcepack!");
         });
         FabricLoader.getInstance().getModContainer(ModId).ifPresent(modContainer -> {
-            ResourceManagerHelper.registerBuiltinResourcePack(ResourceLocation.fromNamespaceAndPath(ModId, "legacy_3d"), modContainer, Component.literal("Legacy 3D Models"), ResourcePackActivationType.NORMAL);
+            ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(ModId, "legacy_3d"), modContainer, Component.literal("Legacy 3D Models"), ResourcePackActivationType.NORMAL);
             LOGGER.info("Successfully registered built-in Legacy 3D Models resourcepack!");
         });
         FabricLoader.getInstance().getModContainer(ModId).ifPresent(modContainer -> {
-            ResourceManagerHelper.registerBuiltinResourcePack(ResourceLocation.fromNamespaceAndPath(ModId, "fresh_animations_compat"), modContainer, Component.literal("Fresh Animations Compat."), ResourcePackActivationType.NORMAL);
+            ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(ModId, "fresh_animations_compat"), modContainer, Component.literal("Fresh Animations Compat."), ResourcePackActivationType.NORMAL);
             LOGGER.info("Successfully registered built-in Fresh Animations Compat. resourcepack!");
         });
         FabricLoader.getInstance().getModContainer(ModId).ifPresent(modContainer -> {
-            ResourceManagerHelper.registerBuiltinResourcePack(ResourceLocation.fromNamespaceAndPath(ModId, "enhanced_gow"), modContainer, Component.literal("Szombie's 3D GOW Weapons"), ResourcePackActivationType.DEFAULT_ENABLED);
+            ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(ModId, "enhanced_gow"), modContainer, Component.literal("Szombie's 3D GOW Weapons"), ResourcePackActivationType.DEFAULT_ENABLED);
             LOGGER.info("Successfully registered built-in Szombie's Enhanced 3D GOW Weapons resourcepack!");
         });
 
@@ -97,7 +97,7 @@ public class SoulsWeaponry implements ModInitializer {
                 (builder, item) -> builder.set(DataComponents.FIRE_RESISTANT, Unit.INSTANCE)
         ));
 
-        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(ModId, "general"),
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(ModId, "general"),
                 FabricItemGroup.builder().title(Component.translatable("itemGroup.soulsweapons.general"))
                         .icon(() -> new ItemStack(ItemRegistry.MOONSTONE)).displayItems(((displayContext, entries) -> {
                             for (Item item : ITEM_GROUP_LIST) {

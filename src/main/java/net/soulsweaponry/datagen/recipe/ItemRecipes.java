@@ -1,13 +1,13 @@
 package net.soulsweaponry.datagen.recipe;
 
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
-import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.soulsweaponry.SoulsWeaponry;
@@ -72,7 +72,7 @@ public class ItemRecipes {
                 .pattern("###")
                 .unlockedBy("has_item", RecipeProvider.inventoryTrigger(ItemPredicate.Builder.item()
                         .of(ModTags.Items.LOST_SOUL).build()))
-                .save(recipeExporter, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "soul_lantern_lost_soul"));
+                .save(recipeExporter, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "soul_lantern_lost_soul"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ItemRegistry.SOUL_INGOT)
                 .define('C', ConventionalItemTags.IRON_INGOTS)
                 .define('#', ModTags.Items.LOST_SOUL)
@@ -92,7 +92,7 @@ public class ItemRecipes {
                 .pattern(" / ")
                 .unlockedBy("has_item", RecipeProvider.inventoryTrigger(ItemPredicate.Builder.item()
                         .of(ItemRegistry.MOONSTONE).build()))
-                .save(recipeExporter, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "moonstone_axe_left"));
+                .save(recipeExporter, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "moonstone_axe_left"));
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ItemRegistry.MOONSTONE_AXE)
                 .define('/', ConventionalItemTags.WOODEN_RODS)
                 .define('#', ItemRegistry.MOONSTONE)
@@ -102,7 +102,7 @@ public class ItemRecipes {
                 .pattern(" / ")
                 .unlockedBy("has_item", RecipeProvider.inventoryTrigger(ItemPredicate.Builder.item()
                         .of(ItemRegistry.MOONSTONE).build()))
-                .save(recipeExporter, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "moonstone_axe_right"));
+                .save(recipeExporter, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "moonstone_axe_right"));
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ItemRegistry.MOONSTONE_HOE)
                 .define('/', ConventionalItemTags.WOODEN_RODS)
                 .define('#', ItemRegistry.MOONSTONE)
@@ -112,7 +112,7 @@ public class ItemRecipes {
                 .pattern(" / ")
                 .unlockedBy("has_item", RecipeProvider.inventoryTrigger(ItemPredicate.Builder.item()
                         .of(ItemRegistry.MOONSTONE).build()))
-                .save(recipeExporter, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "moonstone_hoe_right"));
+                .save(recipeExporter, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "moonstone_hoe_right"));
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ItemRegistry.MOONSTONE_HOE)
                 .define('/', ConventionalItemTags.WOODEN_RODS)
                 .define('#', ItemRegistry.MOONSTONE)
@@ -122,7 +122,7 @@ public class ItemRecipes {
                 .pattern(" / ")
                 .unlockedBy("has_item", RecipeProvider.inventoryTrigger(ItemPredicate.Builder.item()
                         .of(ItemRegistry.MOONSTONE).build()))
-                .save(recipeExporter, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "moonstone_hoe_left"));
+                .save(recipeExporter, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "moonstone_hoe_left"));
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ItemRegistry.MOONSTONE_PICKAXE)
                 .define('/', ConventionalItemTags.WOODEN_RODS)
                 .define('#', ItemRegistry.MOONSTONE)
@@ -151,7 +151,7 @@ public class ItemRecipes {
                 .pattern(" i ")
                 .unlockedBy("has_item", RecipeProvider.inventoryTrigger(ItemPredicate.Builder.item()
                         .of(ItemRegistry.ARKENSTONE).build()))
-                .save(recipeExporter, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "moonstone_ring_left"));
+                .save(recipeExporter, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "moonstone_ring_left"));
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ItemRegistry.MOONSTONE_RING)
                 .define('D', ItemRegistry.ARKENSTONE)
                 .define('i', ConventionalItemTags.IRON_INGOTS)
@@ -160,7 +160,7 @@ public class ItemRecipes {
                 .pattern(" i ")
                 .unlockedBy("has_item", RecipeProvider.inventoryTrigger(ItemPredicate.Builder.item()
                         .of(ItemRegistry.ARKENSTONE).build()))
-                .save(recipeExporter, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "moonstone_ring_right"));
+                .save(recipeExporter, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "moonstone_ring_right"));
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ItemRegistry.BOSS_COMPASS)
                 .define('#', ItemRegistry.MOONSTONE)
                 .define('X', Items.COMPASS)
@@ -198,12 +198,12 @@ public class ItemRecipes {
                 .requires(BlockRegistry.HYDRANGEA)
                 .unlockedBy("has_item", RecipeProvider.inventoryTrigger(ItemPredicate.Builder.item()
                         .of(BlockRegistry.HYDRANGEA).build()))
-                .save(recipeExporter, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "hydrangea_dye"));
+                .save(recipeExporter, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "hydrangea_dye"));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.PURPLE_DYE, 2)
                 .requires(BlockRegistry.OLEANDER)
                 .unlockedBy("has_item", RecipeProvider.inventoryTrigger(ItemPredicate.Builder.item()
                         .of(BlockRegistry.OLEANDER).build()))
-                .save(recipeExporter, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "oleander_dye"));
+                .save(recipeExporter, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "oleander_dye"));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ItemRegistry.MOONSTONE, 9)
                 .requires(BlockRegistry.MOONSTONE_BLOCK)
                 .unlockedBy("has_item", RecipeProvider.inventoryTrigger(ItemPredicate.Builder.item()

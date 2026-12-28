@@ -7,7 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.item.Item;
@@ -29,18 +29,18 @@ public class EnchantRegistry {
 
     public static final MapCodec<? extends EnchantmentEntityEffect> STAGGER_EFFECT_TYPE = registerEntityEffect("stagger", StaggerEnchantmentEffect.CODEC);
 
-    public static final ResourceKey<Enchantment> FAST_HANDS = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "fast_hands"));
-    public static final ResourceKey<Enchantment> STAGGER = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "stagger"));
-    public static final ResourceKey<Enchantment> VISCERAL = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "visceral"));
-    public static final ResourceKey<Enchantment> TETHER = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "tether"));
-    public static final ResourceKey<Enchantment> RICOCHET = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "ricochet"));
-    public static final ResourceKey<Enchantment> PHANTOM_TRACE = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "phantom_trace"));
-    public static final ResourceKey<Enchantment> FROSTSILVER = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "frostsilver"));
-    public static final ResourceKey<Enchantment> BLIGHT_CARRIER = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "blight_carrier"));
-    public static final ResourceKey<Enchantment> MISFIRE_CURSE = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "misfire_curse"));
-    public static final ResourceKey<Enchantment> CHAIN_LIGHTNING = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "chain_lightning"));
-    public static final ResourceKey<Enchantment> EXPLOSIVE_ROUNDS = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "explosive_rounds"));
-    public static final ResourceKey<Enchantment> ETHEREAL = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "ethereal"));
+    public static final ResourceKey<Enchantment> FAST_HANDS = ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "fast_hands"));
+    public static final ResourceKey<Enchantment> STAGGER = ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "stagger"));
+    public static final ResourceKey<Enchantment> VISCERAL = ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "visceral"));
+    public static final ResourceKey<Enchantment> TETHER = ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "tether"));
+    public static final ResourceKey<Enchantment> RICOCHET = ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "ricochet"));
+    public static final ResourceKey<Enchantment> PHANTOM_TRACE = ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "phantom_trace"));
+    public static final ResourceKey<Enchantment> FROSTSILVER = ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "frostsilver"));
+    public static final ResourceKey<Enchantment> BLIGHT_CARRIER = ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "blight_carrier"));
+    public static final ResourceKey<Enchantment> MISFIRE_CURSE = ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "misfire_curse"));
+    public static final ResourceKey<Enchantment> CHAIN_LIGHTNING = ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "chain_lightning"));
+    public static final ResourceKey<Enchantment> EXPLOSIVE_ROUNDS = ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "explosive_rounds"));
+    public static final ResourceKey<Enchantment> ETHEREAL = ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "ethereal"));
 
     public static void bootstrap(BootstrapContext<Enchantment> registerable) {
         HolderGetter<Enchantment> enchantments = registerable.lookup(Registries.ENCHANTMENT);
@@ -187,7 +187,7 @@ public class EnchantRegistry {
     }
 
     public static MapCodec<? extends EnchantmentEntityEffect> registerEntityEffect(String name, MapCodec<? extends EnchantmentEntityEffect> codec) {
-        return Registry.register(BuiltInRegistries.ENCHANTMENT_ENTITY_EFFECT_TYPE, ResourceLocation.parse(name), codec);
+        return Registry.register(BuiltInRegistries.ENCHANTMENT_ENTITY_EFFECT_TYPE, Identifier.parse(name), codec);
     }
 
     public static void init() {

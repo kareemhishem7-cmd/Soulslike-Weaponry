@@ -6,9 +6,9 @@ import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry
 import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.client.registry.*;
@@ -70,8 +70,8 @@ public class SoulsWeaponryClient implements ClientModInitializer {
 
         FluidRenderHandlerRegistry.INSTANCE.register(FluidRegistry.STILL_PURIFIED_BLOOD, FluidRegistry.FLOWING_PURIFIED_BLOOD,
                 new SimpleFluidRenderHandler(
-                        ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "block/purified_blood_still"),
-                        ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "block/purified_blood_flow")
+                        Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "block/purified_blood_still"),
+                        Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "block/purified_blood_flow")
                 ));
 
         ColorProviderRegistry.ITEM.register((stack, tintIndex) -> {

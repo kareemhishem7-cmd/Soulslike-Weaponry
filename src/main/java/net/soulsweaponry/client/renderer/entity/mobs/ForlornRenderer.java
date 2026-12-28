@@ -1,7 +1,7 @@
 package net.soulsweaponry.client.renderer.entity.mobs;
 
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.client.model.entity.mobs.ForlornModel;
 import net.soulsweaponry.client.registry.EntityModelLayerModRegistry;
@@ -14,7 +14,7 @@ public class ForlornRenderer extends ForlornParentRenderer<Forlorn, ForlornModel
         this.shadowRadius = 0.7f;
     }
     
-    public ResourceLocation getTexture(Forlorn remnant) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/dark_sorcerer.png");
+    public Identifier getTexture(Forlorn remnant) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/dark_sorcerer.png");
     }
 }

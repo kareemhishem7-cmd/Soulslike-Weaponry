@@ -1,8 +1,8 @@
 package net.soulsweaponry.client.renderer.entity.mobs;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.client.model.entity.mobs.SoulReaperGhostModel;
 import net.soulsweaponry.client.registry.EntityModelLayerModRegistry;
@@ -10,7 +10,7 @@ import net.soulsweaponry.entity.mobs.SoulReaperGhost;
 import org.jetbrains.annotations.Nullable;
 
 public class SoulReaperGhostRenderer extends SoulReaperGhostParentRenderer<SoulReaperGhost, SoulReaperGhostModel<SoulReaperGhost>> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/soul_reaper_ghost.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/soul_reaper_ghost.png");
 
     public SoulReaperGhostRenderer(Context context) {
         super(context, new SoulReaperGhostModel<>(context.bakeLayer(EntityModelLayerModRegistry.SOUL_REAPER_GHOST_LAYER)),
@@ -19,7 +19,7 @@ public class SoulReaperGhostRenderer extends SoulReaperGhostParentRenderer<SoulR
     }
 
     @Override
-    public ResourceLocation getTexture(SoulReaperGhost var1) {
+    public Identifier getTexture(SoulReaperGhost var1) {
         return TEXTURE;
     }
 

@@ -6,11 +6,11 @@ import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.client.model.entity.projectile.ChungusHeadModel;
@@ -19,11 +19,11 @@ import net.soulsweaponry.client.registry.EntityModelLayerModRegistry;
 @Environment(EnvType.CLIENT)
 public class ChungusHeadRenderer extends EntityRenderer<PrimedTnt> {
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
             SoulsWeaponry.ModId,
             "textures/entity/chungus/big_chungus.png"
     );
-    private static final ResourceLocation RED_EYES = ResourceLocation.fromNamespaceAndPath(
+    private static final Identifier RED_EYES = Identifier.fromNamespaceAndPath(
             SoulsWeaponry.ModId,
             "textures/entity/chungus/red_eyes_overlay.png"
     );
@@ -58,7 +58,7 @@ public class ChungusHeadRenderer extends EntityRenderer<PrimedTnt> {
     }
 
     @Override
-    public ResourceLocation getTexture(PrimedTnt entity) {
+    public Identifier getTexture(PrimedTnt entity) {
         return TEXTURE;
     }
 }

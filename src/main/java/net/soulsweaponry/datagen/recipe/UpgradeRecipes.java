@@ -8,10 +8,10 @@ import net.soulsweaponry.util.ModTags;
 
 import static net.minecraft.data.recipes.RecipeProvider.inventoryTrigger;
 
-import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -54,13 +54,13 @@ public class UpgradeRecipes {
         ItemUpgradeRecipeJsonBuilder.create(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, tag, ItemRegistry.TWINKLING_TITANITE, RecipeCategory.COMBAT, primaryBonus, secondaryBonus, fallback)
                 .criterion("has_item", inventoryTrigger(ItemPredicate.Builder.item()
                         .of(Items.STICK).build()))
-                .offerTo(recipeExporter, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, tag.location().getPath() + "_upgrade"));
+                .offerTo(recipeExporter, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, tag.location().getPath() + "_upgrade"));
     }
 
     public static void createUpgrade(RecipeOutput recipeExporter, Item item, float primaryBonus, float secondaryBonus) {
         ItemUpgradeRecipeJsonBuilder.create(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, item, ItemRegistry.TWINKLING_TITANITE, RecipeCategory.COMBAT, primaryBonus, secondaryBonus)
                 .criterion("has_item", inventoryTrigger(ItemPredicate.Builder.item()
                         .of(Items.STICK).build()))
-                .offerTo(recipeExporter, ResourceLocation.parse(item.toString() + "_upgrade"));
+                .offerTo(recipeExporter, Identifier.parse(item.toString() + "_upgrade"));
     }
 }

@@ -3,10 +3,10 @@ package net.soulsweaponry.client.renderer.entity.projectile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.client.model.entity.projectile.MoonveilWaveModel;
 import net.soulsweaponry.entity.projectile.noclip.MoonveilWave;
 import com.geckolib.cache.model.BakedGeoModel;
@@ -18,7 +18,7 @@ public class MoonveilWaveRenderer extends GeoProjectileRenderer<MoonveilWave> {
     }
 
     @Override
-    public RenderType getRenderType(MoonveilWave animatable, ResourceLocation texture, MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(MoonveilWave animatable, Identifier texture, MultiBufferSource bufferSource, float partialTick) {
         return RenderType.entityTranslucent(this.getTextureLocation(animatable));
     }
 

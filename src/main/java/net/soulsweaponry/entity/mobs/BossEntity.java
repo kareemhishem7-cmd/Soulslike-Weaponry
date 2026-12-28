@@ -5,7 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,7 +23,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.LevelEvent;
@@ -249,7 +249,7 @@ public abstract class BossEntity extends Monster implements IAnimatedDeath {
      * should damage the boss or not.
      */
     public boolean isProjectileWhitelisted(Entity entity) {
-        ResourceLocation projectileId = EntityType.getKey(entity.getType());
+        Identifier projectileId = EntityType.getKey(entity.getType());
         if (projectileId == null) {
             return false;
         }
@@ -264,9 +264,9 @@ public abstract class BossEntity extends Monster implements IAnimatedDeath {
             // Tag form, i.e: "#minecraft:arrows" or "#soulsweapons:something"
             if (s.startsWith("#")) {
                 String tagStr = s.substring(1); // drop '#'
-                ResourceLocation tagId = tagStr.contains(":")
-                        ? ResourceLocation.parse(tagStr)
-                        : ResourceLocation.fromNamespaceAndPath(projectileId.getNamespace(), tagStr);
+                Identifier tagId = tagStr.contains(":")
+                        ? Identifier.parse(tagStr)
+                        : Identifier.fromNamespaceAndPath(projectileId.getNamespace(), tagStr);
                 TagKey<EntityType<?>> tagKey = TagKey.create(Registries.ENTITY_TYPE, tagId);
                 if (type.builtInRegistryHolder().is(tagKey)) {
                     return true;
@@ -275,9 +275,9 @@ public abstract class BossEntity extends Monster implements IAnimatedDeath {
             }
 
             // Normal ID form, i.e: "arrow", "minecraft:arrow", "big_moonlight_projectile", "soulsweapons:big_moonlight_projectile"
-            ResourceLocation whitelistId = s.contains(":")
-                    ? ResourceLocation.parse(s) // full ID given
-                    : ResourceLocation.fromNamespaceAndPath(projectileId.getNamespace(), s); // use projectile's namespace by default
+            Identifier whitelistId = s.contains(":")
+                    ? Identifier.parse(s) // full ID given
+                    : Identifier.fromNamespaceAndPath(projectileId.getNamespace(), s); // use projectile's namespace by default
 
             if (whitelistId.equals(projectileId)) {
                 return true;

@@ -1,9 +1,9 @@
 package net.soulsweaponry.client.renderer.entity.mobs;
 
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.client.model.entity.mobs.FrostGiantModel;
 import net.soulsweaponry.entity.mobs.FrostGiant;
 import com.geckolib.renderer.GeoEntityRenderer;
@@ -21,7 +21,7 @@ public class FrostGiantRenderer extends GeoEntityRenderer<FrostGiant> {
     }
 
     @Override
-    public RenderType getRenderType(FrostGiant animatable, ResourceLocation texture, MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(FrostGiant animatable, Identifier texture, MultiBufferSource bufferSource, float partialTick) {
         return RenderType.entityTranslucent(this.getTextureLocation(animatable));
     }
 }

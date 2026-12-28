@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.entity.mobs;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.entity.mobs.FreyrSwordEntity;
 import com.geckolib.model.GeoModel;
@@ -8,19 +8,19 @@ import com.geckolib.model.GeoModel;
 public class FreyrSwordEntityModel extends GeoModel<FreyrSwordEntity> {
 
     @Override
-    public ResourceLocation getAnimationResource(FreyrSwordEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "animations/entity/freyr_sword.animation.json");
+    public Identifier getAnimationResource(FreyrSwordEntity animatable) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "animations/entity/freyr_sword.animation.json");
     }
 
     @Override
-    public ResourceLocation getModelResource(FreyrSwordEntity object) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/entity/freyr_sword.geo.json");
+    public Identifier getModelResource(FreyrSwordEntity object) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/entity/freyr_sword.geo.json");
 
     }
 
     @Override
-    public ResourceLocation getTextureResource(FreyrSwordEntity object) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/freyr_sword.png");
+    public Identifier getTextureResource(FreyrSwordEntity object) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/freyr_sword.png");
     }
     
 }

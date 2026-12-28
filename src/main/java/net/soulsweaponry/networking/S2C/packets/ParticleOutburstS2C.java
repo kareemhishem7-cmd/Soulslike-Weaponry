@@ -6,13 +6,13 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 
 public record ParticleOutburstS2C(ParticleOptions effect, double x, double y, double z, int amount,
                                   double dividerX, double dividerY, double dividerZ, float sizeMod) implements CustomPacketPayload {
 
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "outburst_particles");
+    public static final Identifier ID = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "outburst_particles");
     public static final CustomPacketPayload.Type<ParticleOutburstS2C> TYPE = new CustomPacketPayload.Type<>(ID);
     public static final StreamCodec<RegistryFriendlyByteBuf, ParticleOutburstS2C> CODEC =
             StreamCodec.ofMember(

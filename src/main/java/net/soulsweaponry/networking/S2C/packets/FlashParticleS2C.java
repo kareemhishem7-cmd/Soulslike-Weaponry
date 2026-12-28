@@ -4,12 +4,12 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 
 public record FlashParticleS2C(double x, double y, double z, int color, float sizeMod) implements CustomPacketPayload {
 
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "flash_particle");
+    public static final Identifier ID = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "flash_particle");
     public static final CustomPacketPayload.Type<FlashParticleS2C> TYPE = new CustomPacketPayload.Type<>(ID);
     public static final StreamCodec<RegistryFriendlyByteBuf, FlashParticleS2C> CODEC =
             StreamCodec.composite(

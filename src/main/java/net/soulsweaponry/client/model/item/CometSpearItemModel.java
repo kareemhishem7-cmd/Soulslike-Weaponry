@@ -1,26 +1,26 @@
 package net.soulsweaponry.client.model.item;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.spear.CometSpear;
 import com.geckolib.model.GeoModel;
 
 public class CometSpearItemModel extends GeoModel<CometSpear> {
     @Override
-    public ResourceLocation getModelResource(CometSpear object)
+    public Identifier getModelResource(CometSpear object)
     {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/comet_spear.geo.json");
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/comet_spear.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(CometSpear object)
+    public Identifier getTextureResource(CometSpear object)
     {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/comet_spear.png");
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/comet_spear.png");
     }
 
     @Override
-    public ResourceLocation getAnimationResource(CometSpear object)
+    public Identifier getAnimationResource(CometSpear object)
     {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, null);
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, null);
     }
 }

@@ -1,8 +1,8 @@
 package net.soulsweaponry.client.renderer.entity.mobs;
 
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.client.model.entity.mobs.RemnantModel;
 import net.soulsweaponry.client.registry.EntityModelLayerModRegistry;
@@ -16,8 +16,8 @@ public class RemnantRenderer extends GhostParentRenderer<Remnant, RemnantModel<R
         this.shadowRadius = 0.7f;
     }
 
-    public ResourceLocation getTexture(Remnant remnant) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/remnant_merged.png");
+    public Identifier getTexture(Remnant remnant) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/remnant_merged.png");
     }
 
     @Nullable

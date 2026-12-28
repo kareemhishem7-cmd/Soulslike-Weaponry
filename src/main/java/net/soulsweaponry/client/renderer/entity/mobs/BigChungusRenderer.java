@@ -4,11 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.client.model.entity.mobs.BigChungusModel;
 import net.soulsweaponry.client.registry.EntityModelLayerModRegistry;
@@ -23,15 +23,15 @@ public class BigChungusRenderer extends MobRenderer<BigChungus, BigChungusModel<
     }
 
     @Override
-    public ResourceLocation getTexture(BigChungus entity) {
+    public Identifier getTexture(BigChungus entity) {
         String id = entity.getState().equals(BigChungus.ChungusStates.NORMAL) ? "" : String.valueOf(entity.getState()).toLowerCase() + "_";
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/chungus/" + id + "big_chungus.png");
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/chungus/" + id + "big_chungus.png");
     }
 
     @Environment(EnvType.CLIENT)
     public static class RedEyesOverlay extends EyesLayer<BigChungus, BigChungusModel<BigChungus>> {
 
-        private static final ResourceLocation RED_EYES_TEXTURE = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/chungus/red_eyes_overlay.png");
+        private static final Identifier RED_EYES_TEXTURE = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/chungus/red_eyes_overlay.png");
 
         public RedEyesOverlay(BigChungusRenderer renderer) {
             super(renderer);

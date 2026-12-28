@@ -4,7 +4,7 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -114,7 +114,7 @@ public class ItemTagsProvider extends FabricTagProvider.ItemTagProvider {
 
         this.tag(ModTags.Items.DRAGONBANE_MATERIAL)
                 .add(Items.NETHERITE_INGOT)
-                .addOptional(ResourceLocation.fromNamespaceAndPath("iceandfire", "dragonbone"));
+                .addOptional(Identifier.fromNamespaceAndPath("iceandfire", "dragonbone"));
 
         this.tag(ModTags.Items.DUO_BOSS_SOULS)
                 .add(ItemRegistry.LORD_SOUL_DAY_STALKER)
@@ -132,11 +132,11 @@ public class ItemTagsProvider extends FabricTagProvider.ItemTagProvider {
 
         this.tag(ModTags.Items.LOST_SOUL)
                 .add(ItemRegistry.LOST_SOUL)
-                .addOptional(ResourceLocation.fromNamespaceAndPath("terramity", "lost_soul"));
+                .addOptional(Identifier.fromNamespaceAndPath("terramity", "lost_soul"));
 
         this.tag(ModTags.Items.DEMON_HEARTS)
                 .add(ItemRegistry.DEMON_HEART)
-                .addOptional(ResourceLocation.fromNamespaceAndPath("bewitchment", "demon_heart"));
+                .addOptional(Identifier.fromNamespaceAndPath("bewitchment", "demon_heart"));
 
         this.tag(ModTags.Items.LOST_SOUL_REPAIR)
                 .add(ItemRegistry.SOUL_INGOT)

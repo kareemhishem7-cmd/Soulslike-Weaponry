@@ -1,9 +1,9 @@
 package net.soulsweaponry.client.renderer.entity.projectile;
 
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.entity.projectile.SilverBulletEntity;
 import com.geckolib.model.GeoModel;
 import com.geckolib.util.Color;
@@ -18,7 +18,7 @@ public abstract class BulletRenderer<T extends SilverBulletEntity> extends GeoPr
     }
 
     @Override
-    public RenderType getRenderType(T animatable, ResourceLocation texture, MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(T animatable, Identifier texture, MultiBufferSource bufferSource, float partialTick) {
         return RenderType.entityTranslucent(texture);
     }
 

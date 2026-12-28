@@ -8,7 +8,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -76,7 +76,7 @@ public class BigChungus extends TamableAnimal implements InventoryCarrier {
     private final SimpleContainer inventory = new SimpleContainer(1);
     private int maxTradeCount = 16;
     private float turnChance = 1f / this.maxTradeCount;
-    public static final ResourceKey<LootTable> CHUNGUS_TRADES = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "gameplay/chungus_bartering"));
+    public static final ResourceKey<LootTable> CHUNGUS_TRADES = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "gameplay/chungus_bartering"));
 
     public BigChungus(EntityType<? extends BigChungus> entityType, Level world) {
         super(entityType, world);

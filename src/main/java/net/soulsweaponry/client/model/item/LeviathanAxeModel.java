@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.item;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.axe.LeviathanAxe;
 import com.geckolib.model.GeoModel;
@@ -8,18 +8,18 @@ import com.geckolib.model.GeoModel;
 public class LeviathanAxeModel extends GeoModel<LeviathanAxe> {
 
     @Override
-    public ResourceLocation getAnimationResource(LeviathanAxe animatable) {
+    public Identifier getAnimationResource(LeviathanAxe animatable) {
         return null;
     }
 
     @Override
-    public ResourceLocation getModelResource(LeviathanAxe object) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/leviathan_axe.geo.json");
+    public Identifier getModelResource(LeviathanAxe object) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/leviathan_axe.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(LeviathanAxe object) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/item/leviathan_axe.png");
+    public Identifier getTextureResource(LeviathanAxe object) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/item/leviathan_axe.png");
     }
     
 }

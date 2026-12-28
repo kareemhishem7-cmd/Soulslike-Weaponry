@@ -6,7 +6,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -48,7 +48,7 @@ public class EffectRegistry {
             new DefaultStatusEffect(MobEffectCategory.BENEFICIAL, 0x020e78)
                     .addAttributeModifier(
                             Attributes.MOVEMENT_SPEED,
-                            ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "effect.shadow_step"), 0.30000000298023224,
+                            Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "effect.shadow_step"), 0.30000000298023224,
                             AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
                     ), "shadow_step"
     );
@@ -63,7 +63,7 @@ public class EffectRegistry {
             new DefaultStatusEffect(MobEffectCategory.BENEFICIAL, 0xcc3300)
                     .addAttributeModifier(
                             Attributes.ATTACK_DAMAGE,
-                            ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "effect.soul_of_cinder"), 2.0,
+                            Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "effect.soul_of_cinder"), 2.0,
                             AttributeModifier.Operation.ADD_VALUE
                     ), "soul_of_cinder"
     );
@@ -71,11 +71,11 @@ public class EffectRegistry {
             new DefaultStatusEffect(MobEffectCategory.BENEFICIAL, 0xff0000)
                     .addAttributeModifier(
                             Attributes.ATTACK_DAMAGE,
-                            ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "effect.exalted.strength"), 1.5f,
+                            Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "effect.exalted.strength"), 1.5f,
                             AttributeModifier.Operation.ADD_VALUE
                     ).addAttributeModifier(
                             Attributes.ATTACK_SPEED,
-                            ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "effect.exalted.haste"), 0.1F,
+                            Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "effect.exalted.haste"), 0.1F,
                             AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
                     )
             , "exalted"
@@ -127,11 +127,11 @@ public class EffectRegistry {
     }
 
     public static Holder<MobEffect> registerEffect(MobEffect effect, String name) {
-		return Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, name), effect);
+		return Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, name), effect);
 	}
 
     private static Holder<Potion> registerPotion(Potion potion, String name) {
-        return Registry.registerForHolder(BuiltInRegistries.POTION, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, name), potion);
+        return Registry.registerForHolder(BuiltInRegistries.POTION, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, name), potion);
     }
 
     static class DefaultStatusEffect extends MobEffect {

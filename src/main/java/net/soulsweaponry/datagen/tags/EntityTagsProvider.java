@@ -4,7 +4,7 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.EntityType;
 import net.soulsweaponry.registry.EntityRegistry;
@@ -51,9 +51,9 @@ public class EntityTagsProvider extends FabricTagProvider.EntityTypeTagProvider 
                 .add(EntityRegistry.RIME_SPECTRE);
         this.tag(ModTags.Entities.DRAGONS)
                 .add(EntityType.ENDER_DRAGON)
-                .addOptional(ResourceLocation.fromNamespaceAndPath("iceandfire", "ice_dragon"))
-                .addOptional(ResourceLocation.fromNamespaceAndPath("iceandfire", "fire_dragon"))
-                .addOptional(ResourceLocation.fromNamespaceAndPath("iceandfire", "lightning_dragon"));
+                .addOptional(Identifier.fromNamespaceAndPath("iceandfire", "ice_dragon"))
+                .addOptional(Identifier.fromNamespaceAndPath("iceandfire", "fire_dragon"))
+                .addOptional(Identifier.fromNamespaceAndPath("iceandfire", "lightning_dragon"));
         this.tag(EntityTypeTags.ARROWS)
                 .add(EntityRegistry.MOONLIGHT_ARROW)
                 .add(EntityRegistry.SILVER_ARROW)

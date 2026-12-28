@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.entity.mobs;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.entity.mobs.Moonknight;
@@ -13,19 +13,19 @@ import com.geckolib.model.data.EntityModelData;
 public class MoonknightModel extends GeoModel<Moonknight> {
 
     @Override
-    public ResourceLocation getAnimationResource(Moonknight animatable) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "animations/entity/moonknight.animation.json");
+    public Identifier getAnimationResource(Moonknight animatable) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "animations/entity/moonknight.animation.json");
     }
 
     @Override
-    public ResourceLocation getModelResource(Moonknight object) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/entity/moonknight.geo.json");
+    public Identifier getModelResource(Moonknight object) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/entity/moonknight.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(Moonknight object) {
+    public Identifier getTextureResource(Moonknight object) {
         String phase = object.isPhaseTwo() || object.initiatedPhaseTwo() ? "phase_2" : "phase_1";
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/moonknight/moonknight_" + phase + ".png");
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/moonknight/moonknight_" + phase + ".png");
     }
 
     @Override

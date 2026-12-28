@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public abstract class EffectHudOverlay implements HudRenderCallback {
 
@@ -38,7 +38,7 @@ public abstract class EffectHudOverlay implements HudRenderCallback {
         }
     }
 
-    public abstract ResourceLocation getTexture(LocalPlayer player);
+    public abstract Identifier getTexture(LocalPlayer player);
     public abstract int getBarPixelOffset(LocalPlayer player);
     public abstract boolean shouldShow(LocalPlayer player);
 

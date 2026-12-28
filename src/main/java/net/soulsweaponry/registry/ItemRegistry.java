@@ -1,6 +1,6 @@
 package net.soulsweaponry.registry;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
@@ -168,7 +168,7 @@ public class ItemRegistry {
     }
 
     public static <I extends Item> I registerItemRemovableRecipe(I item, String name, boolean removeRecipe, boolean fireproof) {
-        RecipeHandler.RECIPE_IDS.put(ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, name), removeRecipe);
+        RecipeHandler.RECIPE_IDS.put(Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, name), removeRecipe);
         return registerItem(item, name, fireproof);
     }
 

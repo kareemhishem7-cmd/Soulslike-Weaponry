@@ -4,7 +4,7 @@ import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -24,15 +24,15 @@ import java.util.Map;
 
 public class TrickWeaponUtil {
 
-    public static Map<ResourceLocation, ResourceLocation> itemMappings = new HashMap<>();
+    public static Map<Identifier, Identifier> itemMappings = new HashMap<>();
 
     public static void loadMappings(ResourceManager manager) {
         try {
             Gson gson = new Gson();
             Type type = new TypeToken<Map<String, Object>>() {}.getType();
-            Map<ResourceLocation, ResourceLocation> newMappings = new HashMap<>();
+            Map<Identifier, Identifier> newMappings = new HashMap<>();
             // Get all resources with the same path
-            List<Resource> resources = manager.getResourceStack(ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "trickweapons/item_mappings.json"));
+            List<Resource> resources = manager.getResourceStack(Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "trickweapons/item_mappings.json"));
             boolean shouldReplace = false;
             for (Resource resource : resources) {
                 try (var stream = resource.open(); InputStreamReader reader = new InputStreamReader(stream)) {
@@ -47,8 +47,8 @@ public class TrickWeaponUtil {
                         if ("replace".equals(entry.getKey())) continue;
                         String key = entry.getKey();
                         String value = entry.getValue().toString();
-                        ResourceLocation keyId = ResourceLocation.tryParse(key);
-                        ResourceLocation valueId = ResourceLocation.tryParse(value);
+                        Identifier keyId = Identifier.tryParse(key);
+                        Identifier valueId = Identifier.tryParse(value);
                         if (keyId != null && valueId != null) {
                             newMappings.put(keyId, valueId);
                         } else {
@@ -72,8 +72,8 @@ public class TrickWeaponUtil {
 
     @Nullable
     public static Item getMappedItem(Item heldItem) {
-        ResourceLocation heldItemId = BuiltInRegistries.ITEM.getKey(heldItem);
-        ResourceLocation itemId = itemMappings.get(heldItemId);
+        Identifier heldItemId = BuiltInRegistries.ITEM.getKey(heldItem);
+        Identifier itemId = itemMappings.get(heldItemId);
         if (itemId != null) {
             return BuiltInRegistries.ITEM.get(itemId);
         }
@@ -84,7 +84,7 @@ public class TrickWeaponUtil {
     public static Item getMappedItem(ItemStack heldStack) {
         String mapped = heldStack.get(ComponentRegistry.MAPPED_TRICK_WEAPON);
         if (mapped != null) {
-            return BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(mapped));
+            return BuiltInRegistries.ITEM.get(Identifier.tryParse(mapped));
         } else {
             return getMappedItem(heldStack.getItem());
         }

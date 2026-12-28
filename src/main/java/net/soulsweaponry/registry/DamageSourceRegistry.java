@@ -3,7 +3,7 @@ package net.soulsweaponry.registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.damagesource.DamageScaling;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -38,7 +38,7 @@ public class DamageSourceRegistry {
     }
 
     public static ResourceKey<DamageType> createType(String name) {
-        return ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, name));
+        return ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, name));
     }
 
     public static void bootstrap(BootstrapContext<DamageType> registerable) {

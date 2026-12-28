@@ -8,14 +8,14 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.soulsweaponry.client.model.entity.projectile.DragonslayerSwordspearModel;
 import net.soulsweaponry.client.registry.EntityModelLayerModRegistry;
 import net.soulsweaponry.entity.projectile.DragonslayerSwordspearEntity;
 
 public class DragonslayerSwordspearRenderer extends EntityRenderer<DragonslayerSwordspearEntity> {
-    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("soulsweapons","textures/entity/dragonslayer_swordspear.png");
+    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("soulsweapons","textures/entity/dragonslayer_swordspear.png");
     private final DragonslayerSwordspearModel model;
 
     public DragonslayerSwordspearRenderer(EntityRendererProvider.Context context) {
@@ -34,7 +34,7 @@ public class DragonslayerSwordspearRenderer extends EntityRenderer<DragonslayerS
     }
 
 	@Override
-	public ResourceLocation getTexture(DragonslayerSwordspearEntity entity) {
+	public Identifier getTexture(DragonslayerSwordspearEntity entity) {
 		return TEXTURE;
 	}
 }

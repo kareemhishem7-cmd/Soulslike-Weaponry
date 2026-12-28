@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -47,7 +47,7 @@ public class EntityLootTablesProvider extends SimpleFabricLootTableProvider {
                 lootPoolBuilder.add(LootItem.lootTableItem(item).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1))));
                 builder.withPool(lootPoolBuilder);
             }
-            ResourceLocation lootId = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "entities/" + id);
+            Identifier lootId = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "entities/" + id);
             ResourceKey<LootTable> lootKey = ResourceKey.create(Registries.LOOT_TABLE, lootId);
             lootTableBiConsumer.accept(lootKey, builder);
         }
@@ -185,7 +185,7 @@ public class EntityLootTablesProvider extends SimpleFabricLootTableProvider {
     }
 
     public static void registerEntityLootTable(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> lootTableBiConsumer, EntityType<?> entityType, LootTable.Builder lootTable) {
-        ResourceLocation lootId = entityType.getDefaultLootTable().location();
+        Identifier lootId = entityType.getDefaultLootTable().location();
         ResourceKey<LootTable> lootKey = ResourceKey.create(Registries.LOOT_TABLE, lootId);
         lootTableBiConsumer.accept(lootKey, lootTable);
     }

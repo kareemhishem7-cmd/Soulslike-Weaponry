@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.entity.projectile;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.entity.projectile.MoonlightProjectile;
 import com.geckolib.model.GeoModel;
@@ -8,18 +8,18 @@ import com.geckolib.model.GeoModel;
 public class MoonlightProjectileModel extends GeoModel<MoonlightProjectile> {
 
     @Override
-    public ResourceLocation getAnimationResource(MoonlightProjectile animatable) {
+    public Identifier getAnimationResource(MoonlightProjectile animatable) {
         return null;
     }
 
     @Override
-    public ResourceLocation getModelResource(MoonlightProjectile object) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/moonlight_projectile.geo.json");
+    public Identifier getModelResource(MoonlightProjectile object) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/moonlight_projectile.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(MoonlightProjectile object) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/moonlight_projectile.png");
+    public Identifier getTextureResource(MoonlightProjectile object) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/moonlight_projectile.png");
     }
     
 }

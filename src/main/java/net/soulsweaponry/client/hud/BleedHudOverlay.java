@@ -1,7 +1,7 @@
 package net.soulsweaponry.client.hud;
 
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.api.entitystats.EntityBleed;
@@ -10,10 +10,10 @@ import net.soulsweaponry.entitydata.BleedData;
 
 public class BleedHudOverlay extends EffectHudOverlay {
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/gui/bleed_bars.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/gui/bleed_bars.png");
 
     @Override
-    public ResourceLocation getTexture(LocalPlayer player) {
+    public Identifier getTexture(LocalPlayer player) {
         return TEXTURE;
     }
 

@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.client.gui.components.LerpingBossEvent;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.config.ClientConfig;
@@ -21,7 +21,7 @@ import java.util.UUID;
 
 public class TargetPostureHudOverlay implements HudRenderCallback {
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/gui/posture_bars_target.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/gui/posture_bars_target.png");
 
     @Override
     public void onHudRender(GuiGraphics drawContext, DeltaTracker renderTickCounter) {

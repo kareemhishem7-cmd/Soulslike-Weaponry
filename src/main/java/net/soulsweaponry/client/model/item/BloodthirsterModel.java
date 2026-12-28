@@ -1,6 +1,6 @@
 package net.soulsweaponry.client.model.item;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.sword.Bloodthirster;
 import com.geckolib.model.GeoModel;
@@ -8,17 +8,17 @@ import com.geckolib.model.GeoModel;
 public class BloodthirsterModel extends GeoModel<Bloodthirster> {
 
     @Override
-    public ResourceLocation getAnimationResource(Bloodthirster animatable) {
+    public Identifier getAnimationResource(Bloodthirster animatable) {
         return null;
     }
 
     @Override
-    public ResourceLocation getModelResource(Bloodthirster object) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/bloodthirster.geo.json");
+    public Identifier getModelResource(Bloodthirster object) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/bloodthirster.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(Bloodthirster object) {
-        return ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/item/bloodthirster_textures.png");
+    public Identifier getTextureResource(Bloodthirster object) {
+        return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/item/bloodthirster_textures.png");
     }
 }

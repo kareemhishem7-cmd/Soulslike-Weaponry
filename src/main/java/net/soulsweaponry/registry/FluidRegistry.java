@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.minecraft.core.Registry;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -47,7 +47,7 @@ public class FluidRegistry {
     }
 
     public static FlowingFluid registerFluid(String id, FlowingFluid fluid) {
-        return Registry.register(BuiltInRegistries.FLUID, ResourceLocation.fromNamespaceAndPath(SoulsWeaponry.ModId, id), fluid);
+        return Registry.register(BuiltInRegistries.FLUID, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, id), fluid);
     }
 
     public static void registerCauldronBehavior() {
