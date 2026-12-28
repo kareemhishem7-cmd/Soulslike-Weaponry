@@ -3,18 +3,17 @@ package net.soulsweaponry.client.particles;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class FadingParticle extends TextureSheetParticle {
+public class FadingParticle extends SingleQuadParticle {
 
     private final SpriteSet spriteProvider;
 
     public FadingParticle(ClientLevel world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteSet spriteProvider) {
-        super(world, x, y, z, velocityX, velocityY, velocityZ);
+        super(world, x, y, z, velocityX, velocityY, velocityZ, spriteProvider.first());
         this.friction = 0.96F;
         this.speedUpWhenYMotionIsBlocked = true;
         this.spriteProvider = spriteProvider;
@@ -24,8 +23,8 @@ public class FadingParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     @Override
@@ -39,7 +38,6 @@ public class FadingParticle extends TextureSheetParticle {
         if (j > 240) {
             j = 240;
         }
-
         return j | k << 16;
     }
 

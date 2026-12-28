@@ -9,6 +9,6 @@ public class MjolnirProjectileRenderer extends GeoProjectileRenderer<MjolnirProj
 
     public MjolnirProjectileRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new MjolnirProjectileModel());
-        addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        withRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 }

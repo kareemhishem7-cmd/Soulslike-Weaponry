@@ -3,15 +3,19 @@ package net.soulsweaponry.client.particles;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.*;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 
-public class CyanSweepAttackParticle extends TextureSheetParticle {
+public class CyanSweepAttackParticle extends SingleQuadParticle {
 
     private final SpriteSet spriteProvider;
 
     public CyanSweepAttackParticle(ClientLevel world, double x, double y, double z, double d, SpriteSet spriteProvider) {
-        super(world, x, y, z, 0.0, 0.0, 0.0);
+        super(world, x, y, z, 0.0, 0.0, 0.0, spriteProvider.first());
         this.spriteProvider = spriteProvider;
         this.lifetime = 4;
         float f = this.random.nextFloat() * 0.6F + 0.4F;
@@ -41,8 +45,8 @@ public class CyanSweepAttackParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_LIT;
+    protected SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -53,7 +57,8 @@ public class CyanSweepAttackParticle extends TextureSheetParticle {
             this.spriteProvider = spriteProvider;
         }
 
-        public Particle createParticle(SimpleParticleType simpleParticleType, ClientLevel clientWorld, double d, double e, double f, double g, double h, double i) {
+        @Override
+        public Particle createParticle(SimpleParticleType simpleParticleType, ClientLevel clientWorld, double d, double e, double f, double g, double h, double i, RandomSource random) {
             return new CyanSweepAttackParticle(clientWorld, d, e, f, g, this.spriteProvider);
         }
     }
