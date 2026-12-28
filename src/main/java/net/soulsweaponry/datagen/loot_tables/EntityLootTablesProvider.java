@@ -1,7 +1,7 @@
 package net.soulsweaponry.datagen.loot_tables;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -27,13 +27,13 @@ import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 
-public class EntityLootTablesProvider extends SimpleFabricLootTableProvider {
+public class EntityLootTablesProvider extends SimpleFabricLootTableSubProvider {
 
     public static final HashMap<String, ArrayList<Item>> BOSS_DROPS = new HashMap<>();
 
     private final HolderLookup.Provider registryLookup;
 
-    public EntityLootTablesProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
+    public EntityLootTablesProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(output, registryLookup, LootContextParamSets.ENTITY);
         this.registryLookup = registryLookup.join();
     }

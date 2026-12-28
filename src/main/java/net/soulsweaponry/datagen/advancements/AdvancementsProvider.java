@@ -1,6 +1,6 @@
 package net.soulsweaponry.datagen.advancements;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricAdvancementProvider;
 import net.minecraft.advancement.*;
 import net.minecraft.advancement.criterion.*;
@@ -43,7 +43,7 @@ public class AdvancementsProvider extends FabricAdvancementProvider {
     public static final List<Item> ALL_WEAPONS = new ArrayList<>();
     public static final List<Item> ALL_GUNS = new ArrayList<>();
 
-    public AdvancementsProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
+    public AdvancementsProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(output, registryLookup);
     }
 

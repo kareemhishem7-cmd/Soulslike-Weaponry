@@ -1,7 +1,7 @@
 package net.soulsweaponry.datagen.tags;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.Identifier;
@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-public class ItemTagsProvider extends FabricTagProvider.ItemTagProvider {
+public class ItemTagsProvider extends FabricTagsProvider.ItemTagProvider {
 
     /**
      * Items in this list will be added to tags so that they are enchanted properly due to new enchanting system
@@ -34,7 +34,7 @@ public class ItemTagsProvider extends FabricTagProvider.ItemTagProvider {
     public static final List<Item> HEAVY_WEAPONS = new ArrayList<>();
     public static final List<Item> SOUL_HARVESTING_WEAPONS = new ArrayList<>();
 
-    public ItemTagsProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> completableFuture) {
+    public ItemTagsProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> completableFuture) {
         super(output, completableFuture);
     }
 

@@ -1,6 +1,6 @@
 package net.soulsweaponry.datagen.recipe;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.core.HolderLookup;
@@ -20,7 +20,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class WeaponRecipeProvider extends FabricRecipeProvider {
 
-    public WeaponRecipeProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+    public WeaponRecipeProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);
     }
 

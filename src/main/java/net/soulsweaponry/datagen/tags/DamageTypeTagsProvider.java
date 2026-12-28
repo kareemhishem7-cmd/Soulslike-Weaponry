@@ -1,7 +1,7 @@
 package net.soulsweaponry.datagen.tags;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.DamageTypeTags;
@@ -10,9 +10,9 @@ import net.soulsweaponry.registry.DamageSourceRegistry;
 
 import java.util.concurrent.CompletableFuture;
 
-public class DamageTypeTagsProvider extends FabricTagProvider<DamageType> {
+public class DamageTypeTagsProvider extends FabricTagsProvider<DamageType> {
 
-    public DamageTypeTagsProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+    public DamageTypeTagsProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, Registries.DAMAGE_TYPE, registriesFuture);
     }
 

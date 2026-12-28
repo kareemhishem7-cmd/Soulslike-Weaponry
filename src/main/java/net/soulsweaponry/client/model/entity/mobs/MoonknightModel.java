@@ -4,7 +4,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.entity.mobs.Moonknight;
-import com.geckolib.animation.AnimationTest;
+import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.cache.model.GeoBone;
 import com.geckolib.constant.DataTickets;

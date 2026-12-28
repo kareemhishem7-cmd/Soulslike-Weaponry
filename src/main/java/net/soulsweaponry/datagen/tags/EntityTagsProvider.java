@@ -1,7 +1,7 @@
 package net.soulsweaponry.datagen.tags;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.Identifier;
@@ -12,9 +12,9 @@ import net.soulsweaponry.util.ModTags;
 
 import java.util.concurrent.CompletableFuture;
 
-public class EntityTagsProvider extends FabricTagProvider.EntityTypeTagProvider {
+public class EntityTagsProvider extends FabricTagsProvider.EntityTypeTagProvider {
 
-    public EntityTagsProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> completableFuture) {
+    public EntityTagsProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> completableFuture) {
         super(output, completableFuture);
     }
 

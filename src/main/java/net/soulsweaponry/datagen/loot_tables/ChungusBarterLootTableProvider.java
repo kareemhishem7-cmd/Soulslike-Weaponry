@@ -1,10 +1,10 @@
 package net.soulsweaponry.datagen.loot_tables;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.loot.function.*;
+import net.minecraft.world.level.storage.loot.functions.*;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
@@ -32,11 +32,11 @@ import net.soulsweaponry.registry.WeaponRegistry;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 
-public class ChungusBarterLootTableProvider extends SimpleFabricLootTableProvider {
+public class ChungusBarterLootTableProvider extends SimpleFabricLootTableSubProvider {
 
     private final HolderLookup.Provider registryLookup;
 
-    public ChungusBarterLootTableProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
+    public ChungusBarterLootTableProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(output, registryLookup, LootContextParamSets.PIGLIN_BARTER);
         this.registryLookup = registryLookup.join();
     }

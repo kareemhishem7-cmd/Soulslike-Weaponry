@@ -1,7 +1,7 @@
 package net.soulsweaponry.datagen.tags;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
@@ -11,9 +11,9 @@ import net.soulsweaponry.util.ModTags;
 
 import java.util.concurrent.CompletableFuture;
 
-public class StatusEffectTagProvider extends FabricTagProvider<MobEffect> {
+public class StatusEffectTagProvider extends FabricTagsProvider<MobEffect> {
 
-    public StatusEffectTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+    public StatusEffectTagProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, Registries.MOB_EFFECT, registriesFuture);
     }
 
