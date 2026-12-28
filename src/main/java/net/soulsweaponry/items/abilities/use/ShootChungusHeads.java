@@ -3,7 +3,7 @@ package net.soulsweaponry.items.abilities.use;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -18,7 +18,7 @@ import java.util.List;
 public record ShootChungusHeads(double speed, int ticksBeforeExplode, int cooldown) implements IAbility {
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand, ItemStack stack) {
         PrimedTnt tnt = EntityRegistry.CHUNGUS_HEAD.create(world);
         assert tnt != null;
         tnt.setPosRaw(user.getX(), user.getEyeY() - 0.4f, user.getZ());
@@ -33,7 +33,7 @@ public record ShootChungusHeads(double speed, int ticksBeforeExplode, int cooldo
         world.addFreshEntity(tnt);
         this.applyItemCooldown(stack.getItem(), user, this.cooldown);
         stack.hurtAndBreak(3, user, WeaponUtil.getActiveHandSlot(user));
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.SUCCESS;
     }
 
     @Override

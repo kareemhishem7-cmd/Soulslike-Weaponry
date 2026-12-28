@@ -66,11 +66,11 @@ public class WarmthEntity extends TamableAnimal implements GeoEntity {
                 entity -> this.isTame() && entity instanceof Enemy && !(entity instanceof Creeper) && !this.isAlliedTo(entity)));
     }
 
-    private PlayState attacks(AnimationState<?> state) {
+    private PlayState attacks(AnimationTest<?> state) {
         switch (this.getState()) {
-            case 1 -> state.getController().setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.LOOP));
-            case 2 -> state.getController().setAnimation(RawAnimation.begin().then("buff", Animation.LoopType.LOOP));
-            default -> state.getController().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+            case 1 -> state.controller().setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.LOOP));
+            case 2 -> state.controller().setAnimation(RawAnimation.begin().then("buff", Animation.LoopType.LOOP));
+            default -> state.controller().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
         }
         return PlayState.CONTINUE;
     }
@@ -121,7 +121,7 @@ public class WarmthEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "attacks", 0, this::attacks));
+        controllerRegistrar.add(new AnimationController<>("attacks", 0, this::attacks));
     }
 
     @Override

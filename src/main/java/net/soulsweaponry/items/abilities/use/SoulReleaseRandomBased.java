@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.TamableAnimal;
@@ -33,7 +33,7 @@ public record SoulReleaseRandomBased(
 ) implements ISoulHarvest, ISummonAlliesAbility {
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand, ItemStack stack) {
         int power = user.isCreative() ? this.soulCost : this.getSouls(stack);
         if (power >= this.soulCost && world instanceof ServerLevel serverWorld && this.canSummonEntity(serverWorld, user, this.getSummonsListId())) {
             Vec3 vecBlocksAway = user.getLookAngle().scale(3).add(user.position());
@@ -56,10 +56,10 @@ public record SoulReleaseRandomBased(
                 }
                 world.playSound(null, on, SoundRegistry.NIGHTFALL_SPAWN_EVENT, SoundSource.PLAYERS, 0.75f, 1f);
                 ParticleHandler.particleOutburstMap(world, 50, vecBlocksAway.x(), vecBlocksAway.y(), vecBlocksAway.z(), ParticleEvents.SOUL_RUPTURE_MAP, 1f);
-                return InteractionResultHolder.sidedSuccess(stack, true);
+                return InteractionResult.SUCCESS;
             }
         }
-        return InteractionResultHolder.fail(stack);
+        return InteractionResult.FAIL;
     }
 
     @Override

@@ -397,10 +397,10 @@ public class Moonknight extends BossEntity implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<Moonknight> main = new AnimationController<>(this, "main", 0, this::mainAnimations);
-        AnimationController<Moonknight> cape = new AnimationController<>(this, "cape", 0, this::cape);
-        AnimationController<Moonknight> phase = new AnimationController<>(this, "phase", 0, this::phase);
-        AnimationController<Moonknight> heart = new AnimationController<>(this, "heart", 0, this::heart);
+        AnimationController<Moonknight> main = new AnimationController<>("main", 0, this::mainAnimations);
+        AnimationController<Moonknight> cape = new AnimationController<>("cape", 0, this::cape);
+        AnimationController<Moonknight> phase = new AnimationController<>("phase", 0, this::phase);
+        AnimationController<Moonknight> heart = new AnimationController<>("heart", 0, this::heart);
         controllers.add(main);
         controllers.add(cape);
         controllers.add(phase);
@@ -454,79 +454,79 @@ public class Moonknight extends BossEntity implements GeoEntity {
         builder.define(INITIATED_PHASE_2, false);
     }
 
-    private PlayState heart(AnimationState<?> state) {
-        state.getController().setAnimation(RawAnimation.begin().thenPlay("idle_heart"));
+    private PlayState heart(AnimationTest<?> state) {
+        state.controller().setAnimation(RawAnimation.begin().thenPlay("idle_heart"));
         return PlayState.CONTINUE;
     }
 
-    private PlayState phase(AnimationState<?> state) {
+    private PlayState phase(AnimationTest<?> state) {
         if (this.isInitiatingPhaseTwo()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
         } else if (this.isPhaseTwo()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("phase_2"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("phase_2"));
         } else {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("phase_1"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("phase_1"));
         }
         return PlayState.CONTINUE;
     }
 
-    private PlayState cape(AnimationState<?> state) {
-        state.getController().setAnimation(RawAnimation.begin().thenPlay("idle_cape"));
+    private PlayState cape(AnimationTest<?> state) {
+        state.controller().setAnimation(RawAnimation.begin().thenPlay("idle_cape"));
         return PlayState.CONTINUE;
     }
 
-    private PlayState mainAnimations(AnimationState<?> state) {
+    private PlayState mainAnimations(AnimationTest<?> state) {
         if (this.isDeadOrDying()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("death_phase_2"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("death_phase_2"));
         } else if (this.isSpawning()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("spawn_phase_1"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("spawn_phase_1"));
         } else if (this.isInitiatingPhaseTwo()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("initiate_phase_2"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("initiate_phase_2"));
         } else {
             if (this.isPhaseTwo()) {
                 switch (this.getPhaseTwoAttack()) {
                     case BLINDING_LIGHT ->
-                            state.getController().setAnimation(RawAnimation.begin().thenPlay("blinding_light"));
+                            state.controller().setAnimation(RawAnimation.begin().thenPlay("blinding_light"));
                     case CORE_BEAM ->
-                            state.getController().setAnimation(RawAnimation.begin().thenPlay("core_beam_phase_2"));
+                            state.controller().setAnimation(RawAnimation.begin().thenPlay("core_beam_phase_2"));
                     case IDLE -> {
                         if (this.isAggressive()) {
-                            state.getController().setAnimation(RawAnimation.begin().thenPlay("walk"));
+                            state.controller().setAnimation(RawAnimation.begin().thenPlay("walk"));
                         } else {
-                            state.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+                            state.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
                         }
                     }
                     case MOONFALL ->
-                            state.getController().setAnimation(RawAnimation.begin().thenPlay("obliterate_phase_2"));
+                            state.controller().setAnimation(RawAnimation.begin().thenPlay("obliterate_phase_2"));
                     case MOONVEIL ->
-                            state.getController().setAnimation(RawAnimation.begin().thenPlay("moon_explosion_phase_2"));
+                            state.controller().setAnimation(RawAnimation.begin().thenPlay("moon_explosion_phase_2"));
                     case SWORD_OF_LIGHT ->
-                            state.getController().setAnimation(RawAnimation.begin().thenPlay("sword_of_light_phase_2"));
-                    case THRUST -> state.getController().setAnimation(RawAnimation.begin().thenPlay("thrust_phase_2"));
-                    case RUPTURE -> state.getController().setAnimation(RawAnimation.begin().thenPlay("rupture_phase_2"));
-                    case HEAVY_SWING -> state.getController().setAnimation(RawAnimation.begin().thenPlay("heavy_swing_phase_2"));
-                    case UNBREAKABLE -> state.getController().setAnimation(RawAnimation.begin().thenPlay("unbreakable"));
+                            state.controller().setAnimation(RawAnimation.begin().thenPlay("sword_of_light_phase_2"));
+                    case THRUST -> state.controller().setAnimation(RawAnimation.begin().thenPlay("thrust_phase_2"));
+                    case RUPTURE -> state.controller().setAnimation(RawAnimation.begin().thenPlay("rupture_phase_2"));
+                    case HEAVY_SWING -> state.controller().setAnimation(RawAnimation.begin().thenPlay("heavy_swing_phase_2"));
+                    case UNBREAKABLE -> state.controller().setAnimation(RawAnimation.begin().thenPlay("unbreakable"));
                 }
             } else {
                 switch (this.getPhaseOneAttack()) {
                     case BLINDING_LIGHT ->
-                            state.getController().setAnimation(RawAnimation.begin().thenPlay("blinding_light"));
+                            state.controller().setAnimation(RawAnimation.begin().thenPlay("blinding_light"));
                     case IDLE -> {
                         if (this.isAggressive()) {
-                            state.getController().setAnimation(RawAnimation.begin().thenPlay("walk"));
+                            state.controller().setAnimation(RawAnimation.begin().thenPlay("walk"));
                         } else {
-                            state.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+                            state.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
                         }
                     }
                     case MACE_OF_SPADES ->
-                            state.getController().setAnimation(RawAnimation.begin().thenPlay("mace_of_spades_phase_1"));
+                            state.controller().setAnimation(RawAnimation.begin().thenPlay("mace_of_spades_phase_1"));
                     case OBLITERATE ->
-                            state.getController().setAnimation(RawAnimation.begin().thenPlay("obliterate_phase_1"));
+                            state.controller().setAnimation(RawAnimation.begin().thenPlay("obliterate_phase_1"));
                     case RUPTURE ->
-                            state.getController().setAnimation(RawAnimation.begin().thenPlay("rupture_phase_1"));
+                            state.controller().setAnimation(RawAnimation.begin().thenPlay("rupture_phase_1"));
                     case SUMMON ->
-                            state.getController().setAnimation(RawAnimation.begin().thenPlay("summon_warriors_phase_1"));
-                    case UNBREAKABLE -> state.getController().setAnimation(RawAnimation.begin().thenPlay("unbreakable"));
+                            state.controller().setAnimation(RawAnimation.begin().thenPlay("summon_warriors_phase_1"));
+                    case UNBREAKABLE -> state.controller().setAnimation(RawAnimation.begin().thenPlay("unbreakable"));
                 }
             }
         }

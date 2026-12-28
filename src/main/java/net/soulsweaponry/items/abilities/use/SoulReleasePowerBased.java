@@ -4,7 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -49,15 +49,15 @@ public record SoulReleasePowerBased(int maxSummons, String summonListId, Navigab
 ) implements ISoulHarvest, ISummonAlliesAbility {
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand, ItemStack stack) {
+    public InteractionResult use(Level world, Player player, InteractionHand hand, ItemStack stack) {
         int power = player.isCreative() ? this.entityPowerMap.lastKey() : this.getSouls(stack);
         if (entityPowerMap.isEmpty() || power < entityPowerMap.firstKey()) {
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
         boolean sneaking = player.isShiftKeyDown();
         Map.Entry<Integer, EntityType<?>> chosen = sneaking ? secondBestEntry(power) : bestEntry(power);
         if (chosen == null) {
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
         EntityType<?> type = chosen.getValue();
         int cost = chosen.getKey();
@@ -78,7 +78,7 @@ public record SoulReleasePowerBased(int maxSummons, String summonListId, Navigab
             }
         }
         stack.hurtAndBreak(3, player, LivingEntity.getSlotForHand(hand));
-        return InteractionResultHolder.sidedSuccess(stack, true);
+        return InteractionResult.SUCCESS;
     }
 
     /**

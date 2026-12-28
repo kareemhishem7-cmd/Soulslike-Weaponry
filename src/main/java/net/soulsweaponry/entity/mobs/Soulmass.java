@@ -72,23 +72,23 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
         this.xpReward = 30;
     }
 
-    private PlayState predicate(AnimationState<?> state) {
+    private PlayState predicate(AnimationTest<?> state) {
         if (this.getSacrifice()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("sacrifice"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("sacrifice"));
         } else if (this.getStartBeam()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("start_beam"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("start_beam"));
         } else if (this.isShiftKeyDown()) {
-            state.getController().setAnimation(RawAnimation.begin().then("start_beam", Animation.LoopType.HOLD_ON_LAST_FRAME));
+            state.controller().setAnimation(RawAnimation.begin().then("start_beam", Animation.LoopType.HOLD_ON_LAST_FRAME));
         } else if (this.getStopBeam()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("stop_beam"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("stop_beam"));
         } else if (this.getBeaming()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("beaming"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("beaming"));
         } else if (this.getClap()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("clap"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("clap"));
         } else if (this.getSmash()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("smash_ground"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("smash_ground"));
         } else {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
         }
         
         return PlayState.CONTINUE;
@@ -540,7 +540,7 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
     public void initEquip() {}
 
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0, this::predicate));
+        controllers.add(new AnimationController<>("controller", 0, this::predicate));
     }
 
     @Override

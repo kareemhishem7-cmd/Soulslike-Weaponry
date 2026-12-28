@@ -68,39 +68,39 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
     private static final EntityDataAccessor<BlockPos> POS = SynchedEntityData.defineId(DraugrBoss.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Integer> SAME_WEAPON_COUNT = SynchedEntityData.defineId(DraugrBoss.class, EntityDataSerializers.INT);
 
-    private PlayState attackAnimations(AnimationState<?> event) {
+    private PlayState attackAnimations(AnimationTest<?> event) {
         if (this.isPostureBroken()) {
-            event.getController().setAnimation(RawAnimation.begin().then("posture_break", Animation.LoopType.HOLD_ON_LAST_FRAME));
+            event.controller().setAnimation(RawAnimation.begin().then("posture_break", Animation.LoopType.HOLD_ON_LAST_FRAME));
         } else {
             switch (this.getState()) {
                 case IDLE -> {
                     if (this.isShielding()) {
                         if (event.isMoving()) {
-                            event.getController().setAnimation(RawAnimation.begin().then("block_stance", Animation.LoopType.LOOP));
+                            event.controller().setAnimation(RawAnimation.begin().then("block_stance", Animation.LoopType.LOOP));
                         } else {
-                            event.getController().setAnimation(RawAnimation.begin().then("idle_block", Animation.LoopType.LOOP));
+                            event.controller().setAnimation(RawAnimation.begin().then("idle_block", Animation.LoopType.LOOP));
                         }
                     } else {
                         if (event.isMoving()) {
-                            event.getController().setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
+                            event.controller().setAnimation(RawAnimation.begin().then("walk", Animation.LoopType.LOOP));
                         } else {
-                            event.getController().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+                            event.controller().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
                         }
                     }
                 }
-                case SPAWN -> event.getController().setAnimation(RawAnimation.begin().then("spawn", Animation.LoopType.HOLD_ON_LAST_FRAME));
-                case DEATH -> event.getController().setAnimation(RawAnimation.begin().then("death", Animation.LoopType.HOLD_ON_LAST_FRAME));
-                case COUNTER -> event.getController().setAnimation(RawAnimation.begin().then("counter", Animation.LoopType.HOLD_ON_LAST_FRAME));
-                case SHIELD_BASH -> event.getController().setAnimation(RawAnimation.begin().then("shield_bash", Animation.LoopType.HOLD_ON_LAST_FRAME));
-                case SHIELD_VAULT -> event.getController().setAnimation(RawAnimation.begin().then("shield_vault", Animation.LoopType.HOLD_ON_LAST_FRAME));
-                case SWIPES -> event.getController().setAnimation(RawAnimation.begin().then("swipes", Animation.LoopType.HOLD_ON_LAST_FRAME));
-                case BACKSTEP -> event.getController().setAnimation(RawAnimation.begin().then("backstep_block", Animation.LoopType.HOLD_ON_LAST_FRAME));
-                case HEAVY -> event.getController().setAnimation(RawAnimation.begin().then("charged_attack", Animation.LoopType.HOLD_ON_LAST_FRAME));
-                case GROUND_SLAM -> event.getController().setAnimation(RawAnimation.begin().then("ground_slam", Animation.LoopType.HOLD_ON_LAST_FRAME));
-                case PARRY -> event.getController().setAnimation(RawAnimation.begin().then("parry", Animation.LoopType.HOLD_ON_LAST_FRAME));
-                case BATTLE_CRY -> event.getController().setAnimation(RawAnimation.begin().then("battle_cry", Animation.LoopType.HOLD_ON_LAST_FRAME));
-                case LEAP -> event.getController().setAnimation(RawAnimation.begin().then("sword_leap", Animation.LoopType.HOLD_ON_LAST_FRAME));
-                case RUN_THRUST -> event.getController().setAnimation(RawAnimation.begin().then("thrust_run", Animation.LoopType.HOLD_ON_LAST_FRAME));
+                case SPAWN -> event.controller().setAnimation(RawAnimation.begin().then("spawn", Animation.LoopType.HOLD_ON_LAST_FRAME));
+                case DEATH -> event.controller().setAnimation(RawAnimation.begin().then("death", Animation.LoopType.HOLD_ON_LAST_FRAME));
+                case COUNTER -> event.controller().setAnimation(RawAnimation.begin().then("counter", Animation.LoopType.HOLD_ON_LAST_FRAME));
+                case SHIELD_BASH -> event.controller().setAnimation(RawAnimation.begin().then("shield_bash", Animation.LoopType.HOLD_ON_LAST_FRAME));
+                case SHIELD_VAULT -> event.controller().setAnimation(RawAnimation.begin().then("shield_vault", Animation.LoopType.HOLD_ON_LAST_FRAME));
+                case SWIPES -> event.controller().setAnimation(RawAnimation.begin().then("swipes", Animation.LoopType.HOLD_ON_LAST_FRAME));
+                case BACKSTEP -> event.controller().setAnimation(RawAnimation.begin().then("backstep_block", Animation.LoopType.HOLD_ON_LAST_FRAME));
+                case HEAVY -> event.controller().setAnimation(RawAnimation.begin().then("charged_attack", Animation.LoopType.HOLD_ON_LAST_FRAME));
+                case GROUND_SLAM -> event.controller().setAnimation(RawAnimation.begin().then("ground_slam", Animation.LoopType.HOLD_ON_LAST_FRAME));
+                case PARRY -> event.controller().setAnimation(RawAnimation.begin().then("parry", Animation.LoopType.HOLD_ON_LAST_FRAME));
+                case BATTLE_CRY -> event.controller().setAnimation(RawAnimation.begin().then("battle_cry", Animation.LoopType.HOLD_ON_LAST_FRAME));
+                case LEAP -> event.controller().setAnimation(RawAnimation.begin().then("sword_leap", Animation.LoopType.HOLD_ON_LAST_FRAME));
+                case RUN_THRUST -> event.controller().setAnimation(RawAnimation.begin().then("thrust_run", Animation.LoopType.HOLD_ON_LAST_FRAME));
             }
         }
         return PlayState.CONTINUE;
@@ -392,7 +392,7 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0, this::attackAnimations));
+        controllers.add(new AnimationController<>("controller", 0, this::attackAnimations));
     }
 
     @Override

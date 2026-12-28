@@ -4,7 +4,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
@@ -21,10 +21,10 @@ public class BloodVial extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
         ItemStack stack = user.getItemInHand(hand);
         if (user.getHealth() == user.getMaxHealth()) {
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
         user.heal(this.getHeal());
         user.addEffect(new MobEffectInstance(MobEffects.REGENERATION, this.getRegenDuration(), this.getRegenAmp()));
@@ -34,7 +34,7 @@ public class BloodVial extends Item {
             stack.shrink(1);
         }
         world.playSound(null, user.blockPosition(), SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 1f, 1f);
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.SUCCESS;
     }
 
     public float getHeal() {

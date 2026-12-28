@@ -60,15 +60,15 @@ public class WitheredDemon extends Monster implements GeoEntity, IAnimatedDeath 
         this.xpReward = 20;
     }
 
-    private PlayState predicate(AnimationState<?> state) {
+    private PlayState predicate(AnimationTest<?> state) {
         if (this.getDeath()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("death"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("death"));
         } else if (this.getSwingArm()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("attack"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("attack"));
         } else if (this.isAggressive()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("walk"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("walk"));
         } else {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
         }
         
         return PlayState.CONTINUE;
@@ -98,7 +98,7 @@ public class WitheredDemon extends Monster implements GeoEntity, IAnimatedDeath 
     }
 
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0, this::predicate));
+        controllers.add(new AnimationController<>("controller", 0, this::predicate));
     }
 
     public boolean fireImmune() {

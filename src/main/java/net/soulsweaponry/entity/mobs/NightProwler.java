@@ -108,86 +108,86 @@ public class NightProwler extends BossEntity implements GeoEntity {
         this.entityData.set(INITIATING_PHASE_2, bl);
     }
 
-    private PlayState attacks(AnimationState<?> state) {
+    private PlayState attacks(AnimationTest<?> state) {
         if (this.isDeadOrDying()) return PlayState.STOP;
         if (this.isInitiatingPhaseTwo()) {
-            state.getController().setAnimation(RawAnimation.begin().then("start_phase_2", Animation.LoopType.PLAY_ONCE));
+            state.controller().setAnimation(RawAnimation.begin().then("start_phase_2", Animation.LoopType.PLAY_ONCE));
             return PlayState.CONTINUE;
         } else if (this.isSpawning()) {
-            state.getController().setAnimation(RawAnimation.begin().then("spawn_1", Animation.LoopType.PLAY_ONCE));
+            state.controller().setAnimation(RawAnimation.begin().then("spawn_1", Animation.LoopType.PLAY_ONCE));
         } else {
             if (!this.isPhaseTwo()) {
                 switch (this.getAttackAnimation()) {
-                    case TRINITY -> state.getController().setAnimation(RawAnimation.begin().then("trinity_1", Animation.LoopType.LOOP));
-                    case REAPING_SLASH -> state.getController().setAnimation(RawAnimation.begin().then("reaping_slash_1", Animation.LoopType.LOOP));
-                    case NIGHTS_EMBRACE -> state.getController().setAnimation(RawAnimation.begin().then("nights_embrace_1", Animation.LoopType.LOOP));
-                    case RIPPLE_FANG -> state.getController().setAnimation(RawAnimation.begin().then("ripple_fang_1", Animation.LoopType.LOOP));
-                    case BLADES_REACH -> state.getController().setAnimation(RawAnimation.begin().then("blades_reach_1", Animation.LoopType.LOOP));
-                    case SOUL_REAPER -> state.getController().setAnimation(RawAnimation.begin().then("soul_reaper_1", Animation.LoopType.LOOP));
-                    case DIMINISHING_LIGHT -> state.getController().setAnimation(RawAnimation.begin().then("diminishing_light_1", Animation.LoopType.LOOP));
-                    case DARKNESS_RISE -> state.getController().setAnimation(RawAnimation.begin().then("darkness_rise_1", Animation.LoopType.LOOP));
-                    case ENGULF -> state.getController().setAnimation(RawAnimation.begin().then("engulf_1", Animation.LoopType.LOOP));
-                    case BLACKFLAME_SNAKE -> state.getController().setAnimation(RawAnimation.begin().then("blackflame_snake_1", Animation.LoopType.LOOP));
-                    case DEATHBRINGERS_GRASP -> state.getController().setAnimation(RawAnimation.begin().then("deaths_grasp_1", Animation.LoopType.LOOP));
-                    default -> state.getController().setAnimation(RawAnimation.begin().then("empty_1", Animation.LoopType.LOOP));
+                    case TRINITY -> state.controller().setAnimation(RawAnimation.begin().then("trinity_1", Animation.LoopType.LOOP));
+                    case REAPING_SLASH -> state.controller().setAnimation(RawAnimation.begin().then("reaping_slash_1", Animation.LoopType.LOOP));
+                    case NIGHTS_EMBRACE -> state.controller().setAnimation(RawAnimation.begin().then("nights_embrace_1", Animation.LoopType.LOOP));
+                    case RIPPLE_FANG -> state.controller().setAnimation(RawAnimation.begin().then("ripple_fang_1", Animation.LoopType.LOOP));
+                    case BLADES_REACH -> state.controller().setAnimation(RawAnimation.begin().then("blades_reach_1", Animation.LoopType.LOOP));
+                    case SOUL_REAPER -> state.controller().setAnimation(RawAnimation.begin().then("soul_reaper_1", Animation.LoopType.LOOP));
+                    case DIMINISHING_LIGHT -> state.controller().setAnimation(RawAnimation.begin().then("diminishing_light_1", Animation.LoopType.LOOP));
+                    case DARKNESS_RISE -> state.controller().setAnimation(RawAnimation.begin().then("darkness_rise_1", Animation.LoopType.LOOP));
+                    case ENGULF -> state.controller().setAnimation(RawAnimation.begin().then("engulf_1", Animation.LoopType.LOOP));
+                    case BLACKFLAME_SNAKE -> state.controller().setAnimation(RawAnimation.begin().then("blackflame_snake_1", Animation.LoopType.LOOP));
+                    case DEATHBRINGERS_GRASP -> state.controller().setAnimation(RawAnimation.begin().then("deaths_grasp_1", Animation.LoopType.LOOP));
+                    default -> state.controller().setAnimation(RawAnimation.begin().then("empty_1", Animation.LoopType.LOOP));
                 }
             } else {
                 switch (this.getAttackAnimation()) {
-                    case TRINITY -> state.getController().setAnimation(RawAnimation.begin().then("trinity_2", Animation.LoopType.LOOP));
-                    case NIGHTS_EMBRACE -> state.getController().setAnimation(RawAnimation.begin().then("nights_embrace_2", Animation.LoopType.LOOP));
-                    case RIPPLE_FANG -> state.getController().setAnimation(RawAnimation.begin().then("ripple_fang_2", Animation.LoopType.LOOP));
-                    case BLADES_REACH -> state.getController().setAnimation(RawAnimation.begin().then("blades_reach_2", Animation.LoopType.LOOP));
-                    case SOUL_REAPER -> state.getController().setAnimation(RawAnimation.begin().then("soul_reaper_2", Animation.LoopType.LOOP));
-                    case DIMINISHING_LIGHT -> state.getController().setAnimation(RawAnimation.begin().then("diminishing_light_2", Animation.LoopType.LOOP));
-                    case DARKNESS_RISE -> state.getController().setAnimation(RawAnimation.begin().then("darkness_rise_2", Animation.LoopType.LOOP));
-                    case ECLIPSE -> state.getController().setAnimation(RawAnimation.begin().then("eclipse_2", Animation.LoopType.LOOP));
-                    case ENGULF -> state.getController().setAnimation(RawAnimation.begin().then("engulf_2", Animation.LoopType.LOOP));
-                    case BLACKFLAME_SNAKE -> state.getController().setAnimation(RawAnimation.begin().then("blackflame_snake_2", Animation.LoopType.LOOP));
-                    case LUNAR_DISPLACEMENT -> state.getController().setAnimation(RawAnimation.begin().then("lunar_displacement_2", Animation.LoopType.LOOP));
-                    case DEATHBRINGERS_GRASP -> state.getController().setAnimation(RawAnimation.begin().then("deaths_grasp_2", Animation.LoopType.LOOP));
-                    default -> state.getController().setAnimation(RawAnimation.begin().then("empty_2", Animation.LoopType.LOOP));
+                    case TRINITY -> state.controller().setAnimation(RawAnimation.begin().then("trinity_2", Animation.LoopType.LOOP));
+                    case NIGHTS_EMBRACE -> state.controller().setAnimation(RawAnimation.begin().then("nights_embrace_2", Animation.LoopType.LOOP));
+                    case RIPPLE_FANG -> state.controller().setAnimation(RawAnimation.begin().then("ripple_fang_2", Animation.LoopType.LOOP));
+                    case BLADES_REACH -> state.controller().setAnimation(RawAnimation.begin().then("blades_reach_2", Animation.LoopType.LOOP));
+                    case SOUL_REAPER -> state.controller().setAnimation(RawAnimation.begin().then("soul_reaper_2", Animation.LoopType.LOOP));
+                    case DIMINISHING_LIGHT -> state.controller().setAnimation(RawAnimation.begin().then("diminishing_light_2", Animation.LoopType.LOOP));
+                    case DARKNESS_RISE -> state.controller().setAnimation(RawAnimation.begin().then("darkness_rise_2", Animation.LoopType.LOOP));
+                    case ECLIPSE -> state.controller().setAnimation(RawAnimation.begin().then("eclipse_2", Animation.LoopType.LOOP));
+                    case ENGULF -> state.controller().setAnimation(RawAnimation.begin().then("engulf_2", Animation.LoopType.LOOP));
+                    case BLACKFLAME_SNAKE -> state.controller().setAnimation(RawAnimation.begin().then("blackflame_snake_2", Animation.LoopType.LOOP));
+                    case LUNAR_DISPLACEMENT -> state.controller().setAnimation(RawAnimation.begin().then("lunar_displacement_2", Animation.LoopType.LOOP));
+                    case DEATHBRINGERS_GRASP -> state.controller().setAnimation(RawAnimation.begin().then("deaths_grasp_2", Animation.LoopType.LOOP));
+                    default -> state.controller().setAnimation(RawAnimation.begin().then("empty_2", Animation.LoopType.LOOP));
                 }
             }
         }
         return PlayState.CONTINUE;
     }
 
-    private PlayState idle(AnimationState<?> state) {
+    private PlayState idle(AnimationTest<?> state) {
         if (this.isDeadOrDying() || this.getAttackAnimation().equals(Attacks.DEATH) || this.getDeathTicks() > 0) {
             if (this.isPhaseTwo()) {
-                state.getController().setAnimation(RawAnimation.begin().then("death_2", Animation.LoopType.LOOP));
+                state.controller().setAnimation(RawAnimation.begin().then("death_2", Animation.LoopType.LOOP));
             } else {
-                state.getController().setAnimation(RawAnimation.begin().then("death_1", Animation.LoopType.LOOP));
+                state.controller().setAnimation(RawAnimation.begin().then("death_1", Animation.LoopType.LOOP));
             }
         } else {
             if (this.isInitiatingPhaseTwo()) {
                 return PlayState.STOP;
             } else {
                 if (this.isPhaseTwo()) {
-                    state.getController().setAnimation(RawAnimation.begin().then("wings_2", Animation.LoopType.LOOP));
+                    state.controller().setAnimation(RawAnimation.begin().then("wings_2", Animation.LoopType.LOOP));
                 } else {
-                    state.getController().setAnimation(RawAnimation.begin().then("wings_1", Animation.LoopType.LOOP));
+                    state.controller().setAnimation(RawAnimation.begin().then("wings_1", Animation.LoopType.LOOP));
                 }
             }
         }
         return PlayState.CONTINUE;
     }
 
-    private PlayState cape(AnimationState<?> state) {
+    private PlayState cape(AnimationTest<?> state) {
         if (!this.isInitiatingPhaseTwo() && this.isPhaseTwo()) {
-            state.getController().setAnimation(RawAnimation.begin().then("cape_2", Animation.LoopType.LOOP));
+            state.controller().setAnimation(RawAnimation.begin().then("cape_2", Animation.LoopType.LOOP));
         }
         return PlayState.CONTINUE;
     }
 
-    private PlayState flying(AnimationState<?> state) {
+    private PlayState flying(AnimationTest<?> state) {
         if (!this.isFlying()) {
             return PlayState.STOP;
         } else {
             if (this.isPhaseTwo()) {
-                state.getController().setAnimation(RawAnimation.begin().then("flying_2", Animation.LoopType.LOOP));
+                state.controller().setAnimation(RawAnimation.begin().then("flying_2", Animation.LoopType.LOOP));
             } else {
-                state.getController().setAnimation(RawAnimation.begin().then("flying_1", Animation.LoopType.LOOP));
+                state.controller().setAnimation(RawAnimation.begin().then("flying_1", Animation.LoopType.LOOP));
             }
         }
         return PlayState.CONTINUE;
@@ -342,10 +342,10 @@ public class NightProwler extends BossEntity implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "attacks", 0, this::attacks));
-        controllers.add(new AnimationController<>(this, "idle", 0, this::idle));
-        controllers.add(new AnimationController<>(this, "flying", 0, this::flying));
-        controllers.add(new AnimationController<>(this, "cape", 0, this::cape));
+        controllers.add(new AnimationController<>("attacks", 0, this::attacks));
+        controllers.add(new AnimationController<>("idle", 0, this::idle));
+        controllers.add(new AnimationController<>("flying", 0, this::flying));
+        controllers.add(new AnimationController<>("cape", 0, this::cape));
     }
 
     @Override

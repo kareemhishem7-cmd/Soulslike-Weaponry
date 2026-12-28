@@ -124,14 +124,14 @@ public class NightSkull extends ModPersistentProjectile implements GeoEntity {
         return true;
     }
 
-    private PlayState idle(AnimationState<?> state) {
-        state.getController().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+    private PlayState idle(AnimationTest<?> state) {
+        state.controller().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
         return PlayState.CONTINUE;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "idle", 0, this::idle));
+        controllerRegistrar.add(new AnimationController<>("idle", 0, this::idle));
     }
 
     @Override

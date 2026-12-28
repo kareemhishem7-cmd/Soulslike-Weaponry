@@ -106,41 +106,41 @@ public class DayStalker extends BossEntity implements GeoEntity {
         this.entityData.set(INITIATING_PHASE_2, bl);
     }
 
-    private PlayState chains(AnimationState<?> state) {
+    private PlayState chains(AnimationTest<?> state) {
         if (!this.isInitiatingPhaseTwo() && this.isPhaseTwo()) {
             if (this.getAttackAnimation().equals(Attacks.FLAMES_REACH)) {
                 return PlayState.STOP;
             } else {
-                state.getController().setAnimation(RawAnimation.begin().then("idle_chains_2", Animation.LoopType.LOOP));
+                state.controller().setAnimation(RawAnimation.begin().then("idle_chains_2", Animation.LoopType.LOOP));
             }
         }
         return PlayState.CONTINUE;
     }
 
-    private PlayState idles(AnimationState<?> state) {
+    private PlayState idles(AnimationTest<?> state) {
         if (this.isDeadOrDying() || this.getAttackAnimation().equals(Attacks.DEATH) || this.getDeathTicks() > 0) {
             if (this.isPhaseTwo()) {
-                state.getController().setAnimation(RawAnimation.begin().then("death_2", Animation.LoopType.LOOP));
+                state.controller().setAnimation(RawAnimation.begin().then("death_2", Animation.LoopType.LOOP));
             } else {
-                state.getController().setAnimation(RawAnimation.begin().then("death_1", Animation.LoopType.LOOP));
+                state.controller().setAnimation(RawAnimation.begin().then("death_1", Animation.LoopType.LOOP));
             }
         } else {
             if (!this.isInitiatingPhaseTwo()) {
                 if (this.isPhaseTwo()) {
                     if (!this.getAttackAnimation().equals(Attacks.FLAMES_REACH)) {
-                        state.getController().setAnimation(RawAnimation.begin().then("idle_2", Animation.LoopType.LOOP));
+                        state.controller().setAnimation(RawAnimation.begin().then("idle_2", Animation.LoopType.LOOP));
                     } else {
-                        state.getController().setAnimation(RawAnimation.begin().then("idle_flames_reach_2", Animation.LoopType.LOOP));
+                        state.controller().setAnimation(RawAnimation.begin().then("idle_flames_reach_2", Animation.LoopType.LOOP));
                     }
                 } else {
                     if (!this.getAttackAnimation().equals(Attacks.FLAMES_REACH)) {
                         if (this.isFlying()) {
-                            state.getController().setAnimation(RawAnimation.begin().then("idle_flying_1", Animation.LoopType.LOOP));
+                            state.controller().setAnimation(RawAnimation.begin().then("idle_flying_1", Animation.LoopType.LOOP));
                         } else {
-                            state.getController().setAnimation(RawAnimation.begin().then("idle_1", Animation.LoopType.LOOP));
+                            state.controller().setAnimation(RawAnimation.begin().then("idle_1", Animation.LoopType.LOOP));
                         }
                     } else {
-                        state.getController().setAnimation(RawAnimation.begin().then("idle_flames_reach_1", Animation.LoopType.LOOP));
+                        state.controller().setAnimation(RawAnimation.begin().then("idle_flames_reach_1", Animation.LoopType.LOOP));
                     }
                 }
             }
@@ -148,43 +148,43 @@ public class DayStalker extends BossEntity implements GeoEntity {
         return PlayState.CONTINUE;
     }
 
-    private PlayState attacks(AnimationState<?> state) {
+    private PlayState attacks(AnimationTest<?> state) {
         if (this.isDeadOrDying()) return PlayState.STOP;
         if (this.isInitiatingPhaseTwo()) {
-            state.getController().setAnimation(RawAnimation.begin().then("start_phase_2", Animation.LoopType.PLAY_ONCE));
+            state.controller().setAnimation(RawAnimation.begin().then("start_phase_2", Animation.LoopType.PLAY_ONCE));
         } else if (this.isSpawning()) {
-            state.getController().setAnimation(RawAnimation.begin().then("spawn_1", Animation.LoopType.PLAY_ONCE));
+            state.controller().setAnimation(RawAnimation.begin().then("spawn_1", Animation.LoopType.PLAY_ONCE));
         } else {
             if (!this.isPhaseTwo()) {
                 switch (this.getAttackAnimation()) {
-                    case AIR_COMBUSTION -> state.getController().setAnimation(RawAnimation.begin().then("air_combustion_1", Animation.LoopType.LOOP));
-                    case DECIMATE -> state.getController().setAnimation(RawAnimation.begin().then("decimate_1", Animation.LoopType.LOOP));
-                    case DAWNBREAKER -> state.getController().setAnimation(RawAnimation.begin().then("dawnbreaker_1", Animation.LoopType.LOOP));
-                    case CHAOS_STORM -> state.getController().setAnimation(RawAnimation.begin().then("chaos_storm_1", Animation.LoopType.LOOP));
-                    case FLAMETHROWER -> state.getController().setAnimation(RawAnimation.begin().then("flamethrower_1", Animation.LoopType.LOOP));
-                    case SUNFIRE_RUSH -> state.getController().setAnimation(RawAnimation.begin().then("sunfire_rush_1", Animation.LoopType.LOOP));
-                    case CONFLAGRATION -> state.getController().setAnimation(RawAnimation.begin().then("conflagration_1", Animation.LoopType.LOOP));
-                    case FLAMES_EDGE -> state.getController().setAnimation(RawAnimation.begin().then("flames_edge_1", Animation.LoopType.LOOP));
-                    case FLAMES_REACH -> state.getController().setAnimation(RawAnimation.begin().then("flames_reach_1", Animation.LoopType.LOOP));
-                    default -> state.getController().setAnimation(RawAnimation.begin().then("empty_1", Animation.LoopType.LOOP));
+                    case AIR_COMBUSTION -> state.controller().setAnimation(RawAnimation.begin().then("air_combustion_1", Animation.LoopType.LOOP));
+                    case DECIMATE -> state.controller().setAnimation(RawAnimation.begin().then("decimate_1", Animation.LoopType.LOOP));
+                    case DAWNBREAKER -> state.controller().setAnimation(RawAnimation.begin().then("dawnbreaker_1", Animation.LoopType.LOOP));
+                    case CHAOS_STORM -> state.controller().setAnimation(RawAnimation.begin().then("chaos_storm_1", Animation.LoopType.LOOP));
+                    case FLAMETHROWER -> state.controller().setAnimation(RawAnimation.begin().then("flamethrower_1", Animation.LoopType.LOOP));
+                    case SUNFIRE_RUSH -> state.controller().setAnimation(RawAnimation.begin().then("sunfire_rush_1", Animation.LoopType.LOOP));
+                    case CONFLAGRATION -> state.controller().setAnimation(RawAnimation.begin().then("conflagration_1", Animation.LoopType.LOOP));
+                    case FLAMES_EDGE -> state.controller().setAnimation(RawAnimation.begin().then("flames_edge_1", Animation.LoopType.LOOP));
+                    case FLAMES_REACH -> state.controller().setAnimation(RawAnimation.begin().then("flames_reach_1", Animation.LoopType.LOOP));
+                    default -> state.controller().setAnimation(RawAnimation.begin().then("empty_1", Animation.LoopType.LOOP));
                 }
             } else {
                 switch (this.getAttackAnimation()) {
-                    case AIR_COMBUSTION -> state.getController().setAnimation(RawAnimation.begin().then("air_combustion_2", Animation.LoopType.LOOP));
-                    case DECIMATE -> state.getController().setAnimation(RawAnimation.begin().then("decimate_2", Animation.LoopType.LOOP));
-                    case DAWNBREAKER -> state.getController().setAnimation(RawAnimation.begin().then("dawnbreaker_2", Animation.LoopType.LOOP));
-                    case CHAOS_STORM -> state.getController().setAnimation(RawAnimation.begin().then("chaos_storm_2", Animation.LoopType.LOOP));
-                    case FLAMETHROWER -> state.getController().setAnimation(RawAnimation.begin().then("flamethrower_2", Animation.LoopType.LOOP));
-                    case SUNFIRE_RUSH -> state.getController().setAnimation(RawAnimation.begin().then("sunfire_rush_2", Animation.LoopType.LOOP));
-                    case CONFLAGRATION -> state.getController().setAnimation(RawAnimation.begin().then("conflagration_2", Animation.LoopType.LOOP));
-                    case FLAMES_EDGE -> state.getController().setAnimation(RawAnimation.begin().then("flames_edge_2", Animation.LoopType.LOOP));
-                    case RADIANCE -> state.getController().setAnimation(RawAnimation.begin().then("radiance_2", Animation.LoopType.LOOP));
-                    case WARMTH -> state.getController().setAnimation(RawAnimation.begin().then("warmth_2", Animation.LoopType.LOOP));
-                    case OVERHEAT -> state.getController().setAnimation(RawAnimation.begin().then("overheat_2", Animation.LoopType.LOOP));
-                    case INFERNO -> state.getController().setAnimation(RawAnimation.begin().then("inferno_2", Animation.LoopType.LOOP));
-                    case FLAMES_REACH -> state.getController().setAnimation(RawAnimation.begin().then("flames_reach_2", Animation.LoopType.LOOP));
-                    case SKY_HIGH -> state.getController().setAnimation(RawAnimation.begin().then("sky_high_2", Animation.LoopType.LOOP));
-                    default -> state.getController().setAnimation(RawAnimation.begin().then("empty_2", Animation.LoopType.LOOP));
+                    case AIR_COMBUSTION -> state.controller().setAnimation(RawAnimation.begin().then("air_combustion_2", Animation.LoopType.LOOP));
+                    case DECIMATE -> state.controller().setAnimation(RawAnimation.begin().then("decimate_2", Animation.LoopType.LOOP));
+                    case DAWNBREAKER -> state.controller().setAnimation(RawAnimation.begin().then("dawnbreaker_2", Animation.LoopType.LOOP));
+                    case CHAOS_STORM -> state.controller().setAnimation(RawAnimation.begin().then("chaos_storm_2", Animation.LoopType.LOOP));
+                    case FLAMETHROWER -> state.controller().setAnimation(RawAnimation.begin().then("flamethrower_2", Animation.LoopType.LOOP));
+                    case SUNFIRE_RUSH -> state.controller().setAnimation(RawAnimation.begin().then("sunfire_rush_2", Animation.LoopType.LOOP));
+                    case CONFLAGRATION -> state.controller().setAnimation(RawAnimation.begin().then("conflagration_2", Animation.LoopType.LOOP));
+                    case FLAMES_EDGE -> state.controller().setAnimation(RawAnimation.begin().then("flames_edge_2", Animation.LoopType.LOOP));
+                    case RADIANCE -> state.controller().setAnimation(RawAnimation.begin().then("radiance_2", Animation.LoopType.LOOP));
+                    case WARMTH -> state.controller().setAnimation(RawAnimation.begin().then("warmth_2", Animation.LoopType.LOOP));
+                    case OVERHEAT -> state.controller().setAnimation(RawAnimation.begin().then("overheat_2", Animation.LoopType.LOOP));
+                    case INFERNO -> state.controller().setAnimation(RawAnimation.begin().then("inferno_2", Animation.LoopType.LOOP));
+                    case FLAMES_REACH -> state.controller().setAnimation(RawAnimation.begin().then("flames_reach_2", Animation.LoopType.LOOP));
+                    case SKY_HIGH -> state.controller().setAnimation(RawAnimation.begin().then("sky_high_2", Animation.LoopType.LOOP));
+                    default -> state.controller().setAnimation(RawAnimation.begin().then("empty_2", Animation.LoopType.LOOP));
                 }
             }
         }
@@ -248,9 +248,9 @@ public class DayStalker extends BossEntity implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "idles", 0, this::idles));
-        controllers.add(new AnimationController<>(this, "attacks", 0, this::attacks));
-        controllers.add(new AnimationController<>(this, "chains", 0, this::chains));
+        controllers.add(new AnimationController<>("idles", 0, this::idles));
+        controllers.add(new AnimationController<>("attacks", 0, this::attacks));
+        controllers.add(new AnimationController<>("chains", 0, this::chains));
     }
 
     @Override

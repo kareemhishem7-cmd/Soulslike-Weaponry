@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,7 +34,7 @@ public record ShootRandomProjectile(
     private static final List<LuckChosenObject<EntityType<?>>> PROJECTILES = new ArrayList<>();
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand, ItemStack stack) {
         this.applyItemCooldown(stack.getItem(), user, 1);
         world.playSound(user, user.getX(), user.getY(), user.getZ(), SoundEvents.ENDER_DRAGON_SHOOT, SoundSource.NEUTRAL,
                 0.5f, 2f / (world.getRandom().nextFloat() * 0.4F + 0.8F));

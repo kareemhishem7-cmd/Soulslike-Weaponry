@@ -35,10 +35,11 @@ import net.soulsweaponry.util.CustomDeathHandler;
 import net.soulsweaponry.particles.ParticleEvents;
 import net.soulsweaponry.particles.ParticleHandler;
 import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
-import com.geckolib.animation.AnimationState;
+import com.geckolib.animation.AnimationTest;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
@@ -68,21 +69,21 @@ public class AccursedLordBoss extends BossEntity implements GeoEntity {
         return BossConfig.decaying_king_has_inverted_heal_and_harm;
     }
 
-    private PlayState attackAnimations(AnimationState<?> state) {
+    private PlayState attackAnimations(AnimationTest<?> state) {
         switch (this.getAttackAnimation()) {
             case FIREBALLS, WITHERBALLS ->
-                    state.getController().setAnimation(RawAnimation.begin().thenPlay("animation.model.shootFireMouth"));
+                    state.controller().setAnimation(RawAnimation.begin().thenPlay("animation.model.shootFireMouth"));
             case HAND_SLAM ->
-                    state.getController().setAnimation(RawAnimation.begin().thenPlay("animation.model.groundSlamHand"));
+                    state.controller().setAnimation(RawAnimation.begin().thenPlay("animation.model.groundSlamHand"));
             case HEATWAVE ->
-                    state.getController().setAnimation(RawAnimation.begin().thenPlay("animation.model.explosion"));
-            case PULL -> state.getController().setAnimation(RawAnimation.begin().thenPlay("animation.model.pull"));
-            case SPIN -> state.getController().setAnimation(RawAnimation.begin().thenPlay("animation.model.spin"));
+                    state.controller().setAnimation(RawAnimation.begin().thenPlay("animation.model.explosion"));
+            case PULL -> state.controller().setAnimation(RawAnimation.begin().thenPlay("animation.model.pull"));
+            case SPIN -> state.controller().setAnimation(RawAnimation.begin().thenPlay("animation.model.spin"));
             case SWORDSLAM ->
-                    state.getController().setAnimation(RawAnimation.begin().thenPlay("animation.model.swordSlam"));
-            case DEATH -> state.getController().setAnimation(RawAnimation.begin().thenPlay("animation.model.death"));
-            case SPAWN -> state.getController().setAnimation(RawAnimation.begin().thenPlay("animation.model.spawn"));
-            default -> state.getController().setAnimation(RawAnimation.begin().thenPlay("animation.model.idle"));
+                    state.controller().setAnimation(RawAnimation.begin().thenPlay("animation.model.swordSlam"));
+            case DEATH -> state.controller().setAnimation(RawAnimation.begin().thenPlay("animation.model.death"));
+            case SPAWN -> state.controller().setAnimation(RawAnimation.begin().thenPlay("animation.model.spawn"));
+            default -> state.controller().setAnimation(RawAnimation.begin().thenPlay("animation.model.idle"));
         }
         return PlayState.CONTINUE;
     }
@@ -250,7 +251,7 @@ public class AccursedLordBoss extends BossEntity implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0, this::attackAnimations));
+        controllers.add(new AnimationController<>("controller", 0, this::attackAnimations));
     }
 
     @Override

@@ -59,16 +59,16 @@ public class ChaosMonarch extends BossEntity implements GeoEntity {
         super(entityType, world, BossBarColor.PURPLE);
     }
 
-    private PlayState predicate(AnimationState<?> state) {
+    private PlayState predicate(AnimationTest<?> state) {
         switch (this.getAttack()) {
-            case SPAWN -> state.getController().setAnimation(RawAnimation.begin().thenPlay("spawn"));
-            case TELEPORT -> state.getController().setAnimation(RawAnimation.begin().thenPlay("teleport"));
-            case MELEE -> state.getController().setAnimation(RawAnimation.begin().thenPlay("swing_staff"));
-            case LIGHTNING -> state.getController().setAnimation(RawAnimation.begin().thenPlay("lightning_call"));
-            case SHOOT -> state.getController().setAnimation(RawAnimation.begin().thenPlay("shoot"));
-            case BARRAGE -> state.getController().setAnimation(RawAnimation.begin().thenPlay("barrage"));
-            case DEATH -> state.getController().setAnimation(RawAnimation.begin().thenPlay("death"));
-            default -> state.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+            case SPAWN -> state.controller().setAnimation(RawAnimation.begin().thenPlay("spawn"));
+            case TELEPORT -> state.controller().setAnimation(RawAnimation.begin().thenPlay("teleport"));
+            case MELEE -> state.controller().setAnimation(RawAnimation.begin().thenPlay("swing_staff"));
+            case LIGHTNING -> state.controller().setAnimation(RawAnimation.begin().thenPlay("lightning_call"));
+            case SHOOT -> state.controller().setAnimation(RawAnimation.begin().thenPlay("shoot"));
+            case BARRAGE -> state.controller().setAnimation(RawAnimation.begin().thenPlay("barrage"));
+            case DEATH -> state.controller().setAnimation(RawAnimation.begin().thenPlay("death"));
+            default -> state.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
         }
         return PlayState.CONTINUE;
     }
@@ -292,7 +292,7 @@ public class ChaosMonarch extends BossEntity implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0, this::predicate));
+        controllers.add(new AnimationController<>("controller", 0, this::predicate));
     }
 
     @Override

@@ -7,7 +7,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -107,11 +107,11 @@ public class EffectRegistry {
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack stack = player.getItemInHand(hand);
             if (!stack.is(Items.POTION) && !stack.is(Items.SPLASH_POTION) && !stack.is(Items.LINGERING_POTION) && !stack.is(Items.TIPPED_ARROW)) {
-                return InteractionResultHolder.pass(stack);
+                return InteractionResult.PASS;
             }
             PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
             if (contents == null || !contents.is(EffectRegistry.CHUNGUS_TONIC_POTION)) {
-                return InteractionResultHolder.pass(stack);
+                return InteractionResult.PASS;
             }
             if (!world.isClientSide) {
                 ItemStack updated = stack.copy();
@@ -122,7 +122,7 @@ public class EffectRegistry {
                 player.setItemInHand(hand, updated);
             }
 
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         });
     }
 

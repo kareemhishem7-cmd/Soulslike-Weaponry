@@ -85,18 +85,18 @@ public class FrostGiant extends Remnant implements GeoEntity, IAnimatedDeath {
         this.targetSelector.addGoal(5, new HurtByTargetGoal(this).setAlertOthers());
     }
 
-    private PlayState predicate(AnimationState<?> state) {
+    private PlayState predicate(AnimationTest<?> state) {
         if (this.isDeadOrDying()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("death"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("death"));
         } else if (this.isSmashing()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("attack"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("attack"));
         } else {
             if (state.isMoving()) {
-                state.getController().setAnimation(RawAnimation.begin().thenPlay("walk"));
+                state.controller().setAnimation(RawAnimation.begin().thenPlay("walk"));
             } else if (this.isOrderedToSit()) {
-                state.getController().setAnimation(RawAnimation.begin().thenPlay("sitting_idle"));
+                state.controller().setAnimation(RawAnimation.begin().thenPlay("sitting_idle"));
             } else {
-                state.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+                state.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
             }
         }
         return PlayState.CONTINUE;
@@ -165,7 +165,7 @@ public class FrostGiant extends Remnant implements GeoEntity, IAnimatedDeath {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "controller", 0, this::predicate));
+        controllerRegistrar.add(new AnimationController<>("controller", 0, this::predicate));
     }
 
     @Override

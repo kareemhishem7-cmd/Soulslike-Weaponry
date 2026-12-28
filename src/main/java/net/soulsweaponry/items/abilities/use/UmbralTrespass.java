@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,10 +28,10 @@ public record UmbralTrespass(float baseDamage, float bonusDamagePerLvl, float bo
                              float healMod, int ticksBeforeDismount, double maxHealthBonusDamage, float maxRange) implements IAbility {
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand, ItemStack stack) {
         if (user.hasEffect(EffectRegistry.COOLDOWN)) {
             this.notifyCooldown(user);
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
         if (user.getLastHurtMob() != null && user.distanceToSqr(user.getLastHurtMob()) < this.maxRange && world instanceof ServerLevel serverWorld) {
             LivingEntity target = user.getLastHurtMob();
@@ -48,10 +48,10 @@ public record UmbralTrespass(float baseDamage, float bonusDamagePerLvl, float bo
                 }
                 world.playSound(null, user.blockPosition(), SoundRegistry.UMBRAL_TRESPASS_EVENT, SoundSource.PLAYERS, 0.8f, 1f);
                 ParticleHandler.particleOutburstMap(world, 150, user.getX(), user.getEyeY(), user.getZ(), ParticleEvents.SOUL_FLAME_SMALL_OUTBURST_MAP, 1f);
-                return InteractionResultHolder.success(stack);
+                return InteractionResult.SUCCESS;
             }
         }
-        return InteractionResultHolder.fail(stack);
+        return InteractionResult.FAIL;
     }
 
     @Override

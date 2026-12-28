@@ -4,7 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,7 +30,7 @@ public class WitherSoulRelease implements ISoulHarvest {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand, ItemStack stack) {
         if (!world.isClientSide) {
             this.detonatePrevEntity((ServerLevel) world, stack);
         }
@@ -58,7 +58,7 @@ public class WitherSoulRelease implements ISoulHarvest {
                 return InteractionResultHolder.sidedSuccess(stack, world.isClientSide());
             }
         }
-        return InteractionResultHolder.fail(stack);
+        return InteractionResult.FAIL;
     }
 
     /**

@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -97,7 +96,7 @@ public interface IHasAbilities extends IConfigDisable {
         return this.getAbilities().stream().anyMatch(a -> a.preventUsePredicate(stack, player));
     }
 
-    default InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+    default InteractionResult use(Level world, Player user, InteractionHand hand) {
         return HasAbilitiesHooks.use(this, world, user, hand);
     }
 

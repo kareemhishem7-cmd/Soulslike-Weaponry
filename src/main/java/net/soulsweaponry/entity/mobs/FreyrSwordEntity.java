@@ -71,18 +71,18 @@ public class FreyrSwordEntity extends TamableAnimal implements GeoEntity {
         this.tame(owner);
     }
 
-    public PlayState attack(AnimationState<?> state) {
+    public PlayState attack(AnimationTest<?> state) {
         if (this.getAnimationAttacking()) {
-            state.getController().setAnimation(RawAnimation.begin().then("attack_east", Animation.LoopType.LOOP));
+            state.controller().setAnimation(RawAnimation.begin().then("attack_east", Animation.LoopType.LOOP));
             return PlayState.CONTINUE;
         }
-        state.getController().stop();
+        state.controller().stop();
         return PlayState.STOP;
     }
 
-    private PlayState idle(AnimationState<?> state) {
+    private PlayState idle(AnimationTest<?> state) {
         if (!this.getAnimationAttacking()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
             return PlayState.CONTINUE;
         } else {
             return PlayState.STOP;
@@ -91,8 +91,8 @@ public class FreyrSwordEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        AnimationController<FreyrSwordEntity> attackController = new AnimationController<>(this, "attackController", 0, this::attack);
-        AnimationController<FreyrSwordEntity> idleController = new AnimationController<>(this, "idleController", 0, this::idle);
+        AnimationController<FreyrSwordEntity> attackController = new AnimationController<>("attackController", 0, this::attack);
+        AnimationController<FreyrSwordEntity> idleController = new AnimationController<>("idleController", 0, this::idle);
         controllers.add(attackController);
         controllers.add(idleController);
     }

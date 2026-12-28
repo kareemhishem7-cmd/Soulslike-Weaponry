@@ -163,28 +163,28 @@ public class RimeSpectre extends Remnant implements GeoEntity, IAnimatedDeath {
         }
     }
 
-    private PlayState predicate(AnimationState<?> state) {
+    private PlayState predicate(AnimationTest<?> state) {
         if (this.isDeadOrDying()) {
-            state.getController().setAnimation(RawAnimation.begin().then("death", Animation.LoopType.HOLD_ON_LAST_FRAME));
+            state.controller().setAnimation(RawAnimation.begin().then("death", Animation.LoopType.HOLD_ON_LAST_FRAME));
         } else if (this.isOrderedToSit()) {
-            state.getController().setAnimation(RawAnimation.begin().then("sit", Animation.LoopType.LOOP));
+            state.controller().setAnimation(RawAnimation.begin().then("sit", Animation.LoopType.LOOP));
         } else if (this.getShooting()) {
-            state.getController().setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.PLAY_ONCE));
+            state.controller().setAnimation(RawAnimation.begin().then("attack", Animation.LoopType.PLAY_ONCE));
         } else {
-            state.getController().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+            state.controller().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
         }
         return PlayState.CONTINUE;
     }
 
-    private PlayState idle(AnimationState<?> state) {
-        state.getController().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+    private PlayState idle(AnimationTest<?> state) {
+        state.controller().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
         return PlayState.CONTINUE;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "idle", 0, this::idle));
-        controllerRegistrar.add(new AnimationController<>(this, "controller", 0, this::predicate));
+        controllerRegistrar.add(new AnimationController<>("idle", 0, this::idle));
+        controllerRegistrar.add(new AnimationController<>("controller", 0, this::predicate));
     }
 
     @Override

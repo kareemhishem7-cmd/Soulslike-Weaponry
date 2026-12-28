@@ -80,7 +80,7 @@ public class Tonitrus extends ModdedSword implements GeoItem {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "sparks", state -> PlayState.STOP)
+        controllerRegistrar.add(new AnimationController<>("sparks", state -> PlayState.STOP)
                 .triggerableAnim("charged_bounce", RawAnimation.begin().thenPlay("charged_bounce"))
                 .triggerableAnim("idle", RawAnimation.begin().thenPlay("idle"))
         );

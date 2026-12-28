@@ -5,7 +5,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -25,7 +25,7 @@ import java.util.List;
 public class Cleanse implements IAbility {
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand, ItemStack stack) {
         List<Holder<MobEffect>> effects = new ArrayList<>();
         boolean shouldDamage = false;
         for (MobEffectInstance effectInstance : user.getActiveEffects()) {
@@ -38,9 +38,9 @@ public class Cleanse implements IAbility {
         if (shouldDamage) {
             world.playSound(user, user.blockPosition(), SoundRegistry.RESTORE_EVENT, SoundSource.PLAYERS, 1f, 1f);
             stack.hurtAndBreak(1, user, LivingEntity.getSlotForHand(hand));
-            return InteractionResultHolder.success(user.getItemInHand(hand));
+            return InteractionResult.SUCCESS;
         } else {
-            return InteractionResultHolder.fail(user.getItemInHand(hand));
+            return InteractionResult.FAIL;
         }
     }
 

@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +23,7 @@ public class SummonFreyrSword implements IAbility {
 
     //TODO make FreyrSwordEntity more dynamic/open up for damage changes and even model changes
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand, ItemStack stack) {
         FreyrSwordEntity entity = new FreyrSwordEntity(world, user, stack);
         UUID uuid = entity.getUUID();
         UUID prevUuid = FreyrSwordSummonData.getSummonUuid(user);
@@ -34,7 +34,7 @@ public class SummonFreyrSword implements IAbility {
             }
             Entity sword = serverWorld.getEntity(prevUuid);
             if (sword instanceof FreyrSwordEntity) {
-                return InteractionResultHolder.fail(stack);
+                return InteractionResult.FAIL;
             } else {
                 user.getInventory().removeItem(stack);
                 entity.setPosRaw(user.getX(), user.getY(), user.getZ());
@@ -44,7 +44,7 @@ public class SummonFreyrSword implements IAbility {
             FreyrSwordSummonData.setSummonUuid(user, uuid);
         }
         user.playSound(SoundEvents.ZOMBIE_VILLAGER_CONVERTED, 1f, 1f);
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.SUCCESS;
     }
 
     @Override

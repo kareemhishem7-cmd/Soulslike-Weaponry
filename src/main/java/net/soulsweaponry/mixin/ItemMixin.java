@@ -4,7 +4,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -76,11 +75,11 @@ public class ItemMixin implements IHasAbilities {
     }
 
     @Inject(method = "use", at = @At("HEAD"), cancellable = true)
-    public void use(Level world, Player user, InteractionHand hand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> info) {
+    public void use(Level world, Player user, InteractionHand hand, CallbackInfoReturnable<InteractionResult> info) {
         if (this.getAbilities().isEmpty()) {
             return;
         }
-        InteractionResultHolder<ItemStack> result = HasAbilitiesHooks.use(this, world, user, hand);
+        InteractionResult result = HasAbilitiesHooks.use(this, world, user, hand);
         if (!result.getResult().equals(InteractionResult.PASS)) {
             info.setReturnValue(result);
         }

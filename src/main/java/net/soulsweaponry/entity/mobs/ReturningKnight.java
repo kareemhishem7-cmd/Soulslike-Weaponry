@@ -69,27 +69,27 @@ public class ReturningKnight extends BossEntity implements GeoEntity {
     private static final EntityDataAccessor<Boolean> MACE_OF_SPADES = SynchedEntityData.defineId(ReturningKnight.class, EntityDataSerializers.BOOLEAN);
 
 
-    private PlayState predicate(AnimationState<?> state) {
+    private PlayState predicate(AnimationTest<?> state) {
         if (this.getDeath()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("death"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("death"));
         } else if (this.isSpawning()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("spawn"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("spawn"));
         } else if (this.getUnbreakable()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("unbreakable"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("unbreakable"));
         } else if (this.getSummon()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("summon_warriors"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("summon_warriors"));
         } else if (this.getObliterate()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("obliterate"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("obliterate"));
         } else if (this.getBlind()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("blinding_reflection"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("blinding_reflection"));
         } else if (this.getRupture()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("rupture"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("rupture"));
         } else if (this.getMaceOfSpades()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("mace_of_spades"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("mace_of_spades"));
         } else if (this.isAggressive()) {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("walk"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("walk"));
         } else {
-            state.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
         }
         return PlayState.CONTINUE;
     }
@@ -300,7 +300,7 @@ public class ReturningKnight extends BossEntity implements GeoEntity {
     }
 
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0, this::predicate));
+        controllers.add(new AnimationController<>("controller", 0, this::predicate));
     }
 
     @Override

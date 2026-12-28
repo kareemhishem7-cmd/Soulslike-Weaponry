@@ -48,18 +48,18 @@ public class FlamePillar extends DamagingWarmupEntity implements GeoEntity {
         }
     }
 
-    private PlayState idle(AnimationState<?> state) {
+    private PlayState idle(AnimationTest<?> state) {
         if (this.getEmerge()) {
-            state.getController().setAnimation(RawAnimation.begin().then("emerge3", Animation.LoopType.HOLD_ON_LAST_FRAME));
+            state.controller().setAnimation(RawAnimation.begin().then("emerge3", Animation.LoopType.HOLD_ON_LAST_FRAME));
         } else {
-            state.getController().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+            state.controller().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
         }
         return PlayState.CONTINUE;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "idle", 0, this::idle));
+        controllers.add(new AnimationController<>("idle", 0, this::idle));
     }
 
     @Override

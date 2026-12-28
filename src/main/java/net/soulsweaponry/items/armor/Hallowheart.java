@@ -72,8 +72,8 @@ public class Hallowheart extends ModdedArmor implements GeoItem {
         );
     }
 
-    public PlayState soulsAnimation(AnimationState<?> event) {
-        event.getController().setAnimation(RawAnimation.begin().thenPlay("no_souls"));
+    public PlayState soulsAnimation(AnimationTest<?> event) {
+        event.controller().setAnimation(RawAnimation.begin().thenPlay("no_souls"));
         return PlayState.CONTINUE;
     }
 
@@ -99,7 +99,7 @@ public class Hallowheart extends ModdedArmor implements GeoItem {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "souls", 0, this::soulsAnimation));
+        controllerRegistrar.add(new AnimationController<>("souls", 0, this::soulsAnimation));
     }
 
     @Override

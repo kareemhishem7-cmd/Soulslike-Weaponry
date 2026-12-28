@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -27,26 +27,26 @@ import java.util.List;
 public record Stormveil(int stormveilEffectBaseAmp, float bonusAmpPerLevelCeiled, int stormveilEffectDuration) implements IAbility {
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand, ItemStack stack) {
         if (!user.hasEffect(EffectRegistry.COOLDOWN)) {
             if (user.hasEffect(EffectRegistry.STORMVEIL)) {
                 Boolean empowered = stack.get(ComponentRegistry.STORMVEIL_SURGE_EMPOWERED);
                 if (empowered != null && !empowered) {
                     stack.set(ComponentRegistry.STORMVEIL_SURGE_EMPOWERED, true);
-                    return InteractionResultHolder.consume(stack);
+                    return InteractionResult.CONSUME;
                 }
                 stack.set(ComponentRegistry.STORMVEIL_SURGE_EMPOWERED, true);
-                return InteractionResultHolder.fail(stack);
+                return InteractionResult.FAIL;
             } else {
                 stack.set(ComponentRegistry.STORMVEIL_SURGE_EMPOWERED, false);
                 stack.hurtAndBreak(1, user, WeaponUtil.getActiveHandSlot(user));
                 int amp = Mth.ceil( this.stormveilEffectBaseAmp + WeaponUtil.getUpgradeLevel(stack) * this.bonusAmpPerLevelCeiled);
                 user.addEffect(new MobEffectInstance(EffectRegistry.STORMVEIL, this.stormveilEffectDuration, amp));
                 world.playSound(null, user.blockPosition(), SoundRegistry.STORMVEIL_TRIGGER, SoundSource.PLAYERS, 1f, 1f);
-                return InteractionResultHolder.success(stack);
+                return InteractionResult.SUCCESS;
             }
         }
-        return InteractionResultHolder.fail(stack);
+        return InteractionResult.FAIL;
     }
 
     @Override

@@ -2,7 +2,6 @@ package net.soulsweaponry.items.abilities;
 
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,10 +25,10 @@ public final class HasAbilitiesHooks {
         return true;
     }
 
-    public static InteractionResultHolder<ItemStack> use(IHasAbilities self, Level world, Player user, InteractionHand hand) {
+    public static InteractionResult use(IHasAbilities self, Level world, Player user, InteractionHand hand) {
         if (self.isDisabled(user.getItemInHand(hand))) {
             self.notifyDisabled(user);
-            return InteractionResultHolder.fail(user.getItemInHand(hand));
+            return InteractionResult.FAIL;
         }
 
         ItemStack itemStack = user.getItemInHand(hand);
@@ -66,14 +65,14 @@ public final class HasAbilitiesHooks {
         // Charging ability
         if (hasChargeInThisMode) {
             if (ConfigConstructor.prioritize_off_hand_shield_over_weapon && user.getOffhandItem().getItem() instanceof ShieldItem) {
-                return InteractionResultHolder.fail(itemStack);
+                return InteractionResult.FAIL;
             } else if (itemStack.getDamageValue() >= itemStack.getMaxDamage() - 1) {
-                return InteractionResultHolder.fail(itemStack);
+                return InteractionResult.FAIL;
             } else if (self.preventUse(itemStack, user)) {
-                return InteractionResultHolder.fail(itemStack);
+                return InteractionResult.FAIL;
             } else {
                 user.startUsingItem(hand);
-                return InteractionResultHolder.consume(itemStack);
+                return InteractionResult.CONSUME;
             }
         }
 
@@ -87,7 +86,7 @@ public final class HasAbilitiesHooks {
         boolean sawFail = false;
 
         for (var a : abilities) {
-            InteractionResultHolder<ItemStack> r;
+            InteractionResult r;
             if (hasSneakAbility && sneaking) {
                 r = a.sneakingUse(world, user, hand, out);
             } else if (hasOffhandAbility && offhand) {
@@ -110,7 +109,7 @@ public final class HasAbilitiesHooks {
             return InteractionResultHolder.sidedSuccess(out, world.isClientSide());
         }
         if (sawConsume) {
-            return InteractionResultHolder.consume(out);
+            return InteractionResult.CONSUME;
         }
         if (sawSuccessNoItemUsed) {
             return new InteractionResultHolder<>(InteractionResult.SUCCESS_NO_ITEM_USED, out);
@@ -119,9 +118,9 @@ public final class HasAbilitiesHooks {
             return new InteractionResultHolder<>(InteractionResult.CONSUME_PARTIAL, out);
         }
         if (sawFail) {
-            return InteractionResultHolder.fail(out);
+            return InteractionResult.FAIL;
         }
-        return InteractionResultHolder.pass(out);
+        return InteractionResult.PASS;
     }
 
     public static void onStoppedUsing(IHasAbilities self, ItemStack stack, Level world, LivingEntity user, int remainingUseTicks) {

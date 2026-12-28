@@ -4,7 +4,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.entity.mobs.Moonknight;
-import com.geckolib.animation.AnimationState;
+import com.geckolib.animation.AnimationTest;
+import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.cache.model.GeoBone;
 import com.geckolib.constant.DataTickets;
 import com.geckolib.model.GeoModel;
@@ -29,7 +30,7 @@ public class MoonknightModel extends GeoModel<Moonknight> {
     }
 
     @Override
-    public void setCustomAnimations(Moonknight animatable, long instanceId, AnimationState<Moonknight> animationState) {
+    public void setCustomAnimations(Moonknight animatable, long instanceId, AnimationTest<Moonknight> animationState) {
         super.setCustomAnimations(animatable, instanceId, animationState);
         GeoBone head = getAnimationProcessor().getBone("head");
 

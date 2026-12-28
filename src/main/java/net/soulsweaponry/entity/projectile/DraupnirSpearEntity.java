@@ -99,14 +99,14 @@ public class DraupnirSpearEntity extends ModPersistentProjectile implements GeoE
         return SoundEvents.TRIDENT_HIT_GROUND;
     }
 
-    private PlayState predicate(AnimationState<?> state) {
-        state.getController().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+    private PlayState predicate(AnimationTest<?> state) {
+        state.controller().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
         return PlayState.CONTINUE;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0, this::predicate));
+        controllers.add(new AnimationController<>("controller", 0, this::predicate));
     }
 
     @Override

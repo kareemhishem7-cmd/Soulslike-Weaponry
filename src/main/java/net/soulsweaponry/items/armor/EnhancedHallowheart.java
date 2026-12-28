@@ -108,21 +108,21 @@ public class EnhancedHallowheart extends ModdedArmor implements GeoItem {
         });
     }
 
-    public PlayState heartAnimation(AnimationState<?> event) {
+    public PlayState heartAnimation(AnimationTest<?> event) {
         //Note: maybe figure out how to use ISyncable and add different animations (already in .animations.json).
-        event.getController().setAnimation(RawAnimation.begin().thenPlay("idle_heartbeat"));
+        event.controller().setAnimation(RawAnimation.begin().thenPlay("idle_heartbeat"));
         return PlayState.CONTINUE;
     }
 
-    public PlayState soulsAnimation(AnimationState<?> event) {
-        event.getController().setAnimation(RawAnimation.begin().thenPlay("soul_spin"));
+    public PlayState soulsAnimation(AnimationTest<?> event) {
+        event.controller().setAnimation(RawAnimation.begin().thenPlay("soul_spin"));
         return PlayState.CONTINUE;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "souls", 0, this::soulsAnimation));
-        controllerRegistrar.add(new AnimationController<>(this, "heart", 0, this::heartAnimation));
+        controllerRegistrar.add(new AnimationController<>("souls", 0, this::soulsAnimation));
+        controllerRegistrar.add(new AnimationController<>("heart", 0, this::heartAnimation));
     }
 
     @Override

@@ -82,7 +82,7 @@ public class Bloodlust extends ModdedSword implements GeoItem {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "empowered", state -> PlayState.STOP)
+        controllers.add(new AnimationController<>("empowered", state -> PlayState.STOP)
                 .triggerableAnim("spin", RawAnimation.begin().thenPlay("spin"))
                 .triggerableAnim("idle", RawAnimation.begin().thenPlay("idle"))
         );

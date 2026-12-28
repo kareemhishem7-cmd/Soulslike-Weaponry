@@ -80,12 +80,12 @@ public class LeviathanAxeEntity extends ReturningProjectile implements GeoEntity
         return WeaponRegistry.LEVIATHAN_AXE.getDefaultInstance();
     }
 
-    private PlayState predicate(AnimationState<?> state) {
+    private PlayState predicate(AnimationTest<?> state) {
         try {
             if (!this.inGround || this.isNoPhysics()) {
-                state.getController().setAnimation(RawAnimation.begin().then("spin", Animation.LoopType.LOOP));
+                state.controller().setAnimation(RawAnimation.begin().then("spin", Animation.LoopType.LOOP));
             } else {
-                state.getController().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+                state.controller().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
             }
         } catch (Exception e) {
             return PlayState.STOP;
@@ -95,7 +95,7 @@ public class LeviathanAxeEntity extends ReturningProjectile implements GeoEntity
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0, this::predicate));
+        controllers.add(new AnimationController<>("controller", 0, this::predicate));
     }
 
     @Override

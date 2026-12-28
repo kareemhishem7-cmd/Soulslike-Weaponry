@@ -202,18 +202,18 @@ public class NightsEdge extends PathfinderMob implements TraceableEntity, GeoEnt
         this.ownerUuid = owner == null ? null : owner.getUUID();
     }
 
-    private PlayState idle(AnimationState<?> state) {
+    private PlayState idle(AnimationTest<?> state) {
         if (this.getEmerge()) {
-            state.getController().setAnimation(RawAnimation.begin().then("emerge", Animation.LoopType.HOLD_ON_LAST_FRAME));
+            state.controller().setAnimation(RawAnimation.begin().then("emerge", Animation.LoopType.HOLD_ON_LAST_FRAME));
         } else {
-            state.getController().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+            state.controller().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
         }
         return PlayState.CONTINUE;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "idle", 0, this::idle));
+        controllerRegistrar.add(new AnimationController<>("idle", 0, this::idle));
     }
 
     @Override

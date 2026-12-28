@@ -10,7 +10,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -87,15 +87,15 @@ public class ShootSilverBullet implements IAbility {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand, ItemStack stack) {
         ItemStack bulletStack = this.canShoot(user, stack);
         if (bulletStack != null) {
             this.shootProjectiles(world, user, stack);
             this.spawnShotParticles(world, user, this.particleAmount, this.particleSpread);
             this.postShot(world, user, stack);
-            return InteractionResultHolder.consume(stack);
+            return InteractionResult.CONSUME;
         }
-        return InteractionResultHolder.fail(stack);
+        return InteractionResult.FAIL;
     }
 
     public void shootProjectiles(Level world, Player user, ItemStack stack) {

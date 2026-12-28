@@ -4,7 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -17,7 +17,7 @@ import java.util.Optional;
 public class InvisibleItem implements IAbility {
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand, ItemStack stack) {
         Boolean invisible = stack.get(ComponentRegistry.INVISIBLE);
         if (invisible != null) {
             stack.set(ComponentRegistry.INVISIBLE, !invisible);
@@ -26,7 +26,7 @@ public class InvisibleItem implements IAbility {
         }
         this.applyItemCooldown(stack, user, 20);
         user.playSound(SoundEvents.ENDERMAN_TELEPORT, 0.8f, 0.75f);
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.SUCCESS;
     }
 
     public static boolean isInvisible(ItemStack stack) {

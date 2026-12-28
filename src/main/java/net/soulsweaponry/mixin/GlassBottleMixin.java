@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BottleItem;
 import net.minecraft.world.item.ItemStack;
@@ -32,13 +32,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class GlassBottleMixin {
 
     @Inject(method = "use", at = @At("HEAD"), cancellable = true)
-    public void interceptUse(Level world, Player user, InteractionHand hand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> info) {
+    public void interceptUse(Level world, Player user, InteractionHand hand, CallbackInfoReturnable<InteractionResult> info) {
         BlockHitResult blockHitResult = raycast(world, user);
         ItemStack itemStack = user.getItemInHand(hand);
         BlockPos blockPos = blockHitResult.getBlockPos();
         FluidState fluid = world.getFluidState(blockPos);
         if (!world.mayInteract(user, blockPos) || fluid.is(FluidRegistry.FLOWING_PURIFIED_BLOOD)) {
-            info.setReturnValue(InteractionResultHolder.pass(itemStack));
+            info.setReturnValue(InteractionResult.PASS);
             info.cancel();
         }
         if (fluid.is(FluidRegistry.STILL_PURIFIED_BLOOD)) {

@@ -63,14 +63,14 @@ public class DarkinBlade extends UltraHeavyWeapon implements GeoItem {
         this.addAbility(SWORD_LEAP, OMNIVAMP);
     }
 
-    private PlayState predicate(AnimationState<?> event){
-        event.getController().setAnimation(RawAnimation.begin().then("heartbeat", Animation.LoopType.LOOP));
+    private PlayState predicate(AnimationTest<?> event){
+        event.controller().setAnimation(RawAnimation.begin().then("heartbeat", Animation.LoopType.LOOP));
         return PlayState.CONTINUE;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        data.add(new AnimationController<>(this, "controller", 20, this::predicate));
+        data.add(new AnimationController<>("controller", 20, this::predicate));
     }
 
     @Override

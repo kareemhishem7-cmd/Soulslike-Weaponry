@@ -226,14 +226,14 @@ public class GrowingFireball extends UntargetableFireball implements GeoEntity {
         }
     }
 
-    private PlayState predicate(AnimationState<?> event){
-        event.getController().setAnimation(RawAnimation.begin().then("spin2", Animation.LoopType.LOOP));
+    private PlayState predicate(AnimationTest<?> event){
+        event.controller().setAnimation(RawAnimation.begin().then("spin2", Animation.LoopType.LOOP));
         return PlayState.CONTINUE;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "controller", 0, this::predicate));
+        controllerRegistrar.add(new AnimationController<>("controller", 0, this::predicate));
     }
 
     @Override

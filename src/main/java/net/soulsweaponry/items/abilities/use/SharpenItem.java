@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +25,7 @@ import java.util.Optional;
 public class SharpenItem implements IAbility {
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand, ItemStack stack) {
         for (InteractionHand offHand : InteractionHand.values()) {
             ItemStack swordStack = user.getItemInHand(offHand);
             if (swordStack.getItem() instanceof IHasAbilities hasAbilities) {
@@ -35,11 +35,11 @@ public class SharpenItem implements IAbility {
                     stack.hurtAndBreak(1, user, LivingEntity.getSlotForHand(hand));
                     world.playSound(user, user.blockPosition(), SoundRegistry.SHARPEN_EVENT, SoundSource.PLAYERS, .5f, 1f);
                     world.playSound(user, user.blockPosition(), SoundEvents.GUARDIAN_ATTACK, SoundSource.PLAYERS, .5f, 1f);
-                    return InteractionResultHolder.success(user.getItemInHand(hand));
+                    return InteractionResult.SUCCESS;
                 }
             }
         }
-        return InteractionResultHolder.fail(user.getItemInHand(hand));
+        return InteractionResult.FAIL;
     }
 
     @Override

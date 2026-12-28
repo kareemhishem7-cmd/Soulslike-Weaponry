@@ -47,7 +47,7 @@ public class SoulReaper extends SoulHarvestingItem implements GeoItem {
         this.addAbility(SOUL_RELEASE);
     }
 
-    private PlayState predicate(AnimationState<?> event){
+    private PlayState predicate(AnimationTest<?> event){
         //Figure out how to dynamically change the animation with ISyncable (problem now is that it can't override the prev. animation)
         /*ClientPlayerEntity player;
         if ((player = MinecraftClient.getInstance().player) != null) {
@@ -57,22 +57,22 @@ public class SoulReaper extends SoulHarvestingItem implements GeoItem {
                     int souls = this.getSouls(stack);
                     if (souls >= 10) {
                         if (souls >= 30) {
-                            event.getController().setAnimation(new AnimationBuilder().addAnimation("high_souls", EDefaultLoopTypes.LOOP));
+                            event.controller().setAnimation(new AnimationBuilder().addAnimation("high_souls", EDefaultLoopTypes.LOOP));
                         } else {
-                            event.getController().setAnimation(new AnimationBuilder().addAnimation("mid_souls", EDefaultLoopTypes.LOOP));
+                            event.controller().setAnimation(new AnimationBuilder().addAnimation("mid_souls", EDefaultLoopTypes.LOOP));
                         }
                         return PlayState.CONTINUE;
                     }
                 }
             }
         }*/
-        event.getController().setAnimation(RawAnimation.begin().then("low_souls", Animation.LoopType.LOOP));
+        event.controller().setAnimation(RawAnimation.begin().then("low_souls", Animation.LoopType.LOOP));
         return PlayState.CONTINUE;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        data.add(new AnimationController<>(this, "controller", 0, this::predicate));
+        data.add(new AnimationController<>("controller", 0, this::predicate));
     }
 
     @Override

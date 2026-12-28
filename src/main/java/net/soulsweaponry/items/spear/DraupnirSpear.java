@@ -59,14 +59,14 @@ public class DraupnirSpear extends ModdedSword implements GeoItem {
         this.addAbility(THROW_DRAUPNIR_SPEAR, SUMMON_DRAUPNIR_SPEARS, EXPLODE_SAVED_ENTITIES);
     }
 
-    private PlayState predicate(AnimationState<?> event){
-        event.getController().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+    private PlayState predicate(AnimationTest<?> event){
+        event.controller().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
         return PlayState.CONTINUE;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        data.add(new AnimationController<>(this, "controller", 0, this::predicate));
+        data.add(new AnimationController<>("controller", 0, this::predicate));
     }
 
     @Override

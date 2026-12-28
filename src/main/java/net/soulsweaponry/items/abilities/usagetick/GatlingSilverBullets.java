@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -90,8 +90,8 @@ public class GatlingSilverBullets extends ShootSilverBullet implements IChargeUs
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) {
-        return InteractionResultHolder.pass(user.getItemInHand(hand));
+    public InteractionResult use(Level world, Player user, InteractionHand hand, ItemStack stack) {
+        return InteractionResult.PASS;
     }
 
     @Override

@@ -63,8 +63,8 @@ public class ChaosRobes extends ModdedArmor implements GeoItem {
         );
     }
 
-    private PlayState predicate(AnimationState<?> event) {
-        event.getController().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
+    private PlayState predicate(AnimationTest<?> event) {
+        event.controller().setAnimation(RawAnimation.begin().then("idle", Animation.LoopType.LOOP));
         return PlayState.CONTINUE;
     }
 
@@ -90,7 +90,7 @@ public class ChaosRobes extends ModdedArmor implements GeoItem {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "controller", 0, this::predicate));
+        controllerRegistrar.add(new AnimationController<>("controller", 0, this::predicate));
     }
 
     @Override

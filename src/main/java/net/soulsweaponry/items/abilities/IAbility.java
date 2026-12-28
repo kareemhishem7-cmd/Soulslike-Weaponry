@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -107,7 +106,7 @@ public interface IAbility extends ICooldownItem {
      * @param stack stack in the hand used
      * @return the typed action result
      */
-    default InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand, ItemStack stack) { return InteractionResultHolder.pass(user.getItemInHand(hand)); }
+    default InteractionResult use(Level world, Player user, InteractionHand hand, ItemStack stack) { return InteractionResult.PASS; }
 
     /**
      * Called when {@link #isChargeToUse()} returns {@code false} and the user is sneaking.
@@ -118,7 +117,7 @@ public interface IAbility extends ICooldownItem {
      * @param stack stack in the hand used
      * @return the typed action result
      */
-    default InteractionResultHolder<ItemStack> sneakingUse(Level world, Player user, InteractionHand hand, ItemStack stack) { return InteractionResultHolder.pass(user.getItemInHand(hand)); }
+    default InteractionResult sneakingUse(Level world, Player user, InteractionHand hand, ItemStack stack) { return InteractionResult.PASS; }
 
     /**
      * Called when {@link #isChargeToUse()} returns {@code false} and the item is in offhand.
@@ -132,7 +131,7 @@ public interface IAbility extends ICooldownItem {
      * @return the typed action result
      */
     @Deprecated
-    default InteractionResultHolder<ItemStack> offhandUse(Level world, Player user, InteractionHand hand, ItemStack stack) { return InteractionResultHolder.pass(user.getItemInHand(hand)); }
+    default InteractionResult offhandUse(Level world, Player user, InteractionHand hand, ItemStack stack) { return InteractionResult.PASS; }
 
     /**
      * NOTE: This must return true if the ability needs to be charged (hold down right click) for a certain time to be

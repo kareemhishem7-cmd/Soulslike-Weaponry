@@ -101,7 +101,7 @@ public class EnhancedArkenplate extends ModdedArmor implements GeoItem {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
-        controllerRegistrar.add(new AnimationController<>(this, "controller", 0, this::predicate));
+        controllerRegistrar.add(new AnimationController<>("controller", 0, this::predicate));
     }
 
     @Override
@@ -109,8 +109,8 @@ public class EnhancedArkenplate extends ModdedArmor implements GeoItem {
         return this.factory;
     }
 
-    public PlayState predicate(AnimationState<?> event) {
-        event.getController().setAnimation(RawAnimation.begin().thenPlay("soul_spin"));
+    public PlayState predicate(AnimationTest<?> event) {
+        event.controller().setAnimation(RawAnimation.begin().thenPlay("soul_spin"));
         return PlayState.CONTINUE;
     }
 

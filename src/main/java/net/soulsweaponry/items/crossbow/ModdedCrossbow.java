@@ -5,7 +5,7 @@ import net.rpg_foundation.ranged_weapon.api.RangedConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -44,10 +44,10 @@ public abstract class ModdedCrossbow extends CustomCrossbow implements IHasAbili
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
         if (this.isDisabled(user.getItemInHand(hand))) {
             this.notifyDisabled(user);
-            return InteractionResultHolder.fail(user.getItemInHand(hand));
+            return InteractionResult.FAIL;
         }
         return super.use(world, user, hand);
     }
