@@ -2,13 +2,13 @@ package net.soulsweaponry.items.armor;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.client.renderer.armor.WitheredArmorRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
@@ -74,7 +74,7 @@ public class EnhancedHallowheart extends ModdedArmor implements GeoItem {
             (int) ConfigConstructor.enhanced_withered_chest_exalt_duration
     );
 
-    public EnhancedHallowheart(Holder<ArmorMaterial> material, Type type, Properties settings) {
+    public EnhancedHallowheart(ArmorMaterial material, ArmorType type, Properties settings) {
         super(material, type, settings);
         this.addAbility(Equipped.CHEST_SLOT, WITHER_IMMUNITY, LIFE_LEACH, INFECTIOUS, FIRE_RESISTANCE, EXALT);
     }

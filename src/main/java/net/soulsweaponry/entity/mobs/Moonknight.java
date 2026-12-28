@@ -45,7 +45,8 @@ import com.geckolib.animation.*;
 import com.geckolib.animation.object.*;
 import com.geckolib.animation.state.*;
 import com.geckolib.animatable.manager.*;
-import com.geckolib.animation.keyframe.event.ParticleKeyframeEvent;
+import com.geckolib.animation.state.KeyFrameEvent;
+import com.geckolib.cache.animation.keyframeevent.ParticleKeyframeData;
 import com.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
@@ -408,7 +409,7 @@ public class Moonknight extends BossEntity implements GeoEntity {
         main.setParticleKeyframeHandler(this::particleListener);
     }
 
-    private void particleListener(ParticleKeyframeEvent<Moonknight> moonknightParticleKeyframeEvent) {
+    private void particleListener(KeyFrameEvent<Moonknight, ParticleKeyframeData> moonknightParticleKeyframeEvent) {
         this.setChargingSword(!this.isSwordCharging());
     }
 

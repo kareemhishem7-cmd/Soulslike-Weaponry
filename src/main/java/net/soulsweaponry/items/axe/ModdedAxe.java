@@ -13,7 +13,7 @@ public abstract class ModdedAxe extends AxeItem implements IHasAbilities {
     protected final List<IAbility> abilities = new ArrayList<>();
 
     public ModdedAxe(ToolMaterial toolMaterial, int attackDamage, float ingameAttackSpeed, Properties settings) {
-        super(toolMaterial, settings.attributes(AxeItem.createAttributes(toolMaterial, attackDamage, - (4f - ingameAttackSpeed))));
+        super(toolMaterial, attackDamage, -(4f - ingameAttackSpeed), settings);
     }
 
     @Override

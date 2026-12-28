@@ -1,10 +1,10 @@
 package net.soulsweaponry.items.armor;
 
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.core.Holder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.client.renderer.armor.ChaosArmorRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
@@ -51,7 +51,7 @@ public class Arkenplate extends ModdedArmor implements GeoItem {
             List.of()
     );
 
-    public Arkenplate(Holder<ArmorMaterial> material, Type type, Properties settings) {
+    public Arkenplate(ArmorMaterial material, ArmorType type, Properties settings) {
         super(material, type, settings);
         this.addAbility(Equipped.CHEST_SLOT, UNBREAKABLE, AFTERSHOCK);
     }

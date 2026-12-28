@@ -2,11 +2,11 @@ package net.soulsweaponry.items.armor;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.client.renderer.armor.ChaosArmorRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
@@ -19,7 +19,7 @@ import java.util.function.Consumer;
 
 public class ChaosHelmet extends ChaosCrown {
 
-    public ChaosHelmet(Holder<ArmorMaterial> material, Type type, Properties settings) {
+    public ChaosHelmet(ArmorMaterial material, ArmorType type, Properties settings) {
         super(material, type, settings);
     }
 

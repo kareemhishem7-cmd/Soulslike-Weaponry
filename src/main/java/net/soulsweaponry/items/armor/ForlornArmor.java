@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.armor;
 
-import net.minecraft.core.Holder;
 import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.inventorytick.SoulFeast;
@@ -23,7 +23,7 @@ public class ForlornArmor extends ModdedArmor {
             ConfigConstructor.forlorn_armor_soul_feast_bonus_heal_per_level
     );
 
-    public ForlornArmor(Holder<ArmorMaterial> material, Type slot, Properties settings) {
+    public ForlornArmor(ArmorMaterial material, ArmorType slot, Properties settings) {
         super(material, slot, settings);
         this.addAbility(SET_BONUS, SOUL_FEAST);
     }

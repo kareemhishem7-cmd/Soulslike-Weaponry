@@ -1,11 +1,11 @@
 package net.soulsweaponry.items.armor;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.abilities.inventorytick.BasicInventoryTickAbility;
@@ -35,7 +35,7 @@ public class SoulIngotArmor extends ModdedArmor {
             ), 20
     );
 
-    public SoulIngotArmor(Holder<ArmorMaterial> material, Type slot, Properties settings) {
+    public SoulIngotArmor(ArmorMaterial material, ArmorType slot, Properties settings) {
         super(material, slot, settings);
         this.addAbility(SET_BONUS, RESISTANCE);
     }

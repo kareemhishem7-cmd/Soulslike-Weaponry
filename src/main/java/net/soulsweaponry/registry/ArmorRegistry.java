@@ -1,6 +1,6 @@
 package net.soulsweaponry.registry;
 
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.soulsweaponry.config.ConfigConstructor;
@@ -8,26 +8,26 @@ import net.soulsweaponry.items.armor.*;
 
 public class ArmorRegistry {
 
-    public static final Item CHAOS_CROWN = new ChaosCrown(MaterialRegistry.CHAOS_SET, ArmorItem.Type.HELMET, new Item.Properties().rarity(Rarity.EPIC).durability(ArmorItem.Type.HELMET.getDurability(37)));
-    public static final Item CHAOS_HELMET = new ChaosHelmet(MaterialRegistry.CHAOS_ARMOR, ArmorItem.Type.HELMET, new Item.Properties().rarity(Rarity.EPIC).durability(ArmorItem.Type.HELMET.getDurability(55)));
-    public static final Item ARKENPLATE = new Arkenplate(MaterialRegistry.CHAOS_ARMOR, ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC).durability(ArmorItem.Type.CHESTPLATE.getDurability(55)));
-    public static final Item ENHANCED_ARKENPLATE = new EnhancedArkenplate(MaterialRegistry.ENHANCED_CHAOS_ARMOR, ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC).durability(ArmorItem.Type.CHESTPLATE.getDurability(70)));
-    public static final Item WITHERED_CHEST = new Hallowheart(MaterialRegistry.WITHERED_ARMOR, ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC).durability(ArmorItem.Type.CHESTPLATE.getDurability(55)));
-    public static final Item ENHANCED_WITHERED_CHEST = new EnhancedHallowheart(MaterialRegistry.ENHANCED_WITHERED_ARMOR, ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC).durability(ArmorItem.Type.CHESTPLATE.getDurability(70)));
-    public static final Item CHAOS_ROBES = new ChaosRobes(MaterialRegistry.CHAOS_SET, ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC).durability(ArmorItem.Type.CHESTPLATE.getDurability(37)));
+    public static final Item CHAOS_CROWN = new ChaosCrown(MaterialRegistry.CHAOS_SET, ArmorType.HELMET, new Item.Properties().rarity(Rarity.EPIC).durability(ArmorType.HELMET.getDurability(37)));
+    public static final Item CHAOS_HELMET = new ChaosHelmet(MaterialRegistry.CHAOS_ARMOR, ArmorType.HELMET, new Item.Properties().rarity(Rarity.EPIC).durability(ArmorType.HELMET.getDurability(55)));
+    public static final Item ARKENPLATE = new Arkenplate(MaterialRegistry.CHAOS_ARMOR, ArmorType.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC).durability(ArmorType.CHESTPLATE.getDurability(55)));
+    public static final Item ENHANCED_ARKENPLATE = new EnhancedArkenplate(MaterialRegistry.ENHANCED_CHAOS_ARMOR, ArmorType.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC).durability(ArmorType.CHESTPLATE.getDurability(70)));
+    public static final Item WITHERED_CHEST = new Hallowheart(MaterialRegistry.WITHERED_ARMOR, ArmorType.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC).durability(ArmorType.CHESTPLATE.getDurability(55)));
+    public static final Item ENHANCED_WITHERED_CHEST = new EnhancedHallowheart(MaterialRegistry.ENHANCED_WITHERED_ARMOR, ArmorType.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC).durability(ArmorType.CHESTPLATE.getDurability(70)));
+    public static final Item CHAOS_ROBES = new ChaosRobes(MaterialRegistry.CHAOS_SET, ArmorType.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC).durability(ArmorType.CHESTPLATE.getDurability(37)));
 
-    public static final Item SOUL_INGOT_HELMET = new SoulIngotArmor(MaterialRegistry.SOUL_INGOT, ArmorItem.Type.HELMET, new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(34)));
-    public static final Item SOUL_INGOT_CHESTPLATE = new SoulIngotArmor(MaterialRegistry.SOUL_INGOT, ArmorItem.Type.CHESTPLATE, new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(34)));
-    public static final Item SOUL_INGOT_LEGGINGS = new SoulIngotArmor(MaterialRegistry.SOUL_INGOT, ArmorItem.Type.LEGGINGS, new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(34)));
-    public static final Item SOUL_INGOT_BOOTS = new SoulIngotArmor(MaterialRegistry.SOUL_INGOT, ArmorItem.Type.BOOTS, new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(34)));
-    public static final Item SOUL_ROBES_HELMET = new SoulRobesArmor(MaterialRegistry.SOUL_ROBES, ArmorItem.Type.HELMET, new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(16)));
-    public static final Item SOUL_ROBES_CHESTPLATE = new SoulRobesArmor(MaterialRegistry.SOUL_ROBES, ArmorItem.Type.CHESTPLATE, new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(16)));
-    public static final Item SOUL_ROBES_LEGGINGS = new SoulRobesArmor(MaterialRegistry.SOUL_ROBES, ArmorItem.Type.LEGGINGS, new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(16)));
-    public static final Item SOUL_ROBES_BOOTS = new SoulRobesArmor(MaterialRegistry.SOUL_ROBES, ArmorItem.Type.BOOTS, new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(16)));
-    public static final Item FORLORN_HELMET = new ForlornArmor(MaterialRegistry.FORLORN_ARMOR, ArmorItem.Type.HELMET, new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(30)));
-    public static final Item FORLORN_CHESTPLATE = new ForlornArmor(MaterialRegistry.FORLORN_ARMOR, ArmorItem.Type.CHESTPLATE, new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(30)));
-    public static final Item FORLORN_LEGGINGS = new ForlornArmor(MaterialRegistry.FORLORN_ARMOR, ArmorItem.Type.LEGGINGS, new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(30)));
-    public static final Item FORLORN_BOOTS = new ForlornArmor(MaterialRegistry.FORLORN_ARMOR, ArmorItem.Type.BOOTS, new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(30)));
+    public static final Item SOUL_INGOT_HELMET = new SoulIngotArmor(MaterialRegistry.SOUL_INGOT, ArmorType.HELMET, new Item.Properties().durability(ArmorType.HELMET.getDurability(34)));
+    public static final Item SOUL_INGOT_CHESTPLATE = new SoulIngotArmor(MaterialRegistry.SOUL_INGOT, ArmorType.CHESTPLATE, new Item.Properties().durability(ArmorType.CHESTPLATE.getDurability(34)));
+    public static final Item SOUL_INGOT_LEGGINGS = new SoulIngotArmor(MaterialRegistry.SOUL_INGOT, ArmorType.LEGGINGS, new Item.Properties().durability(ArmorType.LEGGINGS.getDurability(34)));
+    public static final Item SOUL_INGOT_BOOTS = new SoulIngotArmor(MaterialRegistry.SOUL_INGOT, ArmorType.BOOTS, new Item.Properties().durability(ArmorType.BOOTS.getDurability(34)));
+    public static final Item SOUL_ROBES_HELMET = new SoulRobesArmor(MaterialRegistry.SOUL_ROBES, ArmorType.HELMET, new Item.Properties().durability(ArmorType.HELMET.getDurability(16)));
+    public static final Item SOUL_ROBES_CHESTPLATE = new SoulRobesArmor(MaterialRegistry.SOUL_ROBES, ArmorType.CHESTPLATE, new Item.Properties().durability(ArmorType.CHESTPLATE.getDurability(16)));
+    public static final Item SOUL_ROBES_LEGGINGS = new SoulRobesArmor(MaterialRegistry.SOUL_ROBES, ArmorType.LEGGINGS, new Item.Properties().durability(ArmorType.LEGGINGS.getDurability(16)));
+    public static final Item SOUL_ROBES_BOOTS = new SoulRobesArmor(MaterialRegistry.SOUL_ROBES, ArmorType.BOOTS, new Item.Properties().durability(ArmorType.BOOTS.getDurability(16)));
+    public static final Item FORLORN_HELMET = new ForlornArmor(MaterialRegistry.FORLORN_ARMOR, ArmorType.HELMET, new Item.Properties().durability(ArmorType.HELMET.getDurability(30)));
+    public static final Item FORLORN_CHESTPLATE = new ForlornArmor(MaterialRegistry.FORLORN_ARMOR, ArmorType.CHESTPLATE, new Item.Properties().durability(ArmorType.CHESTPLATE.getDurability(30)));
+    public static final Item FORLORN_LEGGINGS = new ForlornArmor(MaterialRegistry.FORLORN_ARMOR, ArmorType.LEGGINGS, new Item.Properties().durability(ArmorType.LEGGINGS.getDurability(30)));
+    public static final Item FORLORN_BOOTS = new ForlornArmor(MaterialRegistry.FORLORN_ARMOR, ArmorType.BOOTS, new Item.Properties().durability(ArmorType.BOOTS.getDurability(30)));
 
     public static void init() {
         ItemRegistry.registerItem(CHAOS_CROWN, "chaos_crown", ConfigConstructor.is_fireproof_chaos_crown);
