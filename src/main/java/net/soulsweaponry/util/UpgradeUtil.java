@@ -16,6 +16,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.gun.GunItem;
@@ -199,7 +200,8 @@ public class UpgradeUtil {
 
     @Nullable
     public static ItemUpgradeRecipe findItemUpgradeRecipeForBase(Level world, ItemStack baseStack) {
-        RecipeManager manager = world.getRecipeManager();
+        if (!(world instanceof ServerLevel serverLevel)) return null;
+        RecipeManager manager = serverLevel.recipeAccess();
         for (RecipeHolder<? extends Recipe<?>> entry : manager.getRecipes()) {
             Recipe<?> recipe = entry.value();
             if (recipe instanceof ItemUpgradeRecipe itemUpgradeRecipe) {

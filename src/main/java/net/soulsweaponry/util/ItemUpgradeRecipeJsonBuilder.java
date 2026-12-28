@@ -7,28 +7,19 @@ import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 import net.soulsweaponry.recipe.ItemUpgradeRecipe;
 
-/**
- * Builder that serializes to:
- * {
- *   "type": "soulsweapons:smithing_item_upgrade",
- *   "template": { ... },
- *   "base": { ... },
- *   "addition": { ... },
- *   "primaryBonus": <float>, // Often used as melee damage, ranged damage, armor bonus, etc.
- *   "secondaryBonus": <float> // Often used as attack speed, draw haste, armor toughness, mining efficiency, etc.
- *   "fallback": <boolean> // True if other upgrade recipes should be prioritized over this one
- *      // (i.e. upgrade for diamond sword specifically should be chosen over generic tag recipes)
- * }
- */
 public class ItemUpgradeRecipeJsonBuilder {
     private final Ingredient template;
     private final Ingredient base;
@@ -54,24 +45,20 @@ public class ItemUpgradeRecipeJsonBuilder {
         return new ItemUpgradeRecipeJsonBuilder(template, base, addition, category, primaryBonus, secondaryBonus, fallback);
     }
 
-    /** Convenience: items everywhere */
     public static ItemUpgradeRecipeJsonBuilder create(ItemLike template, ItemLike base, ItemLike addition, RecipeCategory category, float primaryBonus, float secondaryBonus) {
         return create(Ingredient.of(template), Ingredient.of(base), Ingredient.of(addition), category, primaryBonus, secondaryBonus, false);
     }
 
-    /** Convenience: items everywhere */
     public static ItemUpgradeRecipeJsonBuilder create(ItemLike template, ItemLike base, ItemLike addition, RecipeCategory category, float primaryBonus, float secondaryBonus, boolean fallback) {
         return create(Ingredient.of(template), Ingredient.of(base), Ingredient.of(addition), category, primaryBonus, secondaryBonus, fallback);
     }
 
-    /** Convenience: tag for base */
     public static ItemUpgradeRecipeJsonBuilder create(ItemLike template, TagKey<Item> baseTag, ItemLike addition, RecipeCategory category, float primaryBonus, float secondaryBonus, boolean fallback) {
-        return create(Ingredient.of(template), Ingredient.of(baseTag), Ingredient.of(addition), category, primaryBonus, secondaryBonus, fallback);
+        return create(Ingredient.of(template), Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(baseTag)), Ingredient.of(addition), category, primaryBonus, secondaryBonus, fallback);
     }
 
-    /** Convenience: tags for base/addition */
     public static ItemUpgradeRecipeJsonBuilder create(ItemLike template, TagKey<Item> baseTag, TagKey<Item> additionTag, RecipeCategory category, float primaryBonus, float secondaryBonus, boolean fallback) {
-        return create(Ingredient.of(template), Ingredient.of(baseTag), Ingredient.of(additionTag), category, primaryBonus, secondaryBonus, fallback);
+        return create(Ingredient.of(template), Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(baseTag)), Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(additionTag)), category, primaryBonus, secondaryBonus, fallback);
     }
 
     public ItemUpgradeRecipeJsonBuilder criterion(String name, Criterion<?> criterion) {
@@ -85,16 +72,17 @@ public class ItemUpgradeRecipeJsonBuilder {
 
     public void offerTo(RecipeOutput exporter, Identifier id) {
         validate(id);
+        ResourceKey<Recipe<?>> recipeKey = ResourceKey.create(Registries.RECIPE, id);
 
         Advancement.Builder adv = exporter.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
-                .rewards(AdvancementRewards.Builder.recipe(id))
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeKey))
+                .rewards(AdvancementRewards.Builder.recipe(recipeKey))
                 .requirements(AdvancementRequirements.Strategy.OR);
 
         this.criteria.forEach(adv::addCriterion);
 
         ItemUpgradeRecipe recipe = new ItemUpgradeRecipe(this.template, this.base, this.addition, this.primaryBonus, this.secondaryBonus, this.fallback);
-        exporter.accept(id, recipe, adv.build(id.withPrefix("recipes/" + this.category.getFolderName() + "/")));
+        exporter.accept(recipeKey, recipe, adv.build(id.withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }
 
     private void validate(Identifier id) {

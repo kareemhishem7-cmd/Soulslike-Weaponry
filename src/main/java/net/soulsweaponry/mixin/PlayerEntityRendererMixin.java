@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(net.minecraft.client.renderer.entity.player.PlayerRenderer.class)
+@Mixin(net.minecraft.client.renderer.entity.player.AvatarRenderer.class)
 public class PlayerEntityRendererMixin {
 
     @Inject(method = "getArmPose", at = @At("HEAD"), cancellable = true)

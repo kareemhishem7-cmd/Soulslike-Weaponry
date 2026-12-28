@@ -10,9 +10,9 @@ import net.soulsweaponry.recipe.ItemUpgradeRecipe;
 
 public class RecipeSerializerRegistry {
 
-    public static final RecipeSerializer<ItemUpgradeRecipe> SMITHING_ITEM_UPGRADE = register("smithing_item_upgrade", new ItemUpgradeRecipe.Serializer());
+    public static final RecipeSerializer<ItemUpgradeRecipe> SMITHING_ITEM_UPGRADE = register("smithing_item_upgrade", ItemUpgradeRecipe.SERIALIZER);
 
-    public static <T extends Recipe<?>, M extends RecipeSerializer<T>> RecipeSerializer<T> register(String id, M recipe) {
+    public static <T extends Recipe<?>> RecipeSerializer<T> register(String id, RecipeSerializer<T> recipe) {
         return Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, id), recipe);
     }
 
