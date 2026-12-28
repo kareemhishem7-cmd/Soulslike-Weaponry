@@ -9,7 +9,7 @@ import net.soulsweaponry.util.ModTags;
 
 import java.util.concurrent.CompletableFuture;
 
-public class BlockTagsProvider extends FabricTagsProvider.BlockTagProvider {
+public class BlockTagsProvider extends FabricTagsProvider.BlockTagsProvider {
 
     public BlockTagsProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);

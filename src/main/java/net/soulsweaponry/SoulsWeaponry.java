@@ -3,7 +3,7 @@ package net.soulsweaponry;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
@@ -98,7 +98,7 @@ public class SoulsWeaponry implements ModInitializer {
         ));
 
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(ModId, "general"),
-                FabricItemGroup.builder().title(Component.translatable("itemGroup.soulsweapons.general"))
+                FabricCreativeModeTab.builder().title(Component.translatable("itemGroup.soulsweapons.general"))
                         .icon(() -> new ItemStack(ItemRegistry.MOONSTONE)).displayItems(((displayContext, entries) -> {
                             for (Item item : ITEM_GROUP_LIST) {
                                 entries.accept(item);

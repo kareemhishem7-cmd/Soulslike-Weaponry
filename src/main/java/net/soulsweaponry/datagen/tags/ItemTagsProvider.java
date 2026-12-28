@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-public class ItemTagsProvider extends FabricTagsProvider.ItemTagProvider {
+public class ItemTagsProvider extends FabricTagsProvider.ItemTagsProvider {
 
     /**
      * Items in this list will be added to tags so that they are enchanted properly due to new enchanting system

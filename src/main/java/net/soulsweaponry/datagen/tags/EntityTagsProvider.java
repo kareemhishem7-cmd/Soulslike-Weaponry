@@ -12,7 +12,7 @@ import net.soulsweaponry.util.ModTags;
 
 import java.util.concurrent.CompletableFuture;
 
-public class EntityTagsProvider extends FabricTagsProvider.EntityTypeTagProvider {
+public class EntityTagsProvider extends FabricTagsProvider.EntityTypeTagsProvider {
 
     public EntityTagsProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> completableFuture) {
         super(output, completableFuture);

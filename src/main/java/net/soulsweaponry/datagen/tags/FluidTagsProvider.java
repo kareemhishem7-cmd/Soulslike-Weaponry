@@ -8,7 +8,7 @@ import net.soulsweaponry.registry.FluidRegistry;
 
 import java.util.concurrent.CompletableFuture;
 
-public class FluidTagsProvider extends FabricTagsProvider.FluidTagProvider {
+public class FluidTagsProvider extends FabricTagsProvider.FluidTagsProvider {
 
     public FluidTagsProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> completableFuture) {
         super(output, completableFuture);

@@ -12,7 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TieredItem;
+import net.minecraft.core.component.DataComponents;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entitydata.ParryData;
 import net.soulsweaponry.entitydata.UmbralTrespassData;
@@ -89,7 +89,7 @@ public class PlayerEntityMixin {
     @Inject(method = "attack", at = @At("HEAD"))
     public void interceptAttack(Entity target, CallbackInfo info) {
         Player player = ((Player) (Object)this);
-        if (target instanceof LivingEntity && player.hasEffect(EffectRegistry.BLOODTHIRSTY) && player.getMainHandItem().getItem() instanceof TieredItem) {
+        if (target instanceof LivingEntity && player.hasEffect(EffectRegistry.BLOODTHIRSTY) && (player.getMainHandItem().has(DataComponents.WEAPON) || player.getMainHandItem().has(DataComponents.TOOL))) {
             float attackCooldown = player.getAttackStrengthScale(0.5f);
             float heal = (2f + player.getEffect(EffectRegistry.BLOODTHIRSTY).getAmplifier()) * attackCooldown;
             player.heal(heal);
