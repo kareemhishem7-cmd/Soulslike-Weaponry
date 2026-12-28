@@ -1,22 +1,22 @@
 package net.soulsweaponry.client.hud;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.Identifier;
 
-public abstract class EffectHudOverlay implements HudRenderCallback {
+public abstract class EffectHudOverlay implements HudElement {
 
     private int yOffset = 0;
     public static final int BAR_WIDTH = 182;
     public static final int BAR_HEIGHT = 5;
 
     @Override
-    public void onHudRender(GuiGraphics drawContext, DeltaTracker renderTickCounter) {
+    public void extractRenderState(GuiGraphicsExtractor drawContext, DeltaTracker renderTickCounter) {
         Minecraft client = Minecraft.getInstance();
         if (client != null) {
             int width = client.getWindow().getGuiScaledWidth();

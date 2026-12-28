@@ -3,7 +3,7 @@ package net.soulsweaponry.mixin;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.BossEvent;
@@ -23,7 +23,7 @@ public abstract class BossBarHudMixin {
             at = @At("HEAD"),
             cancellable = true
     )
-    private void onRenderBossBar(GuiGraphics ctx, int x, int y, BossEvent bar, CallbackInfo ci) {
+    private void onRenderBossBar(GuiGraphicsExtractor ctx, int x, int y, BossEvent bar, CallbackInfo ci) {
         Component name = bar.getName();
         // NOTE: Keep in mind that the name.getString() returns the display name, so this can vary between languages!
         for (CustomBossBar customBossBar : CustomBossBar.CUSTOM_BOSS_BARS) {
@@ -35,7 +35,7 @@ public abstract class BossBarHudMixin {
     }
 
     @Unique
-    private void drawMyCustomBar(GuiGraphics ctx, int x, int y, BossEvent originalBar, CustomBossBar customBossBar) {
+    private void drawMyCustomBar(GuiGraphicsExtractor ctx, int x, int y, BossEvent originalBar, CustomBossBar customBossBar) {
         ctx.pose().pushPose();
         RenderSystem.setShaderTexture(0, customBossBar.filledBar());
         // TODO these height and width values can be inserted as params in CustomBossBar record when the textures are made

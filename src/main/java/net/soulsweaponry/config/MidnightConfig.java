@@ -10,7 +10,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
@@ -328,7 +328,7 @@ public abstract class MidnightConfig {
 
         }
         @Override
-        public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+        public void render(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
             this.renderBackground(context, mouseX, mouseY, delta);
             this.list.render(context, mouseX, mouseY, delta);
             context.drawCenteredString(font, title, width / 2, 15, 0xFFFFFF);
@@ -386,7 +386,7 @@ public abstract class MidnightConfig {
         }
 
         @Override
-        protected void renderListBackground(GuiGraphics context) {
+        protected void renderListBackground(GuiGraphicsExtractor context) {
 
         }
     }
@@ -409,7 +409,7 @@ public abstract class MidnightConfig {
         public static ButtonEntry create(List<AbstractWidget> buttons, Component text, EntryInfo info) {
             return new ButtonEntry(buttons, text, info);
         }
-        public void render(GuiGraphics context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+        public void render(GuiGraphicsExtractor context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
             buttons.forEach(b -> { b.setY(y); b.render(context, mouseX, mouseY, tickDelta); });
             if (text != null && (!text.getString().contains("spacer") || !buttons.isEmpty())) {
                 if (info.centered) context.drawString(textRenderer, text, (int) (Minecraft.getInstance().getWindow().getGuiScaledWidth() / 2f - (textRenderer.width(text) / 2f)), y + 5, 0xFFFFFF);

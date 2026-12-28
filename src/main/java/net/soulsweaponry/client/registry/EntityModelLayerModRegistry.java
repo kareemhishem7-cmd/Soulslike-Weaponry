@@ -1,7 +1,6 @@
 package net.soulsweaponry.client.registry;
 
-import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
-import net.minecraft.client.model.HumanoidArmorModel;
+import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -36,9 +35,9 @@ public class EntityModelLayerModRegistry {
     public static final ModelLayerLocation SOUL_REAPER_GHOST_OUTER_ARMOR = createOuterArmor("soul_reaper_ghost");
 
     public static void initClient() {
-        EntityModelLayerRegistry.registerModelLayer(DRAGONSLAYER_SWORDSPEAR_LAYER, DragonslayerSwordspearModel::getTexturedModelData);
-        EntityModelLayerRegistry.registerModelLayer(BIG_CHUNGUS_LAYER, BigChungusModel::getTexturedModelData);
-        EntityModelLayerRegistry.registerModelLayer(CHUNGUS_HEAD_LAYER, ChungusHeadModel::getTexturedModelData);
+        ModelLayerRegistry.registerModelLayer(DRAGONSLAYER_SWORDSPEAR_LAYER, DragonslayerSwordspearModel::getTexturedModelData);
+        ModelLayerRegistry.registerModelLayer(BIG_CHUNGUS_LAYER, BigChungusModel::getTexturedModelData);
+        ModelLayerRegistry.registerModelLayer(CHUNGUS_HEAD_LAYER, ChungusHeadModel::getTexturedModelData);
 
         registerBiped(DARK_SORCERER_LAYER);
         registerBiped(FORLORN_LAYER);
@@ -73,14 +72,14 @@ public class EntityModelLayerModRegistry {
     }
 
     private static void registerBiped(ModelLayerLocation layer) {
-        EntityModelLayerRegistry.registerModelLayer(layer, () -> LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F), 64, 64));
+        ModelLayerRegistry.registerModelLayer(layer, () -> LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F), 64, 64));
     }
 
     private static void registerBipedInnerArmor(ModelLayerLocation layer) {
-        EntityModelLayerRegistry.registerModelLayer(layer, () -> LayerDefinition.create(HumanoidArmorModel.createBodyLayer(HAT_DILATION), 64, 32));
+        ModelLayerRegistry.registerModelLayer(layer, () -> LayerDefinition.create(HumanoidModel.createMesh(HAT_DILATION, 0.0F), 64, 32));
     }
 
     private static void registerBipedOuterArmor(ModelLayerLocation layer) {
-        EntityModelLayerRegistry.registerModelLayer(layer, () -> LayerDefinition.create(HumanoidArmorModel.createBodyLayer(ARMOR_DILATION), 64, 32));
+        ModelLayerRegistry.registerModelLayer(layer, () -> LayerDefinition.create(HumanoidModel.createMesh(ARMOR_DILATION, 0.0F), 64, 32));
     }
 }

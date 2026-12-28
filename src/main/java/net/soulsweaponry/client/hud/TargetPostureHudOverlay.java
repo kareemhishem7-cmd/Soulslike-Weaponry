@@ -1,11 +1,11 @@
 package net.soulsweaponry.client.hud;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.client.gui.components.LerpingBossEvent;
 import net.minecraft.client.renderer.GameRenderer;
@@ -19,12 +19,12 @@ import net.soulsweaponry.mixin.BossBarHudAccessor;
 import java.util.Map;
 import java.util.UUID;
 
-public class TargetPostureHudOverlay implements HudRenderCallback {
+public class TargetPostureHudOverlay implements HudElement {
 
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/gui/posture_bars_target.png");
 
     @Override
-    public void onHudRender(GuiGraphics drawContext, DeltaTracker renderTickCounter) {
+    public void extractRenderState(GuiGraphicsExtractor drawContext, DeltaTracker renderTickCounter) {
         Minecraft client = Minecraft.getInstance();
         if (client != null && !ClientConfig.disable_target_posture_hud) {
             int width = client.getWindow().getGuiScaledWidth();

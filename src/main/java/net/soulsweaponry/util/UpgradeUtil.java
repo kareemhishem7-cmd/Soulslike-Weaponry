@@ -45,7 +45,6 @@ public class UpgradeUtil {
 
     private static boolean isArmorSlot(EquipmentSlot slot) {
         return slot == EquipmentSlot.HEAD || slot == EquipmentSlot.CHEST || slot == EquipmentSlot.LEGS || slot == EquipmentSlot.FEET;
-    };
     }
 
     public static ItemAttributeModifiers getEffectiveAttrComponent(ItemStack stack) {
@@ -90,7 +89,6 @@ public class UpgradeUtil {
             if (secondary > 0) {
                 UpgradeUtil.setOrReplaceAttackSpeedUpgrade(stack, secondary);
             }
-        }
         }
     }
 
