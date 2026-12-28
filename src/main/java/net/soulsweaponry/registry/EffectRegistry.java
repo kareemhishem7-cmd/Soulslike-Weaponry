@@ -1,7 +1,7 @@
 package net.soulsweaponry.registry;
 
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;
+import net.fabricmc.fabric.api.registry.FabricPotionBrewingBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -96,7 +96,7 @@ public class EffectRegistry {
         );
 
     public static void init() {
-        FabricBrewingRecipeRegistryBuilder.BUILD.register(builder -> {
+        FabricPotionBrewingBuilder.BUILD.register(builder -> {
             builder.addMix(Potions.AWKWARD, BlockRegistry.HYDRANGEA.asItem(), WARDING);
             builder.addMix(Potions.AWKWARD, BlockRegistry.OLEANDER.asItem(), TAINTED_AMBROSIA);
             builder.addMix(WARDING, Items.GLOWSTONE_DUST, STRONG_WARDING);

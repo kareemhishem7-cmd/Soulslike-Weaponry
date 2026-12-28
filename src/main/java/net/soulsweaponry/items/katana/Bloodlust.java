@@ -1,6 +1,6 @@
 package net.soulsweaponry.items.katana;
 
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -71,7 +71,7 @@ public class Bloodlust extends ModdedSword implements GeoItem {
             private BloodlustRenderer renderer;
 
             @Override
-            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+            public GeoItemRenderer<?> getGeoItemRenderer() {
                 if (this.renderer == null)
                     this.renderer = new BloodlustRenderer();
 

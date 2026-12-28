@@ -1,6 +1,6 @@
 package net.soulsweaponry.items.sword;
 
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
@@ -84,7 +84,7 @@ public class DarkinBlade extends UltraHeavyWeapon implements GeoItem {
             private DarkinBladeRenderer renderer;
 
             @Override
-            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+            public GeoItemRenderer<?> getGeoItemRenderer() {
                 if (this.renderer == null)
                     this.renderer = new DarkinBladeRenderer();
 

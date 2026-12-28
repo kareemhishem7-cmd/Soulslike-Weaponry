@@ -1,6 +1,6 @@
 package net.soulsweaponry.items.axe;
 
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.client.renderer.item.LeviathanAxeRenderer;
@@ -53,7 +53,7 @@ public class LeviathanAxe extends ModdedAxe implements GeoItem {
             private LeviathanAxeRenderer renderer;
 
             @Override
-            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+            public GeoItemRenderer<?> getGeoItemRenderer() {
                 if (this.renderer == null)
                     this.renderer = new LeviathanAxeRenderer();
 

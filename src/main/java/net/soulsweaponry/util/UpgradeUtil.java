@@ -8,7 +8,9 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.crafting.Recipe;
@@ -37,18 +39,18 @@ public class UpgradeUtil {
         return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "upgrade.armor_toughness." + slotName);
     }
 
-    private static EquipmentSlotGroup getArmorSlot(ArmorItem armor) {
-        return switch (armor.getEquipmentSlot()) {
-            case CHEST -> EquipmentSlotGroup.CHEST;
-            case LEGS -> EquipmentSlotGroup.LEGS;
-            case FEET -> EquipmentSlotGroup.FEET;
-            default -> EquipmentSlotGroup.HEAD;
-        };
+    private static EquipmentSlotGroup getArmorSlot(EquipmentSlot slot) {
+        return EquipmentSlotGroup.bySlot(slot);
+    }
+
+    private static boolean isArmorSlot(EquipmentSlot slot) {
+        return slot == EquipmentSlot.HEAD || slot == EquipmentSlot.CHEST || slot == EquipmentSlot.LEGS || slot == EquipmentSlot.FEET;
+    };
     }
 
     public static ItemAttributeModifiers getEffectiveAttrComponent(ItemStack stack) {
         ItemAttributeModifiers fromStack = stack.get(DataComponents.ATTRIBUTE_MODIFIERS);
-        return fromStack != null && !fromStack.modifiers().isEmpty() ? fromStack : stack.getItem().getDefaultAttributeModifiers();
+        return fromStack != null && !fromStack.modifiers().isEmpty() ? fromStack : stack.getItem().components().getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
     }
 
     /**
@@ -69,29 +71,26 @@ public class UpgradeUtil {
 
         float primary = primaryPerLevel * level;
         float secondary = secondaryPerLevel * level;
-        switch (stack.getItem()) {
-            case ArmorItem armor -> {
-                UpgradeUtil.setOrReplaceArmorUpgrade(stack, armor, primary);
-                UpgradeUtil.setOrReplaceArmorToughnessUpgrade(stack, armor, secondary);
+        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+        if (equippable != null && isArmorSlot(equippable.slot())) {
+            UpgradeUtil.setOrReplaceArmorUpgrade(stack, equippable.slot(), primary);
+            UpgradeUtil.setOrReplaceArmorToughnessUpgrade(stack, equippable.slot(), secondary);
+        } else if (stack.getItem() instanceof ProjectileWeaponItem ranged) {
+            if (ranged instanceof GunItem) {
+                stack.set(ComponentRegistry.GUN_BONUS_DAMAGE, primary);
+            } else {
+                UpgradeUtil.setOrReplaceRangedDamageUpgrade(stack, primary);
+                UpgradeUtil.setOrReplaceRangedHasteUpgrade(stack, secondary);
             }
-            case RangedWeaponItem ranged -> {
-                if (ranged instanceof GunItem) {
-                    stack.set(ComponentRegistry.GUN_BONUS_DAMAGE, primary); // Calculated inside the weapon instead of attribute
-                } else {
-                    UpgradeUtil.setOrReplaceRangedDamageUpgrade(stack, primary); // +% projectile damage
-                    UpgradeUtil.setOrReplaceRangedHasteUpgrade(stack, secondary); // +% draw speed
-                }
+        } else if (stack.has(DataComponents.TOOL)) {
+            UpgradeUtil.setOrReplaceDamageUpgrade(stack, primary);
+            UpgradeUtil.setOrReplaceMiningEfficiencyUpgrade(stack, secondary);
+        } else {
+            UpgradeUtil.setOrReplaceDamageUpgrade(stack, primary);
+            if (secondary > 0) {
+                UpgradeUtil.setOrReplaceAttackSpeedUpgrade(stack, secondary);
             }
-            case MiningToolItem miningToolItem -> {
-                UpgradeUtil.setOrReplaceDamageUpgrade(stack, primary);
-                UpgradeUtil.setOrReplaceMiningEfficiencyUpgrade(stack, secondary);
-            }
-            default -> {
-                UpgradeUtil.setOrReplaceDamageUpgrade(stack, primary);
-                if (secondary > 0) {
-                    UpgradeUtil.setOrReplaceAttackSpeedUpgrade(stack, secondary);
-                }
-            }
+        }
         }
     }
 
@@ -170,18 +169,18 @@ public class UpgradeUtil {
      * Armor path: cumulative +ARMOR (Armor slot).
      * 'total' should already be (perLevelBonus * level).
      */
-    public static void setOrReplaceArmorUpgrade(ItemStack stack, ArmorItem armor, float total) {
-        EquipmentSlotGroup slot = getArmorSlot(armor);
-        addOrReplaceUpgradeModifier(stack, Attributes.ARMOR, slot, armorUpgradeId(armor.getEquipmentSlot().getName().toLowerCase()), total);
+    public static void setOrReplaceArmorUpgrade(ItemStack stack, EquipmentSlot armorSlot, float total) {
+        EquipmentSlotGroup slot = getArmorSlot(armorSlot);
+        addOrReplaceUpgradeModifier(stack, Attributes.ARMOR, slot, armorUpgradeId(armorSlot.name().toLowerCase(java.util.Locale.ROOT)), total);
     }
 
     /**
      * Armor path: cumulative +ARMOR_TOUGHNESS (Armor slot).
      * 'total' should already be (perLevelBonus * level).
      */
-    public static void setOrReplaceArmorToughnessUpgrade(ItemStack stack, ArmorItem armor, float total) {
-        EquipmentSlotGroup slot = getArmorSlot(armor);
-        addOrReplaceUpgradeModifier(stack, Attributes.ARMOR_TOUGHNESS, slot, armorToughnessUpgradeId(armor.getEquipmentSlot().getName().toLowerCase()), total);
+    public static void setOrReplaceArmorToughnessUpgrade(ItemStack stack, EquipmentSlot armorSlot, float total) {
+        EquipmentSlotGroup slot = getArmorSlot(armorSlot);
+        addOrReplaceUpgradeModifier(stack, Attributes.ARMOR_TOUGHNESS, slot, armorToughnessUpgradeId(armorSlot.name().toLowerCase(java.util.Locale.ROOT)), total);
     }
 
     /**

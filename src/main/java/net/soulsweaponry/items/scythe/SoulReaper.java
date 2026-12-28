@@ -1,6 +1,6 @@
 package net.soulsweaponry.items.scythe;
 
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
@@ -86,7 +86,7 @@ public class SoulReaper extends SoulHarvestingItem implements GeoItem {
             private SoulReaperRenderer renderer;
 
             @Override
-            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+            public GeoItemRenderer<?> getGeoItemRenderer() {
                 if (this.renderer == null)
                     this.renderer = new SoulReaperRenderer();
 

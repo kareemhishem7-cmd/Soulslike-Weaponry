@@ -1,6 +1,6 @@
 package net.soulsweaponry.items.sword;
 
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.client.renderer.item.FreyrSwordItemRenderer;
@@ -39,7 +39,7 @@ public class FreyrSword extends ModdedSword implements GeoItem {
             private FreyrSwordItemRenderer renderer;
 
             @Override
-            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+            public GeoItemRenderer<?> getGeoItemRenderer() {
                 if (this.renderer == null)
                     this.renderer = new FreyrSwordItemRenderer();
 

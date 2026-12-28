@@ -1,6 +1,6 @@
 package net.soulsweaponry.items.spear;
 
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.client.renderer.item.DraupnirSpearItemRenderer;
@@ -80,7 +80,7 @@ public class DraupnirSpear extends ModdedSword implements GeoItem {
             private DraupnirSpearItemRenderer renderer;
 
             @Override
-            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+            public GeoItemRenderer<?> getGeoItemRenderer() {
                 if (this.renderer == null)
                     this.renderer = new DraupnirSpearItemRenderer();
 
