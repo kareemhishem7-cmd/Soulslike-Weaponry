@@ -1,7 +1,9 @@
 package net.soulsweaponry.registry;
 
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.transfer.v1.fluid.CauldronFluidContent;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,19 +17,18 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.soulsweaponry.SoulsWeaponry;
-import net.soulsweaponry.fluid.PurifiedBloodCauldronBlock;
 import net.soulsweaponry.fluid.PurifiedBlood;
 import net.soulsweaponry.fluid.PurifiedBloodBlock;
+import net.soulsweaponry.fluid.PurifiedBloodCauldronBlock;
 
 public class FluidRegistry {
 
@@ -37,7 +38,7 @@ public class FluidRegistry {
     public static Item PURIFIED_BLOOD_BUCKET;
 
     public static PurifiedBloodCauldronBlock PURIFIED_BLOOD_CAULDRON;
-    public static final CauldronInteraction.InteractionMap BLOOD_CAULDRON_BEHAVIOR = CauldronInteraction.newInteractionMap("purified_blood");
+    public static final CauldronInteraction.Dispatcher BLOOD_CAULDRON_BEHAVIOR = new CauldronInteraction.Dispatcher();
 
     public static void init() {
         STILL_PURIFIED_BLOOD = registerFluid("purified_blood", new PurifiedBlood.Still());
@@ -51,53 +52,29 @@ public class FluidRegistry {
     }
 
     public static void registerCauldronBehavior() {
-        CauldronInteraction.EMPTY.map().put(PURIFIED_BLOOD_BUCKET, (state, world, pos, player, hand, stack) -> CauldronInteraction.emptyBucket(
-                world, pos, player, hand, stack, PURIFIED_BLOOD_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3), SoundEvents.BUCKET_EMPTY
-        ));
-        BLOOD_CAULDRON_BEHAVIOR.map().put(
-                Items.BUCKET,
-                (state, world, pos, player, hand, stack) -> CauldronInteraction.fillBucket(
-                        state,
-                        world,
-                        pos,
-                        player,
-                        hand,
-                        stack,
-                        new ItemStack(PURIFIED_BLOOD_BUCKET),
-                        state1 -> state1.getValue(LayeredCauldronBlock.LEVEL) == 3,
-                        SoundEvents.BUCKET_FILL
-                )
-        );
-        BLOOD_CAULDRON_BEHAVIOR.map().put(ItemRegistry.GLASS_VIAL, (state, world, pos, player, hand, stack) -> {//CauldronBehavior.WATER_CAULDRON_BEHAVIOR
-            if (!world.isClientSide) {
-                Item item = stack.getItem();
-                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, ItemRegistry.BLOOD_VIAL.getDefaultInstance()));
-                player.awardStat(Stats.USE_CAULDRON);
-                player.awardStat(Stats.ITEM_USED.get(item));
-                LayeredCauldronBlock.lowerFillLevel(state, world, pos);
-                world.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                world.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
-            }
-            return InteractionResult.SUCCESS;
-        });
-        BLOOD_CAULDRON_BEHAVIOR.map().put(
-                Items.GLASS_BOTTLE,
-                (state, world, pos, player, hand, stack) -> CauldronInteraction.fillBucket(
-                        state,
-                        world,
-                        pos,
-                        player,
-                        hand,
-                        stack,
-                        PotionContents.createItemStack(Items.POTION, Potions.HEALING),
-                        state1 -> state1.getValue(LayeredCauldronBlock.LEVEL) == 3,
-                        SoundEvents.BUCKET_FILL
-                )
-        );
         PURIFIED_BLOOD_CAULDRON = BlockRegistry.registerBlockAlone(
-                new PurifiedBloodCauldronBlock(Biome.Precipitation.NONE, BLOOD_CAULDRON_BEHAVIOR/*CauldronBehavior.WATER_CAULDRON_BEHAVIOR*/, BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON)),
+                new PurifiedBloodCauldronBlock(Biome.Precipitation.NONE, BLOOD_CAULDRON_BEHAVIOR, BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON)),
                 "purified_blood_cauldron"
         );
         CauldronFluidContent.registerCauldron(PURIFIED_BLOOD_CAULDRON, STILL_PURIFIED_BLOOD, FluidConstants.BOTTLE, LayeredCauldronBlock.LEVEL);
+
+        UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
+            BlockPos pos = hitResult.getBlockPos();
+            BlockState state = world.getBlockState(pos);
+            ItemStack stack = player.getItemInHand(hand);
+            if (state.is(Blocks.CAULDRON) && stack.is(PURIFIED_BLOOD_BUCKET)) {
+                if (!world.isClientSide()) {
+                    Item item = stack.getItem();
+                    player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
+                    player.awardStat(Stats.FILL_CAULDRON);
+                    player.awardStat(Stats.ITEM_USED.get(item));
+                    world.setBlockAndUpdate(pos, PURIFIED_BLOOD_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+                    world.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    world.gameEvent(null, GameEvent.FLUID_PLACE, pos);
+                }
+                return InteractionResult.SUCCESS;
+            }
+            return InteractionResult.PASS;
+        });
     }
 }
