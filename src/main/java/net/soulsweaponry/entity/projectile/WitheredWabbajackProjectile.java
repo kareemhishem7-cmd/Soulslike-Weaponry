@@ -15,7 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.warden.Warden;
@@ -173,7 +173,7 @@ public class WitheredWabbajackProjectile extends WitherSkull {
             for (int i = 0; i < 3; i++) {
                 if (isWarden && !this.level().isClientSide) {
                     Warden warden = new Warden(EntityType.WARDEN, level());
-                    warden.finalizeSpawn((ServerLevelAccessor) level(), level().getCurrentDifficultyAt(user.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
+                    warden.finalizeSpawn((ServerLevelAccessor) level(), level().getCurrentDifficultyAt(user.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
                     warden.setPosRaw(this.getX(), this.getY(), this.getZ());
                     warden.increaseAngerAt(user, 80, true);
                     level().addFreshEntity(warden);
@@ -245,7 +245,7 @@ public class WitheredWabbajackProjectile extends WitherSkull {
         if (!this.level().isClientSide) {
             EntityType<?> type = this.getEntityType(user);
             for (int i = 0; i < power; i++) {
-                type.spawn((ServerLevel) this.level(), this.blockPosition(), MobSpawnType.EVENT);
+                type.spawn((ServerLevel) this.level(), this.blockPosition(), EntitySpawnReason.EVENT);
             }
         }
     }
@@ -254,7 +254,7 @@ public class WitheredWabbajackProjectile extends WitherSkull {
         if (!this.level().isClientSide) {
             for (int i = 0; i < power; i++) {
                 EntityType<?> type = this.getEntityType(user);
-                type.spawn((ServerLevel) this.level(), this.blockPosition(), MobSpawnType.EVENT);
+                type.spawn((ServerLevel) this.level(), this.blockPosition(), EntitySpawnReason.EVENT);
             }
         }
     }

@@ -9,7 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.util.WeaponUtil;
@@ -166,25 +166,25 @@ public final class HasAbilitiesHooks {
         return (float) self.getAbilities().stream().mapToDouble(a -> a.getBonusAttackDamage(target, baseAttackDamage, damageSource)).sum();
     }
 
-    public static UseAnim getUseAction(IHasAbilities self, ItemStack stack) {
-        UseAnim best = UseAnim.NONE;
+    public static ItemUseAnimation getUseAction(IHasAbilities self, ItemStack stack) {
+        ItemUseAnimation best = ItemUseAnimation.NONE;
         int bestPrio = Integer.MIN_VALUE;
 
         for (IAbility a : self.getAbilities()) {
             if (a.isSneakAbility() || a.isOffhandAbility()) {
                 continue;
             }
-            UseAnim hint = a.getUseAction();
+            ItemUseAnimation hint = a.getUseAction();
             int pr = a.useActionPriority();
-            if (hint != UseAnim.NONE && pr > bestPrio) {
+            if (hint != ItemUseAnimation.NONE && pr > bestPrio) {
                 best = hint;
                 bestPrio = pr;
             }
         }
-        if (best != UseAnim.NONE) {
+        if (best != ItemUseAnimation.NONE) {
             return best;
         }
-        return self.hasChargeToUseAbility() ? UseAnim.SPEAR : UseAnim.NONE;
+        return self.hasChargeToUseAbility() ? ItemUseAnimation.SPEAR : ItemUseAnimation.NONE;
     }
 
     public static int getMaxUseTime(IHasAbilities self, ItemStack stack, LivingEntity user) {

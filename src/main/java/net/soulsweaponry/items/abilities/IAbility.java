@@ -19,7 +19,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.soulsweaponry.client.registry.KeyBindRegistry;
@@ -399,8 +399,8 @@ public interface IAbility extends ICooldownItem {
     /**
      * What animation to show when holding the item.
      */
-    default UseAnim getUseAction() {
-        return UseAnim.NONE;
+    default ItemUseAnimation getUseAction() {
+        return ItemUseAnimation.NONE;
     }
 
     /**

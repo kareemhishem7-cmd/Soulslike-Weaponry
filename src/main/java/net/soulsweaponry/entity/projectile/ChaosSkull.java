@@ -12,7 +12,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.item.ItemStack;
@@ -134,8 +134,8 @@ public class ChaosSkull extends WitherSkull {
                         lightningEntity.setPosRaw(this.getX(), this.getY(), this.getZ());
                         this.level().addFreshEntity(lightningEntity);
                     }
-                    case 3 -> this.randomHostile().spawn((ServerLevel) this.level(), this.blockPosition(), MobSpawnType.EVENT);
-                    case 4 -> this.randomPassive().spawn((ServerLevel) this.level(), this.blockPosition(), MobSpawnType.EVENT);
+                    case 3 -> this.randomHostile().spawn((ServerLevel) this.level(), this.blockPosition(), EntitySpawnReason.EVENT);
+                    case 4 -> this.randomPassive().spawn((ServerLevel) this.level(), this.blockPosition(), EntitySpawnReason.EVENT);
                     case 5 -> {
                         float power = this.random.nextFloat() * 3;
                         this.level().explode(this, this.level().damageSources().mobAttack((LivingEntity) this.getOwner()), new ExplosionDamageCalculator(), this.getX(), this.getY(), this.getZ(), power, false, Level.ExplosionInteraction.TNT);

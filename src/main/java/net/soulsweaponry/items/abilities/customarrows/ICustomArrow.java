@@ -3,7 +3,7 @@ package net.soulsweaponry.items.abilities.customarrows;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.IAbility;
 
@@ -29,8 +29,8 @@ public interface ICustomArrow extends IAbility {
     AbstractArrow getModifiedProjectile(Level world, ItemStack bowStack, ItemStack arrowStack, LivingEntity shooter, AbstractArrow originalArrow);
 
     @Override
-    default UseAnim getUseAction() {
-        return UseAnim.BOW;
+    default ItemUseAnimation getUseAction() {
+        return ItemUseAnimation.BOW;
     }
 
     @Override

@@ -10,7 +10,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -67,8 +67,8 @@ public record Sawblade(
     }
 
     @Override
-    public UseAnim getUseAction() {
-        return UseAnim.BOW;
+    public ItemUseAnimation getUseAction() {
+        return ItemUseAnimation.BOW;
     }
 
     @Override

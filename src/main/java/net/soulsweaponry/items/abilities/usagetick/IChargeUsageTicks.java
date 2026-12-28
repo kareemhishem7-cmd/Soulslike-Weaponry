@@ -3,7 +3,7 @@ package net.soulsweaponry.items.abilities.usagetick;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.stoppedusing.IChargeToUse;
 import net.soulsweaponry.util.WeaponUtil;
@@ -42,5 +42,5 @@ public interface IChargeUsageTicks extends IChargeToUse {
     }
 
     @Override
-    UseAnim getUseAction();
+    ItemUseAnimation getUseAction();
 }

@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entity.projectile.arrow.TrueDamageArrow;
@@ -50,13 +50,13 @@ public record ThirdShotTrue(
     }
 
     @Override
-    public UseAnim getUseAction() {
-        for (UseAnim action : UseAnim.values()) {
+    public ItemUseAnimation getUseAction() {
+        for (ItemUseAnimation action : ItemUseAnimation.values()) {
             if (action.toString().equals(this.useAction)) {
                 return action;
             }
         }
-        return UseAnim.SPEAR;
+        return ItemUseAnimation.SPEAR;
     }
 
     @Override

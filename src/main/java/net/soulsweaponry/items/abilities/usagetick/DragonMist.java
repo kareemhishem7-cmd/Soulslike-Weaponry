@@ -10,7 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -76,8 +76,8 @@ public record DragonMist(boolean healMobsOwnedByOthers, float baseDamageOrHeal, 
     }
 
     @Override
-    public UseAnim getUseAction() {
-        return UseAnim.BOW;
+    public ItemUseAnimation getUseAction() {
+        return ItemUseAnimation.BOW;
     }
 
     @Override

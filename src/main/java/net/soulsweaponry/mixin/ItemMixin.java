@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.HasAbilitiesHooks;
 import net.soulsweaponry.items.abilities.IAbility;
@@ -105,12 +105,12 @@ public class ItemMixin implements IHasAbilities {
     }
 
     @Inject(method = "getUseAction", at = @At("HEAD"), cancellable = true)
-    public void getUseAction(ItemStack stack, CallbackInfoReturnable<UseAnim> info) {
+    public void getUseAction(ItemStack stack, CallbackInfoReturnable<ItemUseAnimation> info) {
         if (this.getAbilities().isEmpty()) {
             return;
         }
-        UseAnim abilityAction = HasAbilitiesHooks.getUseAction(this, stack);
-        if (abilityAction != UseAnim.NONE) {
+        ItemUseAnimation abilityAction = HasAbilitiesHooks.getUseAction(this, stack);
+        if (abilityAction != ItemUseAnimation.NONE) {
             info.setReturnValue(abilityAction);
         }
     }

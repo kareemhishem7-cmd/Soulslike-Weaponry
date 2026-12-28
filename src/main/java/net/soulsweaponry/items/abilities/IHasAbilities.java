@@ -17,7 +17,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.soulsweaponry.client.registry.KeyBindRegistry;
@@ -109,7 +109,7 @@ public interface IHasAbilities extends IConfigDisable {
         return HasAbilitiesHooks.getBonusAttackDamage(this, target, baseAttackDamage, damageSource);
     }
 
-    default UseAnim getUseAction(ItemStack stack) {
+    default ItemUseAnimation getUseAction(ItemStack stack) {
         return HasAbilitiesHooks.getUseAction(this, stack);
     }
 

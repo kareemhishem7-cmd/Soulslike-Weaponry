@@ -9,7 +9,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.soulsweaponry.items.abilities.use.ShootSilverBullet;
 import net.soulsweaponry.registry.EnchantRegistry;
@@ -79,8 +79,8 @@ public class GatlingSilverBullets extends ShootSilverBullet implements IChargeUs
     }
 
     @Override
-    public UseAnim getUseAction() {
-        return UseAnim.BOW;
+    public ItemUseAnimation getUseAction() {
+        return ItemUseAnimation.BOW;
     }
 
     @Override
