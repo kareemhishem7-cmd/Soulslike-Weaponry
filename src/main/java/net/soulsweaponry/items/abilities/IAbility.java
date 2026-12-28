@@ -462,7 +462,7 @@ public interface IAbility extends ICooldownItem {
      */
     default void notifyRange(Player player) {
         if (ConfigConstructor.inform_player_about_out_of_range) {
-            player.displayClientMessage(Component.translatable("soulsweapons.weapon.out_of_range"), true);
+            player.sendOverlayMessage(Component.translatable("soulsweapons.weapon.out_of_range"));
         }
     }
 

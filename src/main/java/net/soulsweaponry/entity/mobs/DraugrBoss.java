@@ -204,7 +204,7 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
         
         if (this.isSpawning()) {
             this.spawnTicks++;
-            this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 50));
+            this.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 50));
             for(int i = 0; i < 30; ++i) {
                 RandomSource random = this.getRandom();
                 BlockPos pos = this.blockPosition();
@@ -224,7 +224,7 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
                 this.level().playSound(null, this.blockPosition(), SoundRegistry.SWORD_HIT_SHIELD_EVENT, SoundSource.HOSTILE, 1f, 1f);
                 for (Entity entity : this.level().getEntities(this, getBoundingBox().inflate(10f))) {
                     if (entity instanceof LivingEntity) {
-                        ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 0));
+                        ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 0));
                         ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0));
                     }
                 }
@@ -235,19 +235,19 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
         }
 
         if (this.getHealth() <= this.getMaxHealth() / 2.0F) {
-            this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 10, 0));
-            this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 10, 1));
+            this.addEffect(new MobEffectInstance(MobEffects.SPEED, 10, 0));
+            this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 10, 1));
             for(int i = 0; i < 2; ++i) {
                 this.level().addParticle(ParticleTypes.LARGE_SMOKE, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0.0D, 0.0D, 0.0D);
             }
         } else if (this.level().canSeeSky(this.blockPosition())) {
-            this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 1));
+            this.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 1));
             this.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 10, 1));
             for(int i = 0; i < 2; ++i) {
                 this.level().addParticle(ParticleTypes.SNOWFLAKE, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0.0D, 0.0D, 0.0D);
             }
         }
-        if (this.isShielding()) this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20, 1));
+        if (this.isShielding()) this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20, 1));
     }
 
     /**
@@ -276,7 +276,7 @@ public class DraugrBoss extends BossEntity implements GeoEntity {
         }
         if (source.getDirectEntity() instanceof Projectile projectile) {
             if (this.projectileCount <= 0) {
-                if (!this.level().isClientSide) {
+                if (!this.level().isClientSide()) {
                     ParticleHandler.particleSphereList(this.level(), 30, this.getX(), this.getY(0.5f), this.getZ(), 0.3f, ParticleRegistry.NIGHTFALL_PARTICLE, ParticleRegistry.BLUE_FLAME);
                 }
                 if (projectile instanceof ReturningProjectile) {

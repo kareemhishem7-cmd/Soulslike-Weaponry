@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 public class ChainLightning {
 
     public static void trigger(Level world, LivingEntity target, LivingEntity user, float damage, double boxExpansion, Consumer<LivingEntity> targetConsumer) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             Vec3 toPrimary  = new Vec3(target.getX(), target.getY(0.5f), target.getZ());
             targetConsumer.accept(target);
 

@@ -102,8 +102,8 @@ public final class SwitchPostHit implements IAbility {
                 target.igniteForTicks(this.fireTicks);
             }
             case CRIPPLE -> {
-                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, this.crippleDuration, this.slowAmp));
-                target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, this.crippleDuration, this.fatigueAmp));
+                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, this.crippleDuration, this.slowAmp));
+                target.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, this.crippleDuration, this.fatigueAmp));
                 target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, this.crippleDuration, this.weakAmp));
             }
             case DECAY -> {

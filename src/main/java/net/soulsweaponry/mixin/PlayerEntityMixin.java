@@ -42,7 +42,7 @@ public class PlayerEntityMixin {
     @Inject(method = "tickRiding", at = @At("HEAD"))
     public void interceptTickRiding(CallbackInfo info) {
         Player player = ((Player) (Object)this);
-        if (!player.level().isClientSide && UmbralTrespassData.shouldDamageRiding(player)) {
+        if (!player.level().isClientSide() && UmbralTrespassData.shouldDamageRiding(player)) {
             int cooldown = UmbralTrespassData.getAbilityCooldown(player);
             player.addEffect(new MobEffectInstance(EffectRegistry.COOLDOWN, cooldown, 0));
             if (!player.hasEffect(EffectRegistry.GHOSTLY)) {
@@ -55,7 +55,7 @@ public class PlayerEntityMixin {
     public void attack(Entity target, CallbackInfo info) {
         // Can't attack during Umbral Trespass ability
         Player player = ((Player) (Object)this);
-        if (!player.level().isClientSide && player.hasEffect(EffectRegistry.GHOSTLY)) {
+        if (!player.level().isClientSide() && player.hasEffect(EffectRegistry.GHOSTLY)) {
             info.cancel();
         }
     }
@@ -118,7 +118,7 @@ public class PlayerEntityMixin {
                 info.cancel();
             }
             if (offHeavy && !stack.isEmpty() && !mainHeavy) {
-                player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 10, 3));
+                player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 10, 3));
             }
         }
     }

@@ -53,7 +53,7 @@ public record CorruptGround(
 
     @Override
     public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
-        if (entity instanceof Player player && this.isActivated(stack) && !world.isClientSide) {
+        if (entity instanceof Player player && this.isActivated(stack) && !world.isClientSide()) {
             this.turnBlocks(player, world, player.blockPosition(), stack);
             if (player.tickCount % 40 == 0) {
                 for (Entity target : world.getEntities(player,

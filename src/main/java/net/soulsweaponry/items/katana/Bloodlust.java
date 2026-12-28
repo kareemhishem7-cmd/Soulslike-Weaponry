@@ -39,7 +39,7 @@ public class Bloodlust extends ModdedSword implements GeoItem {
             (int) ConfigConstructor.bloodlust_ability_strength_duration, (int) ConfigConstructor.bloodlust_ability_strength_amp
     );
     private static final BloodlossInVicinity BLOODLOSS_IN_VICINITY = new BloodlossInVicinity(
-            new MobEffectInstance(MobEffects.DAMAGE_BOOST, (int) ConfigConstructor.bloodlust_bloodloss_in_vicinity_gives_strength_duration, (int) ConfigConstructor.bloodlust_bloodloss_in_vicinity_gives_strength_amp)
+            new MobEffectInstance(MobEffects.STRENGTH, (int) ConfigConstructor.bloodlust_bloodloss_in_vicinity_gives_strength_duration, (int) ConfigConstructor.bloodlust_bloodloss_in_vicinity_gives_strength_amp)
     );
 
     public Bloodlust(ToolMaterial toolMaterial, Properties settings) {

@@ -64,7 +64,7 @@ public class EvilForlorn extends Forlorn {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().getDifficulty() == Difficulty.PEACEFUL && !level().isClientSide) {
+        if (this.level().getDifficulty() == Difficulty.PEACEFUL && !level().isClientSide()) {
             this.discard();
         }
         if (this.isInLava() && this.tickCount % 10 == 0) {

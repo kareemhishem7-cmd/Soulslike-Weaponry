@@ -30,7 +30,7 @@ public class StationaryFreyrSwordC2SReceiver {
                 if (entity instanceof FreyrSwordEntity sword) {
                     sword.setStationaryPos(player.blockPosition());
                 } else if (ConfigConstructor.inform_player_about_no_bound_freyr_sword) {
-                    player.displayClientMessage(text, true);
+                    player.sendOverlayMessage(text);
                 }
             }
         });

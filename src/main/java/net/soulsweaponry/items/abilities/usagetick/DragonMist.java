@@ -38,7 +38,7 @@ public record DragonMist(boolean healMobsOwnedByOthers, float baseDamageOrHeal, 
                 if (entity instanceof LivingEntity living) {
                     // Heal tamed entities with an owner, including those not owned by the user if config is true
                     if (entity instanceof OwnableEntity tameable && tameable.getOwnerUUID() != null && (tameable.getOwnerUUID().equals(user.getUUID()) || this.healMobsOwnedByOthers)) {
-                        if (world.isClientSide && living.getHealth() < living.getMaxHealth()) {
+                        if (world.isClientSide() && living.getHealth() < living.getMaxHealth()) {
                             world.addParticle(ParticleTypes.HEART, living.getRandomX(0.5), living.getRandomY(), living.getRandomZ(0.5), 0, 0, 0);
                         }
                         living.heal(healOrDamage);
@@ -48,7 +48,7 @@ public record DragonMist(boolean healMobsOwnedByOthers, float baseDamageOrHeal, 
                     living.addEffect(new MobEffectInstance(EffectRegistry.HALLOWED_DRAGON_MIST, this.mistEffectDuration, this.mistEffectAmp));
                 }
             }
-            if (world.isClientSide) {
+            if (world.isClientSide()) {
                 float height = user.isShiftKeyDown() ? 1.5f : 1.75f;
                 Vec3 origin = user.position().add(pov.scale(1.0)).add(0, height, 0);
                 for (int k = 0; k < 8; k++) {

@@ -293,14 +293,14 @@ public class MoonknightGoal extends Goal {
 
     private void unbreakable(LivingEntity target) {
         this.attackStatus++;
-        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 20));
         if (this.attackStatus == 19) {
             this.boss.level().playSound(null, this.boss.blockPosition(), SoundRegistry.NIGHTFALL_SHIELD_EVENT, SoundSource.HOSTILE, 1f, 1f);
             for (Entity entity : boss.level().getEntities(this.boss, this.boss.getBoundingBox().inflate(20))) {
                 if (entity instanceof LivingEntity living) {
-                    living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 300, 1));
+                    living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 300, 1));
                     living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 300, 0));
-                    living.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 150, 0));
+                    living.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 150, 0));
                 }
             }
             if (this.boss.isPhaseTwo()) {
@@ -322,7 +322,7 @@ public class MoonknightGoal extends Goal {
         this.attackStatus++;
         this.boss.getLookControl().setLookAt(target.getX(), target.getY(), target.getZ());
         this.boss.getNavigation().moveTo(target.getX(), target.getY(), target.getZ(), 0.0D);
-        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 20));
         if (this.attackStatus == 22) {
             double x = target.getX() - (this.boss.getX());
             double y = target.getEyeY() - this.boss.getY(1f);
@@ -356,7 +356,7 @@ public class MoonknightGoal extends Goal {
         if (this.targetPos != null) {
             this.boss.getLookControl().setLookAt(this.targetPos.x(), this.targetPos.y() + this.bonusBeamHeight, this.targetPos.z());
             this.boss.getNavigation().moveTo(this.targetPos.x(), this.targetPos.y() + this.bonusBeamHeight, this.targetPos.z(), 0.0D);
-            this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
+            this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 20));
             if (this.attackStatus >= 21 && this.attackStatus <= 47) {
                 if (attackStatus == 21) this.boss.level().playSound(null, BlockPos.containing(targetPos), SoundRegistry.KNIGHT_CORE_BEAM_EVENT, SoundSource.HOSTILE, 1f, 1f);
                 this.boss.setBeamLocation(BlockPos.containing(targetPos));
@@ -410,7 +410,7 @@ public class MoonknightGoal extends Goal {
             double z = target.getZ() - this.boss.getZ();
             this.boss.getLookControl().setLookAt(this.targetPos.x(), this.targetPos.y(), this.targetPos.z());
             this.boss.getNavigation().moveTo(this.targetPos.x(), this.targetPos.y(), this.targetPos.z(), 0.0D);
-            this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
+            this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 20));
             switch (attackStatus) {
                 case 10, 16, 22, 27 -> {
                     this.boss.level().playSound(null, this.boss.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1f, 0.75f);
@@ -471,7 +471,7 @@ public class MoonknightGoal extends Goal {
 
     private void thrustLogic(LivingEntity target) {
         attackStatus++;
-        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 20));
         if (attackStatus == 1) this.boss.level().playSound(null, this.boss.blockPosition(), SoundRegistry.KNIGHT_CHARGE_SWORD_EVENT, SoundSource.HOSTILE, 1f, 1f);
         if (this.attackStatus < 1) this.boss.level().playSound(null, this.boss.blockPosition(), SoundEvents.GUARDIAN_ATTACK, SoundSource.HOSTILE, 1f, 1f);
         if (this.attackStatus < 13 && target.blockPosition() != null) {
@@ -487,12 +487,12 @@ public class MoonknightGoal extends Goal {
                         for (Entity entity : boss.level().getEntities(this.boss, new AABB(BlockPos.containing(this.targetPos)).inflate(1))) {
                             if (entity instanceof LivingEntity living) {
                                 entity.hurt(this.boss.level().damageSources().mobAttack(boss), this.getModifiedDamage(40f));
-                                living.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 200, 1));
-                                living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 1));
+                                living.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 200, 1));
+                                living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 1));
                                 living.addEffect(new MobEffectInstance(EffectRegistry.DISABLE_HEAL, 100, 0));
                             }
                         }
-                        if (!boss.level().isClientSide) {
+                        if (!boss.level().isClientSide()) {
                             ParticleHandler.particleOutburstMap(this.boss.level(), 250, this.targetPos.x(), this.height == 0 ? targetPos.y() : this.height, this.targetPos.z(), ParticleEvents.SOUL_FLAME_SMALL_OUTBURST_MAP, 1f);
                         }
                     }
@@ -536,7 +536,7 @@ public class MoonknightGoal extends Goal {
 
     private void moonveilLogic(LivingEntity target) {
         this.attackStatus++;
-        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 5));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 5));
         switch (attackStatus) {
             case 24 -> {
                 double e = target.getX() - (this.boss.getX());
@@ -554,7 +554,7 @@ public class MoonknightGoal extends Goal {
                         livingEntity.hurt(this.boss.level().damageSources().mobAttack(this.boss), this.getModifiedDamage(50f));
                     }
                 }
-                if (!boss.level().isClientSide) {
+                if (!boss.level().isClientSide()) {
                     ParticleHandler.particleSphereList(this.boss.level(), 1000, this.boss.getX(), this.boss.getY(), this.boss.getZ(), 1f, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.LARGE_SMOKE);
                 }
             }
@@ -575,7 +575,7 @@ public class MoonknightGoal extends Goal {
             }
         }
         if (!isSoundDelayed) this.boss.level().playSound(null, BlockPos.containing(this.targetPos), sound, SoundSource.HOSTILE, 1f, 1f);
-        if (!this.boss.level().isClientSide) {
+        if (!this.boss.level().isClientSide()) {
             ParticleHandler.particleOutburstMap(this.boss.level(), 300, this.targetPos.x(), this.targetPos.y(), this.targetPos.z(), ParticleEvents.OBLITERATE_MAP, 1f);
         }
     }
@@ -592,7 +592,7 @@ public class MoonknightGoal extends Goal {
             this.boss.getLookControl().setLookAt(this.targetPos.x(), this.targetPos.y(), this.targetPos.z());
             this.boss.getNavigation().moveTo(this.targetPos.x(), this.targetPos.y(), this.targetPos.z(), 0.0D);
             this.yaw = this.boss.getYHeadRot();
-            this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
+            this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 20));
             if (this.attackStatus == hitFrame) {
                 this.smashGround(damage, sound, isSoundDelayed);
             }
@@ -608,7 +608,7 @@ public class MoonknightGoal extends Goal {
         if (this.attackStatus < 3 && target.blockPosition() != null) {
             this.targetPos = target.position();
         } else if (this.targetPos != null) {
-            this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
+            this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 20));
             this.boss.getLookControl().setLookAt(this.targetPos.x(), this.targetPos.y(), this.targetPos.z());
             this.boss.getNavigation().moveTo(this.targetPos.x(), this.targetPos.y(), this.targetPos.z(), 0.0D);
             if (this.attackStatus == 7) {
@@ -631,7 +631,7 @@ public class MoonknightGoal extends Goal {
                     }
                 }
                 this.boss.level().playSound(null, BlockPos.containing(this.targetPos), SoundRegistry.NIGHTFALL_BONK_EVENT, SoundSource.HOSTILE, 1f, 1f);
-                if (!this.boss.level().isClientSide) {
+                if (!this.boss.level().isClientSide()) {
                     ParticleHandler.particleOutburstMap(this.boss.level(), 300, this.targetPos.x(), this.targetPos.y(), this.targetPos.z(), ParticleEvents.OBLITERATE_MAP, 1f);
                 }
             }
@@ -644,7 +644,7 @@ public class MoonknightGoal extends Goal {
 
     private void ruptureLogic() {
         this.attackStatus++;
-        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 20));
         if (attackStatus == 21 || attackStatus == 33) {
             for (Entity entity : this.boss.level().getEntities(this.boss, this.boss.getBoundingBox().inflate(12))) {
                 this.boss.level().playSound(null, entity.blockPosition(), SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundSource.HOSTILE, 1f, 1f);
@@ -656,7 +656,7 @@ public class MoonknightGoal extends Goal {
                     entity.hurt(this.boss.level().damageSources().mobAttack(boss), this.getModifiedDamage(35f));
                     this.boss.level().playSound(null, entity.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1f, 1f);
                     entity.push(0, 1.0, 0);
-                    if (!this.boss.level().isClientSide) {
+                    if (!this.boss.level().isClientSide()) {
                         ParticleHandler.particleOutburstMap(this.boss.level(), 300, entity.getX(), entity.getY(), entity.getZ(), ParticleEvents.GROUND_RUPTURE_MAP, 1f);
                     }
                 }
@@ -674,7 +674,7 @@ public class MoonknightGoal extends Goal {
                 this.boss.level().playSound(null, entity.blockPosition(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1f, 0.6f);
             }
         }
-        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20, true, true));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 20, true, true));
         if (this.attackStatus == 26) {
             int per = 10;
             int delay = 0;
@@ -710,7 +710,7 @@ public class MoonknightGoal extends Goal {
 
     private void blindingLightLogic() {
         this.attackStatus++;
-        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 20));
         if (this.attackStatus < 1) this.boss.level().playSound(null, this.boss.blockPosition(), SoundEvents.GUARDIAN_ATTACK, SoundSource.HOSTILE, 1f, 1f);
         if (this.attackStatus == 9) {
             this.blindingLight(this.boss.isPhaseTwo());
@@ -721,7 +721,7 @@ public class MoonknightGoal extends Goal {
     }
 
     private void blindingLight(boolean shootNightWaves) {
-        if (!this.boss.level().isClientSide) {
+        if (!this.boss.level().isClientSide()) {
             ParticleHandler.particleOutburstMap(this.boss.level(), 300, this.boss.getX(), this.boss.getY(), this.boss.getZ(), ParticleEvents.BLINDING_LIGHT_SMASH_MAP, 1f);
         }
         this.boss.level().playSound(null, this.boss.blockPosition(), SoundRegistry.BLINDING_LIGHT_EXPLOSION_EVENT, SoundSource.HOSTILE, 1f, 1f);
@@ -730,7 +730,7 @@ public class MoonknightGoal extends Goal {
                 living.hurt(this.boss.level().damageSources().mobAttack(this.boss), this.getModifiedDamage(20f));
                 living.knockback(3f, -living.getX() - this.boss.getX(), -living.getZ() - this.boss.getZ());
                 living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0));
-                living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1));
+                living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 1));
             }
         }
         if (shootNightWaves) {
@@ -753,15 +753,15 @@ public class MoonknightGoal extends Goal {
 
     private void summonLogic(LivingEntity target) {
         this.attackStatus++;
-        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 20));
         if (this.attackStatus == 30) {
             int enemyNumber = this.boss.getRandom().nextInt(6 - 3) + 3;
             RandomSummonPos pos = new RandomSummonPos(this.boss.level(), this.boss.getRandom(), enemyNumber, 10, this.boss.blockPosition(), 10, 8, 5, this::summonRemnant);
             pos.applySummonSpawns();
-            if (!this.boss.level().isClientSide) {
+            if (!this.boss.level().isClientSide()) {
                 ParticleHandler.particleOutburstMap(this.boss.level(), 300, target.getX(), target.getY(), target.getZ(), ParticleEvents.GROUND_RUPTURE_MAP, 1f);
             }
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 140, 1));
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 140, 1));
             this.boss.level().playSound(null, target.blockPosition(), SoundRegistry.NIGHTFALL_SPAWN_EVENT, SoundSource.HOSTILE, 1f, 1f);
         }
         if (this.attackStatus >= 48) {
@@ -775,7 +775,7 @@ public class MoonknightGoal extends Goal {
         this.initEquip(entity);
         this.boss.level().playSound(null, entity.blockPosition(), SoundRegistry.NIGHTFALL_SPAWN_EVENT, SoundSource.HOSTILE, 1f, 1f);
         this.boss.level().addFreshEntity(entity);
-        if (!this.boss.level().isClientSide) {
+        if (!this.boss.level().isClientSide()) {
             ParticleHandler.particleOutburstMap(this.boss.level(), 100, pos.x(), pos.y(), pos.z(), ParticleEvents.SOUL_RUPTURE_MAP, 1f);
         }
     }

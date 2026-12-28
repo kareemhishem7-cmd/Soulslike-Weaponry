@@ -16,7 +16,7 @@ public class GlaiveOfHodir extends ModdedSword {
             ConfigConstructor.glaive_of_hodir_blade_dance_bonus_attack_speed_per_amp,
             (int) ConfigConstructor.glaive_of_hodir_blade_dance_max_amp,
             (user, itemStack) -> {
-                user.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,
+                user.addEffect(new MobEffectInstance(MobEffects.RESISTANCE,
                         (int) ConfigConstructor.glaive_of_hodir_blade_dance_resistance_duration,
                         (int) (ConfigConstructor.glaive_of_hodir_blade_dance_resistance_amplifier)
                 ));

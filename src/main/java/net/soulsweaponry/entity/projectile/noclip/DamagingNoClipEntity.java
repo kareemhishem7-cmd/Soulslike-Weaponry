@@ -72,7 +72,7 @@ public abstract class DamagingNoClipEntity extends NoClipEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
-        if (nbt.contains("EntitiesHit", 9)) {
+        if (nbt.contains("EntitiesHit")) {
             ListTag list = nbt.getList("EntitiesHit", 10);
             this.entitiesHit.clear();
             for (int i = 0; i < list.size(); ++i) {

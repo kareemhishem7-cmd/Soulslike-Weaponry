@@ -102,7 +102,7 @@ public abstract class ReturningProjectile extends ModPersistentProjectile {
                 this.setShouldReturn(false);
             } else {
                 this.setPosRaw(this.getX(), this.getY() + vec3d.y * 0.015 * returnSpeed, this.getZ());
-                if (this.level().isClientSide) {
+                if (this.level().isClientSide()) {
                     this.yOld = this.getY();
                 }
                 double d = 0.05 * returnSpeed;
@@ -157,7 +157,7 @@ public abstract class ReturningProjectile extends ModPersistentProjectile {
     }
 
     private void dropStack() {
-        if (!this.level().isClientSide && this.pickup == AbstractArrow.Pickup.ALLOWED) {
+        if (!this.level().isClientSide() && this.pickup == AbstractArrow.Pickup.ALLOWED) {
             this.spawnAtLocation(this.getPickupItem(), 0.1f);
         }
         this.discard();

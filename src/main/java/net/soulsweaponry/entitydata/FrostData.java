@@ -23,7 +23,7 @@ public class FrostData {
      * buildup is NOT on cooldown)
      */
     public static void addFrost(LivingEntity entity, int amount) {
-        if (!EntityFrost.isFrostBuildupDisabled(entity) && !entity.isOnFire() && !isFrostCoolingDown(entity) && !entity.isDeadOrDying() && !entity.level().isClientSide) {
+        if (!EntityFrost.isFrostBuildupDisabled(entity) && !entity.isOnFire() && !isFrostCoolingDown(entity) && !entity.isDeadOrDying() && !entity.level().isClientSide()) {
             if (amount > 0) {
                 amount = EntityFrost.getFrostBuildup(entity, amount);
             }

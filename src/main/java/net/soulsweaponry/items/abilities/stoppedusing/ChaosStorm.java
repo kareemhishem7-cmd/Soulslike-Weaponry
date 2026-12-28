@@ -39,7 +39,7 @@ public record ChaosStorm(
     }
 
     public void summonFlamePillars(Level world, ItemStack stack, LivingEntity user) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             int i = 0;
             List<BlockPos> list = new ArrayList<>();
             list.add(new BlockPos(0, 0, 0));

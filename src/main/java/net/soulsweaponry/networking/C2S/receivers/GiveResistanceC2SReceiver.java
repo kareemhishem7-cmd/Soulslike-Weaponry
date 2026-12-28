@@ -16,10 +16,10 @@ public class GiveResistanceC2SReceiver {
         }
         ServerPlayer player = ctx.player();
         server.execute(() -> {
-            if (player.hasEffect(MobEffects.DAMAGE_RESISTANCE)) {
-                player.removeEffect(MobEffects.DAMAGE_RESISTANCE);
+            if (player.hasEffect(MobEffects.RESISTANCE)) {
+                player.removeEffect(MobEffects.RESISTANCE);
             } else {
-                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 400000, 30, false, true));
+                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 400000, 30, false, true));
             }
         });
     }

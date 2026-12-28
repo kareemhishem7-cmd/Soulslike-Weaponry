@@ -24,7 +24,7 @@ public class DeathSpiralLogic {
 
     public void tick(Level world, Vec3 origin) {
         this.age++;
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             for (List<Vec3> list : spirals) {
                 if (!list.isEmpty()) {
                     ParticleOptions type = this.switchParticle ? ParticleRegistry.DAZZLING_PARTICLE : ParticleRegistry.DARK_STAR;

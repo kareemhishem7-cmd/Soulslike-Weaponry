@@ -266,7 +266,7 @@ public class Moonknight extends BossEntity implements GeoEntity {
                 float healPerTick = this.getMaxHealth() / maxHealTicks;
                 this.heal(healPerTick);
                 if (this.phaseTransitionTicks <= 92) {
-                    if (!this.level().isClientSide) {
+                    if (!this.level().isClientSide()) {
                         ParticleHandler.particleOutburstMap(this.level(), 30, this.getX(), this.getY(), this.getZ(), ParticleEvents.OBLITERATE_MAP, 1f);
                     }
                 }
@@ -312,7 +312,7 @@ public class Moonknight extends BossEntity implements GeoEntity {
                 this.setPhaseOneAttack(MoonknightPhaseOne.IDLE);
             }
         }
-        if (this.level().isClientSide && !this.isDeadOrDying() && this.isPhaseTwo() && this.getPhaseTwoAttack().equals(MoonknightPhaseTwo.CORE_BEAM) && this.getCanBeam() && !this.isPosNullish(this.getBeamLocation())) {
+        if (this.level().isClientSide() && !this.isDeadOrDying() && this.isPhaseTwo() && this.getPhaseTwoAttack().equals(MoonknightPhaseTwo.CORE_BEAM) && this.getCanBeam() && !this.isPosNullish(this.getBeamLocation())) {
             Vec3 start = this.position().add(0, 6f, 0);
             Vec3 end = this.getBeamLocation().getCenter().add(0, this.renderBeamHeight, 0);
             Vec3 between = new Vec3(end.x() - start.x(), end.y() - start.y(), end.z() - start.z());
@@ -342,7 +342,7 @@ public class Moonknight extends BossEntity implements GeoEntity {
     }
 
     private void summonParticles() {
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             for(int i = 0; i < 50; ++i) {
                 RandomSource random = this.getRandom();
                 double d = random.nextGaussian() * 0.05D;

@@ -43,7 +43,7 @@ public class LeviathanAxeEntity extends ReturningProjectile implements GeoEntity
 
     @Override
     public boolean collide(Entity owner, Entity target, DamageSource damageSource, float damage) {
-        if (!this.level().isClientSide && target instanceof MjolnirProjectile) {
+        if (!this.level().isClientSide() && target instanceof MjolnirProjectile) {
             ParticleEvents.mjolnirLeviathanAxeCollision(this.level(), this.getX(), this.getY(), this.getZ());
             this.level().explode(null, this.getX(), this.getY(), this.getZ(), 6.0F, true, Level.ExplosionInteraction.TNT);
         }

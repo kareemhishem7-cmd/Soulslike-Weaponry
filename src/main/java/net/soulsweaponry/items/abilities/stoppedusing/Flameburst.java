@@ -25,7 +25,7 @@ public record Flameburst(float moltenMetalBaseRadius, float moltenMetalRadiusPer
     public void onStoppedUsing(ItemStack stack, Level world, LivingEntity user, int ticksUsed) {
         if (user instanceof Player player) {
             if (ticksUsed >= 10) {
-                if (!world.isClientSide) {
+                if (!world.isClientSide()) {
                     int level = WeaponUtil.getUpgradeLevel(stack);
                     float radius = this.moltenMetalBaseRadius + this.moltenMetalRadiusPerLvl * level;
                     float damage = this.moltenMetalBaseDamage + this.moltenMetalDamagePerLvl * level;

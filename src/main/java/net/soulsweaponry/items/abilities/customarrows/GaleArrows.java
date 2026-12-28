@@ -18,7 +18,7 @@ public record GaleArrows(int speedDuration, float speedDurationPerLvl, int speed
     @Override
     public AbstractArrow getModifiedProjectile(Level world, ItemStack bowStack, ItemStack arrowStack, LivingEntity shooter, AbstractArrow originalArrow) {
         int lvl = WeaponUtil.getUpgradeLevel(bowStack);
-        shooter.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, (int) (this.speedDuration + this.speedDurationPerLvl * lvl), (int) (this.speedAmp + this.speedAmpPerLvl * lvl)));
+        shooter.addEffect(new MobEffectInstance(MobEffects.SPEED, (int) (this.speedDuration + this.speedDurationPerLvl * lvl), (int) (this.speedAmp + this.speedAmpPerLvl * lvl)));
         return new ChargedArrow(world, shooter, arrowStack, bowStack, false);
     }
 

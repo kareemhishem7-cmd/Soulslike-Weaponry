@@ -82,7 +82,7 @@ public class ChungusBarterLootTableProvider extends SimpleFabricLootTableSubProv
                 .apply(new SetEnchantmentsFunction.Builder().withEnchantment(impl.getOrThrow(Enchantments.BANE_OF_ARTHROPODS), UniformGenerator.between(3.0F, 10f))));
         pool.add(LootItem.lootTableItem(Items.SUSPICIOUS_STEW).setWeight(80).apply(SetStewEffectFunction.stewEffect()
                         .withEffect(MobEffects.BAD_OMEN, ConstantValue.exactly(6969))
-                        .withEffect(MobEffects.DIG_SLOWDOWN, ConstantValue.exactly(6969))));
+                        .withEffect(MobEffects.MINING_FATIGUE, ConstantValue.exactly(6969))));
 
         // mid drops
         pool.add(LootItem.lootTableItem(Items.IRON_NUGGET).setWeight(100).apply(SetItemCountFunction.setCount(UniformGenerator.between(10, 36))));

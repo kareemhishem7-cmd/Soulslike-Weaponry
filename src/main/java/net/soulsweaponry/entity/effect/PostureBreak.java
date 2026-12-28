@@ -16,12 +16,12 @@ public class PostureBreak extends MobEffect {
     @Override
     public void onEffectStarted(LivingEntity entity, int amplifier) {
         super.onEffectStarted(entity, amplifier);
-        if (entity.level().isClientSide) {
+        if (entity.level().isClientSide()) {
             return;
         }
         int duration = entity.hasEffect(EffectRegistry.POSTURE_BREAK) ? entity.getEffect(EffectRegistry.POSTURE_BREAK).getDuration() : 60;
-        entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 3));
+        entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, duration, 3));
         entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, 9));
-        entity.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, duration, 9));
+        entity.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, duration, 9));
     }
 }

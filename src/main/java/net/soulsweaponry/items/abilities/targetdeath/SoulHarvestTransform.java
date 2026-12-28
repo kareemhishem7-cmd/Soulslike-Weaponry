@@ -63,7 +63,7 @@ public class SoulHarvestTransform extends SoulHarvest {
 
     @Override
     public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
-        if (!world.isClientSide && entity instanceof Player player && entity.tickCount % 20 == 0) {
+        if (!world.isClientSide() && entity instanceof Player player && entity.tickCount % 20 == 0) {
             if (this.getSouls(stack) >= this.maxSouls && slot == player.getInventory().selected) {
                 ParticleHandler.particleSphere(world, 1000, entity.getX(), entity.getY() + .1f, entity.getZ(), ParticleTypes.FLAME, 1f);
                 ParticleHandler.particleOutburstMap(world, 200, entity.getX(), entity.getY() + .1f, entity.getZ(), ParticleEvents.DAWNBREAKER_MAP, 1f);

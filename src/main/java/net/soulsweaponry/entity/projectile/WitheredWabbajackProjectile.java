@@ -86,7 +86,7 @@ public class WitheredWabbajackProjectile extends WitherSkull {
 
     @Override
     protected void onHitEntity(EntityHitResult entityHitResult) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             Entity entity = entityHitResult.getEntity();
             Entity owner = this.getOwner();
             if (entity instanceof LivingEntity target && owner instanceof LivingEntity user) {
@@ -171,7 +171,7 @@ public class WitheredWabbajackProjectile extends WitherSkull {
         if (unluckyAf) {
             boolean isWarden = this.random.nextBoolean();
             for (int i = 0; i < 3; i++) {
-                if (isWarden && !this.level().isClientSide) {
+                if (isWarden && !this.level().isClientSide()) {
                     Warden warden = new Warden(EntityType.WARDEN, level());
                     warden.finalizeSpawn((ServerLevelAccessor) level(), level().getCurrentDifficultyAt(user.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
                     warden.setPosRaw(this.getX(), this.getY(), this.getZ());
@@ -206,7 +206,7 @@ public class WitheredWabbajackProjectile extends WitherSkull {
                 }
             }
             case PARTICLES -> {
-                if (!this.level().isClientSide) {
+                if (!this.level().isClientSide()) {
                     ParticleOptions particle = this.getRandomParticle();
                     int amount = 1000;
                     if (particle == ParticleTypes.ELDER_GUARDIAN) {
@@ -242,7 +242,7 @@ public class WitheredWabbajackProjectile extends WitherSkull {
     }
 
     private void summonSpecificEntity(LivingEntity user, int power) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             EntityType<?> type = this.getEntityType(user);
             for (int i = 0; i < power; i++) {
                 type.spawn((ServerLevel) this.level(), this.blockPosition(), EntitySpawnReason.EVENT);
@@ -251,7 +251,7 @@ public class WitheredWabbajackProjectile extends WitherSkull {
     }
 
     private void summonRandomEntity(LivingEntity user, int power) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             for (int i = 0; i < power; i++) {
                 EntityType<?> type = this.getEntityType(user);
                 type.spawn((ServerLevel) this.level(), this.blockPosition(), EntitySpawnReason.EVENT);

@@ -32,7 +32,7 @@ public record Aftershock(
     public boolean onUserDamaged(DamageSource source, float amount, ItemStack stack, LivingEntity user) {
         Level world = user.level();
         int lvl = WeaponUtil.getUpgradeLevel(stack);
-        if (user.getHealth() <= user.getMaxHealth() * this.getThreshold(lvl) && !world.isClientSide && user instanceof Player player && !this.isCoolingDown(player, stack)) {
+        if (user.getHealth() <= user.getMaxHealth() * this.getThreshold(lvl) && !world.isClientSide() && user instanceof Player player && !this.isCoolingDown(player, stack)) {
             float knocback = this.knockback + this.knockbackPerLvl * lvl;
             float damage = this.damage + this.bonusDamagePerLvl * lvl;
             ParticleHandler.singleParticle(world, ParticleTypes.EXPLOSION_EMITTER, player.getX(), player.getY(0.5D), player.getZ(), 0, 0, 0);

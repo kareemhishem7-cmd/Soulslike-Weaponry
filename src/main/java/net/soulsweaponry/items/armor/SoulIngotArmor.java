@@ -24,14 +24,14 @@ public class SoulIngotArmor extends ModdedArmor {
             () -> ArmorRegistry.SOUL_INGOT_BOOTS
     );
     private static final BasicInventoryTickAbility RESISTANCE = new BasicInventoryTickAbility(
-            (stack, world, entity, slot, selected) -> entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,
+            (stack, world, entity, slot, selected) -> entity.addEffect(new MobEffectInstance(MobEffects.RESISTANCE,
                     (int) ConfigConstructor.soul_ingot_armor_fortified_resistance_duration,
                     (int) (ConfigConstructor.soul_ingot_armor_fortified_resistance_amp
                             + ConfigConstructor.soul_ingot_armor_fortified_resistance_amp_per_level * WeaponUtil.getUpgradeLevel(stack)),
                     false, false)),
             List.of(
                     Component.translatable("tooltip.soulsweapons.fortified").withStyle(ChatFormatting.BLUE),
-                    Component.translatable("tooltip.soulsweapons.fortified.1", MobEffects.DAMAGE_RESISTANCE.value().getDisplayName()).withStyle(ChatFormatting.GRAY)
+                    Component.translatable("tooltip.soulsweapons.fortified.1", MobEffects.RESISTANCE.value().getDisplayName()).withStyle(ChatFormatting.GRAY)
             ), 20
     );
 

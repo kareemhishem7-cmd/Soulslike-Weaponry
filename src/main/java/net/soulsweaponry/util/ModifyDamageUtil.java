@@ -66,9 +66,9 @@ public class ModifyDamageUtil {
             newAmount += totalAdded;
             entity.level().playSound(null, entity.blockPosition(), SoundRegistry.CRIT_HIT_EVENT, SoundSource.HOSTILE, .5f, 1f);
             entity.removeEffect(EffectRegistry.POSTURE_BREAK);
-            if (entity.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) entity.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            if (entity.hasEffect(MobEffects.SLOWNESS)) entity.removeEffect(MobEffects.SLOWNESS);
             if (entity.hasEffect(MobEffects.WEAKNESS)) entity.removeEffect(MobEffects.WEAKNESS);
-            if (entity.hasEffect(MobEffects.DIG_SLOWDOWN)) entity.removeEffect(MobEffects.DIG_SLOWDOWN);
+            if (entity.hasEffect(MobEffects.MINING_FATIGUE)) entity.removeEffect(MobEffects.MINING_FATIGUE);
             if (entity.hasEffect(EffectRegistry.FREEZING)) {
                 int amp = entity.getEffect(EffectRegistry.FREEZING).getAmplifier();
                 Permafrost.iceExplosion(entity.level(), entity.blockPosition(), entity, (amp + 1) * 1.5f, amp);

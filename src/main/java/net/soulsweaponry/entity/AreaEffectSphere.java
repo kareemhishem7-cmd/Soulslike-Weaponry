@@ -79,7 +79,7 @@ public class AreaEffectSphere extends Entity implements TraceableEntity {
     }
 
     public void setRadius(float radius) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.getEntityData().set(RADIUS, Mth.clamp(radius, 0.0F, 32.0F));
         }
     }
@@ -139,7 +139,7 @@ public class AreaEffectSphere extends Entity implements TraceableEntity {
         super.tick();
         boolean bl = this.isWaiting();
         float f = this.getRadius();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             if (bl && this.random.nextBoolean()) {
                 return;
             }
@@ -308,13 +308,13 @@ public class AreaEffectSphere extends Entity implements TraceableEntity {
             this.ownerUuid = nbt.getUUID("Owner");
         }
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        if (nbt.contains("Particle", Tag.TAG_COMPOUND)) {
+        if (nbt.contains("Particle")) {
             ParticleTypes.CODEC
                     .parse(registryOps, nbt.get("Particle"))
                     .resultOrPartial(string -> LOGGER.warn("Failed to parse area effect cloud particle options: '{}'", string))
                     .ifPresent(this::setParticleType);
         }
-        if (nbt.contains("Effects", 9)) {
+        if (nbt.contains("Effects")) {
             ListTag nbtList = nbt.getList("Effects", 10);
             this.effects.clear();
 

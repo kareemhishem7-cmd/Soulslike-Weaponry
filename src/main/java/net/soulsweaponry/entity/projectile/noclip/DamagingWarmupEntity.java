@@ -30,7 +30,7 @@ public abstract class DamagingWarmupEntity extends NoClipWarmupEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.reduceWarmup(1);
             if (this.getWarmup() < 0) {
                 if (this.getWarmup() == -7) {

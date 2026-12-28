@@ -95,7 +95,7 @@ public class DragonslayerSwordspearEntity extends ModPersistentProjectile {
         }
         this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
         float g = 1.0F;
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             BlockPos blockPos = entity.blockPosition();
             if (this.level().canSeeSky(blockPos)) {
                 for (int i = 0; i < ConfigConstructor.dragonslayer_swordspear_lightning_call_lightning_amount; i++) {

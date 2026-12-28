@@ -31,7 +31,7 @@ public class WitherSoulRelease implements ISoulHarvest {
 
     @Override
     public InteractionResult use(Level world, Player user, InteractionHand hand, ItemStack stack) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             this.detonatePrevEntity((ServerLevel) world, stack);
         }
         Integer kills = stack.get(ComponentRegistry.SOULS_HARVESTED);

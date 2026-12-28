@@ -38,7 +38,7 @@ public record ShootRandomProjectile(
         this.applyItemCooldown(stack.getItem(), user, 1);
         world.playSound(user, user.getX(), user.getY(), user.getZ(), SoundEvents.ENDER_DRAGON_SHOOT, SoundSource.NEUTRAL,
                 0.5f, 2f / (world.getRandom().nextFloat() * 0.4F + 0.8F));
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             EntityType<?> type = this.calculateProjectile(user);
             Entity entity = type.create(world);
             int luckFactor = (int) (WeaponUtil.getLuckFactor(user) + this.baseLuckFactor

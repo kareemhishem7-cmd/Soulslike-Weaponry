@@ -43,7 +43,7 @@ public record Infectious(
             if (fire > 0) {
                 attacker.igniteForSeconds(fire);
             }
-            if (!player.level().isClientSide) {
+            if (!player.level().isClientSide()) {
                 for (int i = 0; i < 50; i++) {
                     ParticleHandler.singleParticle(player.level(), ParticleRegistry.BLACK_FLAME,
                             player.getRandomX(1D), player.getY(0.5) + player.getRandom().nextDouble() * 2 - 1D, player.getRandomZ(1D),

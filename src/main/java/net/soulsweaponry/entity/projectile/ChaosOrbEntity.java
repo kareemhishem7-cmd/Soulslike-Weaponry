@@ -50,7 +50,7 @@ public class ChaosOrbEntity extends Entity implements GeoEntity, ItemSupplier {
         double e = this.getY() + vec3d.y + 0.1f;
         double f = this.getZ() + vec3d.z;
         double g = vec3d.horizontalDistance();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             double h = this.getX() - d;
             double i = this.getZ() - f;
             float j = (float)Math.sqrt(h * h + i * i);
@@ -71,10 +71,10 @@ public class ChaosOrbEntity extends Entity implements GeoEntity, ItemSupplier {
         } else {
             this.level().addParticle(ParticleTypes.PORTAL, d - vec3d.x * 0.25 + this.random.nextDouble() * 0.6 - 0.3, e - vec3d.y * 0.25 - 0.5, f - vec3d.z * 0.25 + this.random.nextDouble() * 0.6 - 0.3, vec3d.x, vec3d.y, vec3d.z);
         }
-        if (!this.level().isClientSide && level() instanceof ServerLevel) {
+        if (!this.level().isClientSide() && level() instanceof ServerLevel) {
             this.setPos(d, e, f);
             ++this.lifespan;
-            if (this.lifespan > 100 && !this.level().isClientSide) {
+            if (this.lifespan > 100 && !this.level().isClientSide()) {
                 this.playSound(SoundEvents.ENDER_EYE_DEATH, 1.0f, 1.0f);
                 this.discard();
                 this.level().levelEvent(LevelEvent.PARTICLES_EYE_OF_ENDER_DEATH, this.blockPosition(), 0);

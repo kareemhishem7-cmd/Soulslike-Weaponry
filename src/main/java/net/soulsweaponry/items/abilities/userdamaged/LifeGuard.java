@@ -39,7 +39,7 @@ public record LifeGuard(
         // Chance to save the player
         double savePercent = this.getLifeSaveChance(lvl);
         float explosionRange = this.lifeSaveExplosionRange + this.lifeSaveBonusExplosionRangePerLvl * lvl;
-        if (user.getHealth() - damageTaken < 0 && !user.level().isClientSide && savePercent < user.getRandom().nextDouble()) {
+        if (user.getHealth() - damageTaken < 0 && !user.level().isClientSide() && savePercent < user.getRandom().nextDouble()) {
             ParticleHandler.particleSphereList(user.level(), 500, user.getX(), user.getY(), user.getZ(), 0.4f, ParticleTypes.SCULK_SOUL, ParticleTypes.SMOKE);
             user.level().playSound(null, user.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1f, 1f);
             float explosionDamage = this.lifeSaveExplosionDamage + this.lifeSaveExplosionBonusDmgPerLvl * lvl;

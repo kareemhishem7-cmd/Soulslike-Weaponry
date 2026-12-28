@@ -121,7 +121,7 @@ public class AccursedLordBoss extends BossEntity implements GeoEntity {
     @Override
     public void tickDeath() {
         this.deathTicks++;
-        if (this.deathTicks >= this.getTicksUntilDeath() && !this.level().isClientSide) {
+        if (this.deathTicks >= this.getTicksUntilDeath() && !this.level().isClientSide()) {
             this.level().broadcastEntityEvent(this, EntityEvent.POOF);
             CustomDeathHandler.deathExplosionEvent(this.level(), this.position(), SoundRegistry.DAWNBREAKER_EVENT, ParticleTypes.LARGE_SMOKE, ParticleTypes.FLAME);
             this.remove(RemovalReason.KILLED);
@@ -209,7 +209,7 @@ public class AccursedLordBoss extends BossEntity implements GeoEntity {
                         closestTarget.hurt(this.level().damageSources().mobAttack(this), 50f * BossConfig.decaying_king_damage_modifier);
                     }
                 }
-                if (!this.level().isClientSide) {
+                if (!this.level().isClientSide()) {
                     ParticleHandler.particleSphere(this.level(), 1000, this.getX(), this.getY() + 1f, this.getZ(), ParticleTypes.FLAME, 1f);
                     ParticleHandler.particleOutburstMap(this.level(), 200, this.getX(), this.getY() + .1f, this.getZ(), ParticleEvents.DAWNBREAKER_MAP, 1f);
                 }

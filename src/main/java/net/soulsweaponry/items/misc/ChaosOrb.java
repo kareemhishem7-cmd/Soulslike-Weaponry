@@ -33,7 +33,7 @@ public class ChaosOrb extends Item implements IConfigDisable {
             this.notifyDisabled(user);
             return InteractionResult.FAIL;
         }
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             ChaosOrbEntity orb = new ChaosOrbEntity(EntityRegistry.CHAOS_ORB_ENTITY, world);
             orb.setPos(user.getX(), user.getEyeY(), user.getZ());
             world.gameEvent(GameEvent.PROJECTILE_SHOOT, orb.position(), GameEvent.Context.of(user));

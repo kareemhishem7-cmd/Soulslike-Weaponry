@@ -51,7 +51,7 @@ public class AltarBlock extends SpawnBossBlock {
     }
 
     public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
-        if (world.isClientSide && random.nextInt(5) < 2) {
+        if (world.isClientSide() && random.nextInt(5) < 2) {
             double e = .5f;
             double d = .375f;
             double f = .375f;

@@ -12,7 +12,7 @@ public class BleedData {
     public static final String BLEED_ID = "bleed";
 
     public static void addBleed(LivingEntity entity, int amount) {
-        if (!EntityBleed.isBleedDisabled(entity) && !entity.isDeadOrDying() && !entity.level().isClientSide) {
+        if (!EntityBleed.isBleedDisabled(entity) && !entity.isDeadOrDying() && !entity.level().isClientSide()) {
             if (amount > 0) {
                 amount = EntityBleed.getBleedBuildup(entity, amount);
             }

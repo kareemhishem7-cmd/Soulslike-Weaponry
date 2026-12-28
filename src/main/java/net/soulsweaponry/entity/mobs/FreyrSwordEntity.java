@@ -207,7 +207,7 @@ public class FreyrSwordEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     public void die(DamageSource damageSource) {
-        if (!level().isClientSide && this.blockPosition() != null) {
+        if (!level().isClientSide() && this.blockPosition() != null) {
             this.level().playSound(null, this.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1f, 1f);
             this.stack.hurtAndBreak(10, this, EquipmentSlot.BODY);
             if (!((this.stack.getMaxDamage() - this.stack.getDamageValue()) <= 0)) {
@@ -377,7 +377,7 @@ public class FreyrSwordEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
-        if (nbt.contains("item", Tag.TAG_COMPOUND)) {
+        if (nbt.contains("item")) {
             this.setStack(ItemStack.parse(this.registryAccess(), nbt.getCompound("item")).orElse(this.getDefaultItemStack()));
         } else {
             this.setStack(this.getDefaultItemStack());

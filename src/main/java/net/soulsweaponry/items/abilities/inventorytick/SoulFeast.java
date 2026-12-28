@@ -18,7 +18,7 @@ public record SoulFeast(float range, float bonusRangePerLvl, float heal, float h
     @Override
     public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
         if (entity instanceof Player player) {
-            if (player.level().isClientSide) {
+            if (player.level().isClientSide()) {
                 return;
             }
             int lvl = WeaponUtil.getUpgradeLevel(stack);

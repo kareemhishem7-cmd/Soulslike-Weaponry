@@ -63,7 +63,7 @@ public interface ICooldownItem {
             return;
         }
         if (user instanceof Player player) {
-            player.displayClientMessage(Component.translatableWithFallback("soulsweapons.weapon.on_cooldown","Can't cast this ability with the Cooldown effect!"), true);
+            player.sendOverlayMessage(Component.translatableWithFallback("soulsweapons.weapon.on_cooldown","Can't cast this ability with the Cooldown effect!"));
         } else {
             user.sendSystemMessage(Component.translatableWithFallback("soulsweapons.weapon.on_cooldown","Can't cast this ability with the Cooldown effect!"));
         }

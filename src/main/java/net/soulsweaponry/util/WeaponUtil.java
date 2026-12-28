@@ -134,7 +134,7 @@ public class WeaponUtil {
     }
 
     public static void applyEnchantment(Level world, ItemStack stack, ResourceKey<Enchantment> enchantKey, int level) {
-        var lookup = world.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        var lookup = world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         lookup.getHolder(enchantKey).ifPresentOrElse(
                 entry -> stack.enchant(lookup.wrapAsHolder(entry.value()), level),
                 () -> SoulsWeaponry.LOGGER.warn("Enchantment {} not found when trying to apply to {}", enchantKey, stack)
@@ -254,7 +254,7 @@ public class WeaponUtil {
     }
 
     public static Holder<MobEffect> parseStatusEffectId(String statusEffectId) {
-        Holder<MobEffect> defaultEntry = MobEffects.DIG_SPEED;
+        Holder<MobEffect> defaultEntry = MobEffects.HASTE;
         if (statusEffectId == null || statusEffectId.isBlank()) {
             return defaultEntry;
         }
@@ -571,7 +571,7 @@ public class WeaponUtil {
             target.onExplosionHit(explosionCauser);
         }
 
-        float pitch = (1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.2F) * 0.7F;
+        float pitch = (1.0F + (world.getRandom().nextFloat() - world.getRandom().nextFloat()) * 0.2F) * 0.7F;
         world.playSound(null, BlockPos.containing(x, y, z), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 4.0F, pitch);
         world.sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
     }

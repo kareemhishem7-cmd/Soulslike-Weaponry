@@ -27,7 +27,7 @@ public class LifeLeach extends MobEffect {
     @Override
     public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         LivingEntity target = entity.getLastHurtMob();
-        if (entity.level().isClientSide) {
+        if (entity.level().isClientSide()) {
             for (int i = 0; i < 6; i++) {
                 entity.level().addParticle(ParticleRegistry.DARK_STAR, entity.getRandomX(1D), entity.getY(0.5) + entity.getRandom().nextDouble() * 2 - 1D, entity.getRandomZ(1D), 0, 0, 0);
             }

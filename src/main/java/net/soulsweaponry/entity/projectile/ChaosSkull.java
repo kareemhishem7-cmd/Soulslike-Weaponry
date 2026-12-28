@@ -118,7 +118,7 @@ public class ChaosSkull extends WitherSkull {
             this.level().gameEvent(GameEvent.PROJECTILE_LAND, blockPos, GameEvent.Context.of(this, this.level().getBlockState(blockPos)));
         }
 
-        if (this.getOwner() instanceof LivingEntity && !this.level().isClientSide) {
+        if (this.getOwner() instanceof LivingEntity && !this.level().isClientSide()) {
             int amount = this.random.nextInt(5) + 1;
             int rng = this.random.nextInt(6);
             for (int i = 0; i < amount; i++) {
@@ -173,7 +173,7 @@ public class ChaosSkull extends WitherSkull {
 
     private void finisher() {
         this.level().playSound(null, this.blockPosition(), SoundEvents.WITHER_BREAK_BLOCK, SoundSource.HOSTILE, 1f, 1f);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             ParticleHandler.particleSphereList(this.level(), 100, this.getX(), this.getY(), this.getZ(), ParticleEvents.DARK_EXPLOSION_LIST, 0.3f);
         }
         this.discard();
@@ -190,20 +190,20 @@ public class ChaosSkull extends WitherSkull {
             MobEffects.DARKNESS,
             MobEffects.FIRE_RESISTANCE,
             MobEffects.GLOWING,
-            MobEffects.DIG_SPEED,
+            MobEffects.HASTE,
             MobEffects.HUNGER,
             MobEffects.INVISIBILITY,
-            MobEffects.JUMP,
+            MobEffects.JUMP_BOOST,
             MobEffects.LEVITATION,
-            MobEffects.DIG_SLOWDOWN,
-            MobEffects.CONFUSION,
+            MobEffects.MINING_FATIGUE,
+            MobEffects.NAUSEA,
             MobEffects.NIGHT_VISION,
             MobEffects.POISON,
             MobEffects.REGENERATION,
-            MobEffects.MOVEMENT_SLOWDOWN,
+            MobEffects.SLOWNESS,
             MobEffects.SLOW_FALLING,
-            MobEffects.MOVEMENT_SPEED,
-            MobEffects.DAMAGE_BOOST,
+            MobEffects.SPEED,
+            MobEffects.STRENGTH,
             MobEffects.WEAKNESS,
             MobEffects.WITHER
         );

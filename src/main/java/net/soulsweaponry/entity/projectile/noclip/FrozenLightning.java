@@ -46,13 +46,13 @@ public class FrozenLightning extends Entity {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.getEntity() instanceof Player) {
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 ParticleHandler.particleSphere(this.level(), 100, this.getX(), this.getY(0.5f), this.getZ(), ParticleEvents.ICE_PARTICLE, 1f);
             }
             this.playSound(SoundEvents.GLASS_BREAK, 1f, 0.85f - (float)health / 40f);
             this.health--;
             if (this.health <= 0) {
-                if (this.level().isClientSide) {
+                if (this.level().isClientSide()) {
                     ParticleHandler.particleSphere(this.level(), 500, this.getX(), this.getY(0.25f), this.getZ(), ParticleEvents.ICE_PARTICLE, 2f);
                 }
                 this.level().explode(null, this.getX(), this.getY(), this.getZ(), 6.0F, true, Level.ExplosionInteraction.TNT);

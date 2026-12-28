@@ -264,7 +264,7 @@ public class RimeSpectre extends Remnant implements GeoEntity, IAnimatedDeath {
                 double f = pos.getY() + 0.5f - this.getY(1.0D);
                 double g = pos.getZ() - this.getZ();
                 double h = Math.sqrt(Math.sqrt(distanceToEntity)) * 0.5D;
-                if (this.level().isClientSide) {
+                if (this.level().isClientSide()) {
                     level().addParticle(ParticleTypes.SNOWFLAKE, this.getX(), this.getEyeY(), this.getZ(), (e + this.getRandom().nextGaussian() * h)/4f, (f + this.getRandom().nextGaussian())/4f, (g + this.getRandom().nextGaussian() * h)/4f);
                 }
             }
@@ -276,7 +276,7 @@ public class RimeSpectre extends Remnant implements GeoEntity, IAnimatedDeath {
         this.deathTicks++;
         if (this.deathTicks >= this.getTicksUntilDeath() && !this.level().isClientSide()) {
             this.level().broadcastEntityEvent(this, EntityEvent.POOF);
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 ParticleHandler.particleSphere(this.level(), 600, this.getX(), this.getY() + .5f, this.getZ(), ParticleEvents.ICE_PARTICLE, 1f);
             }
             this.level().playSound(null, this.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1f, 1f);

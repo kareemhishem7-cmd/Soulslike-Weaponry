@@ -104,7 +104,7 @@ public class DawnbreakerExplosion implements IAbility {
     }
 
     public void dawnbreakerEvent(Level world, LivingEntity target, LivingEntity attacker, ItemStack stack) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             ParticleHandler.particleSphere(world, 1000, target.getX(), target.getEyeY() - .25f, target.getZ(), ParticleTypes.FLAME, 1f);
             ParticleHandler.particleOutburstMap(world, 200, target.getX(), target.getY(), target.getZ(), ParticleEvents.DAWNBREAKER_MAP, 1f);
         }

@@ -26,14 +26,14 @@ public record SummonRemnant(boolean allowNonUndeadChance, double summonChance, i
         if (target.isInvertedHealAndHarm() || this.allowNonUndeadChance) {
             double chance = new Random().nextDouble();
             Level world = attacker.getCommandSenderWorld();
-            if (!world.isClientSide && this.canSummonEntity((ServerLevel) world, attacker, this.getSummonsListId()) && chance < this.summonChance) {
+            if (!world.isClientSide() && this.canSummonEntity((ServerLevel) world, attacker, this.getSummonsListId()) && chance < this.summonChance) {
                 Remnant entity = new Remnant(EntityRegistry.REMNANT, world);
                 entity.setPosRaw(target.getX(), target.getY() + .1F, target.getZ());
                 entity.tame((Player) attacker);
                 world.addFreshEntity(entity);
                 this.saveSummonUuid(attacker, entity.getUUID());
                 world.playSound(null, target.blockPosition(), SoundRegistry.NIGHTFALL_SPAWN_EVENT, SoundSource.PLAYERS, 1f, 1f);
-                if (!attacker.level().isClientSide) {
+                if (!attacker.level().isClientSide()) {
                     ParticleHandler.particleOutburstMap(attacker.level(), 50, target.getX(), target.getY(), target.getZ(), ParticleEvents.SOUL_RUPTURE_MAP, 1f);
                 }
             }

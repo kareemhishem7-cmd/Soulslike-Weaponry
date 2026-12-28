@@ -177,9 +177,9 @@ public class BigChungus extends TamableAnimal implements InventoryCarrier {
         }
         if (!this.getInventory().isEmpty() && !this.isAggressive()) {
             this.increaseTradeTicks(1);
-            this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 250, true, false));
+            this.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 250, true, false));
             this.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30, 250, true, false));
-            if (this.getTradeTicks() >= 60 && !this.level().isClientSide) {
+            if (this.getTradeTicks() >= 60 && !this.level().isClientSide()) {
                 this.inventory.removeAllItems();
                 switch (this.getState()) {
                     case BOSNIAN -> ParticleHandler.particleSphereList(this.level(), 10, this.getX(), this.getY(), this.getZ(), ParticleEvents.DARK_EXPLOSION_LIST, 0.2f);

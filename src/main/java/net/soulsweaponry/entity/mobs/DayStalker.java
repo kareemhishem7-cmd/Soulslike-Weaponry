@@ -351,7 +351,7 @@ public class DayStalker extends BossEntity implements GeoEntity {
     }
 
     public boolean isEmpowered() {
-        return (!this.level().isClientSide && this.level().isDay()) || this.isPhaseTwo();
+        return (!this.level().isClientSide() && this.level().isDay()) || this.isPhaseTwo();
     }
 
     @Override
@@ -362,7 +362,7 @@ public class DayStalker extends BossEntity implements GeoEntity {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             LivingEntity partner = this.getPartner((ServerLevel) this.level());
             if (!this.isPhaseTwo() && (partner == null || partner.isDeadOrDying())) {
                 this.removeAllEffects();
@@ -371,11 +371,11 @@ public class DayStalker extends BossEntity implements GeoEntity {
             }
         }
         if (this.isEmpowered()) {
-            this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 1, false, false));
-            this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 1, false, false));
+            this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 1, false, false));
+            this.addEffect(new MobEffectInstance(MobEffects.SPEED, 40, 1, false, false));
         }
         if (this.isInitiatingPhaseTwo()) {
-            this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 30));
+            this.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 30));
             this.phaseTwoTicks++;
             this.setFlying(false);
             int maxHealTicks = this.phaseTwoMaxTransitionTicks - 40;
@@ -385,7 +385,7 @@ public class DayStalker extends BossEntity implements GeoEntity {
                 this.level().playSound(null, this.blockPosition(), SoundRegistry.DAY_STALKER_RADIANCE, SoundSource.HOSTILE, 1f, 1f);
             }
             if (this.phaseTwoTicks == 81) {
-                if (!level().isClientSide) {
+                if (!level().isClientSide()) {
                     ParticleHandler.particleSphereList(this.level(), 1000, this.getX(), this.getY(), this.getZ(), 1f, ParticleTypes.FLAME, ParticleTypes.LARGE_SMOKE);
                 }
                 DayStalkerGoal placeHolder = new DayStalkerGoal(this, 1D, true);
@@ -401,7 +401,7 @@ public class DayStalker extends BossEntity implements GeoEntity {
             if (this.spawnTicks >= this.maxSpawnTicks) {
                 this.setAttackAnimation(Attacks.IDLE);
                 NightProwler partner;
-                if (!this.level().isClientSide && (partner = this.getPartner((ServerLevel) this.level())) != null) {
+                if (!this.level().isClientSide() && (partner = this.getPartner((ServerLevel) this.level())) != null) {
                     boolean bl = this.getRandom().nextBoolean();
                     this.setFlying(bl);
                     partner.setFlying(!bl);
@@ -433,7 +433,7 @@ public class DayStalker extends BossEntity implements GeoEntity {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (this.getParticleState() == 1 && this.level().isClientSide) {
+        if (this.getParticleState() == 1 && this.level().isClientSide()) {
             Vec3 pos = this.getFlamethrowerTarget().getCenter();
             double e = pos.x() - (this.getX());
             double f = pos.y() + 1D - this.getY(1.0D);

@@ -112,19 +112,19 @@ public abstract class ModPersistentProjectile extends AbstractArrow {
         }
 
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        if (nbt.contains("AreaParticle", Tag.TAG_COMPOUND)) {
+        if (nbt.contains("AreaParticle")) {
             ParticleTypes.CODEC
                     .parse(registryOps, nbt.get("AreaParticle"))
                     .resultOrPartial(string -> LOGGER.warn("Failed to parse soulsweapons projectile AreaParticle options: '{}'", string))
                     .ifPresent(this::setAreaParticle);
         }
-        if (nbt.contains("TrailParticle", Tag.TAG_COMPOUND)) {
+        if (nbt.contains("TrailParticle")) {
             ParticleTypes.CODEC
                     .parse(registryOps, nbt.get("TrailParticle"))
                     .resultOrPartial(string -> LOGGER.warn("Failed to parse soulsweapons projectile TrailParticle options: '{}'", string))
                     .ifPresent(this::setTrailParticle);
         }
-        if (nbt.contains("DespawnParticle", Tag.TAG_COMPOUND)) {
+        if (nbt.contains("DespawnParticle")) {
             ParticleTypes.CODEC
                     .parse(registryOps, nbt.get("DespawnParticle"))
                     .resultOrPartial(string -> LOGGER.warn("Failed to parse soulsweapons projectile DespawnParticle options: '{}'", string))

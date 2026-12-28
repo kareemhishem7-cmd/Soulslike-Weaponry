@@ -38,7 +38,7 @@ public record Riptide(
 ) implements ISneakChargeToUse {
 
     public static final Condition<Level, LivingEntity> ALWAYS_COOLDOWN = Condition.of(Component.literal(""), ((world, user) -> true));
-    public static final Condition<Level, LivingEntity> RAINING = Condition.of(Component.translatable("tooltip.soulsweapons.riptide.raining"), (world, user) -> !world.isClientSide && !world.isRaining());
+    public static final Condition<Level, LivingEntity> RAINING = Condition.of(Component.translatable("tooltip.soulsweapons.riptide.raining"), (world, user) -> !world.isClientSide() && !world.isRaining());
 
     @Override
     public void sneakingOnStoppedUsing(ItemStack stack, Level world, LivingEntity user, int ticksUsed) {

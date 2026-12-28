@@ -30,9 +30,9 @@ public class ChungusStaff extends ModdedSword {
     );
     private static final BasicKeybindAbility BUFF_USER = new BasicKeybindAbility(
             (serverWorld, stack, player) -> {
-                player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED,
+                player.addEffect(new MobEffectInstance(MobEffects.HASTE,
                         (int) ConfigConstructor.chungus_staff_buff_haste_duration,  (int) ConfigConstructor.chungus_staff_buff_haste_amp));
-                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,
+                player.addEffect(new MobEffectInstance(MobEffects.SPEED,
                         (int) ConfigConstructor.chungus_staff_buff_speed_duration, (int) ConfigConstructor.chungus_staff_buff_speed_amp));
             },
             (clientWorld, stack, player) -> player.playSound(SoundEvents.ENCHANTMENT_TABLE_USE, 1.0F, 1.0F),

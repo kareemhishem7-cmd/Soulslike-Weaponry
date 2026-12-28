@@ -38,7 +38,7 @@ public class BlackflameSnakeEntity extends NoClipEntity {
     public void tick() {
         super.tick();
         Entity target;
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if ((target = this.getSavedTarget((ServerLevel) this.level())) != null) {
                 double f = target.getX() - this.getX();
                 double g = (target.getY(0.5) - (this.getY(0.5D))) / 4f;

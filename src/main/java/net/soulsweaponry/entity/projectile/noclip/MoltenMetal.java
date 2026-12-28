@@ -43,7 +43,7 @@ public class MoltenMetal extends NoClipEntity implements GeoEntity {
     public MoltenMetal(Level world, float width) {
         super(EntityRegistry.MOLTEN_METAL, world);
         this.setBoundingBoxWidth(width);
-        this.setBoundingBoxHeight(0.3f + world.random.nextIntBetweenInclusive(-20, 20) * 0.01f);
+        this.setBoundingBoxHeight(0.3f + world.getRandom().nextIntBetweenInclusive(-20, 20) * 0.01f);
         this.setDespawnParticle(ParticleTypes.LAVA);
         this.setDespawnParticleCount(50);
         this.setAreaParticle(ParticleTypes.LAVA);
@@ -58,7 +58,7 @@ public class MoltenMetal extends NoClipEntity implements GeoEntity {
                 this.playSound(SoundEvents.LAVA_AMBIENT, 1f, 1f);
             }
         }
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             if (this.tickCount % 3 == 0) {
                 double d = this.getRandomX(0.5f);
                 double e = this.getY();

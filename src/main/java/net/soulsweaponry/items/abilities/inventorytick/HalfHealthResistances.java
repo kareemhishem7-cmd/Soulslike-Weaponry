@@ -31,7 +31,7 @@ public record HalfHealthResistances(
     public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
         int lvl = WeaponUtil.getUpgradeLevel(stack);
         if (entity instanceof Player player && player.getHealth() <= player.getMaxHealth() * this.getThreshold(lvl)) {
-            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, (int) (this.resistanceAmp + this.resistanceAmpPerLvl * lvl), false, false));
+            player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, (int) (this.resistanceAmp + this.resistanceAmpPerLvl * lvl), false, false));
             player.addEffect(new MobEffectInstance(EffectRegistry.MAGIC_RESISTANCE, 40, (int) (this.magicResistAmp + this.magicResistAmpPerLvl * lvl), false, false));
         }
     }

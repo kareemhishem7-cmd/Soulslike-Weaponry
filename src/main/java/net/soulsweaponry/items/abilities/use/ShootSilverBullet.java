@@ -107,7 +107,7 @@ public class ShootSilverBullet implements IAbility {
     }
 
     public AbstractArrow createSilverBulletEntity(Level world, LivingEntity shooter, ItemStack gunStack) {
-        if (WeaponUtil.getLevel(gunStack, EnchantRegistry.MISFIRE_CURSE) > 0 && !world.isClientSide && shooter.getRandom().nextDouble() < ConfigConstructor.misfire_curse_enchant_trigger_chance) {
+        if (WeaponUtil.getLevel(gunStack, EnchantRegistry.MISFIRE_CURSE) > 0 && !world.isClientSide() && shooter.getRandom().nextDouble() < ConfigConstructor.misfire_curse_enchant_trigger_chance) {
             world.explode(null, shooter.getX(), shooter.getY(0.5f), shooter.getZ(), 3f, true, Level.ExplosionInteraction.MOB);
             shooter.igniteForSeconds(3);
         }

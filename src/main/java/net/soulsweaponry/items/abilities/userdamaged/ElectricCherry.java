@@ -29,10 +29,10 @@ public record ElectricCherry(float chance, float baseDamage, float damagePerAmp,
         if (user.getRandom().nextFloat() < this.chance) {
             float radius = this.baseRange + this.rangePerAmp * (amp + 1);
             float damage = this.baseDamage + this.damagePerAmp * (amp + 1);
-            ChainLightning.trigger(attacker.level(), attacker, user, damage, radius, (target) -> target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, this.stunDuration, 20)));
+            ChainLightning.trigger(attacker.level(), attacker, user, damage, radius, (target) -> target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, this.stunDuration, 20)));
 
             user.level().playSound(null, user.blockPosition(), SoundRegistry.STORMVEIL_THORNS, SoundSource.PLAYERS, 1f, 1f);
-            if (!user.level().isClientSide) {
+            if (!user.level().isClientSide()) {
                 for (int i = 0; i < 50; i++) {
                     ParticleHandler.singleParticle(user.level(), ParticleRegistry.SOUL_SPARK, user.getRandomX(1D), user.getY(0.5) + user.getRandom().nextDouble() * 2 - 1D, user.getRandomZ(1D),
                             user.getRandom().nextGaussian() / 10f, user.getRandom().nextGaussian() / 10f, user.getRandom().nextGaussian() / 10f);

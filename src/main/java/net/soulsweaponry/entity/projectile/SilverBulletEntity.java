@@ -79,7 +79,7 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
             this.reduceEchoCopyTimer();
             if (this.getEchoCopyTimer() > 0) {
                 float spread = this.getBbWidth() * 0.1f;
-                if (this.level().isClientSide) {
+                if (this.level().isClientSide()) {
                     this.level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getY(0.5f), this.getZ(),
                             this.random.nextFloat() * spread - spread / 2f, this.random.nextFloat() * spread - spread / 2f, this.random.nextFloat() * spread - spread / 2f);
                 }

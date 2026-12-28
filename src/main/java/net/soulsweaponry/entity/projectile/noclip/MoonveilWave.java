@@ -35,7 +35,7 @@ public class MoonveilWave extends DamagingNoClipEntity implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             for (int i = 0; i < this.getAreaParticleCount(); ++i) {
                 this.level().addParticle(this.getAreaParticle(), this.getRandomX(0.75f), this.getRandomY(), this.getRandomZ(0.75f), 0.0D, 0.0D, 0.0D);
             }

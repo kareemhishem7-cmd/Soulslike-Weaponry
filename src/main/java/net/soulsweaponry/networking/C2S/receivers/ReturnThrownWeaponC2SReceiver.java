@@ -35,10 +35,10 @@ public class ReturnThrownWeaponC2SReceiver {
                     }
                     projectile.setShouldReturn(true);
                 } else if (ConfigConstructor.inform_player_about_no_soulbound_thrown_weapon) {
-                    player.displayClientMessage(text, true);
+                    player.sendOverlayMessage(text);
                 }
             } else if (ConfigConstructor.inform_player_about_no_soulbound_thrown_weapon) {
-                player.displayClientMessage(text, true);
+                player.sendOverlayMessage(text);
             }
         });
     }

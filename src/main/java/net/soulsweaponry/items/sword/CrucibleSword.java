@@ -14,7 +14,7 @@ public class CrucibleSword extends ModdedSword {
             (int) ConfigConstructor.crucible_sword_empowered_min_cooldown,
             (int) ConfigConstructor.crucible_sword_empowered_cooldown,
             (int) ConfigConstructor.crucible_sword_empowered_reduced_cooldown_per_level,
-            ((world, player, stack) -> !world.isClientSide && world.dimensionType().ultraWarm()),
+            ((world, player, stack) -> !world.isClientSide() && world.dimensionType().ultraWarm()),
             ConfigConstructor.crucible_sword_empowered_cooldown_modifier_in_ultrawarm_dimension
     );
 

@@ -20,7 +20,7 @@ public class EntityMixin {
     @Inject(method = "tick", at = @At("HEAD"))
     public void tick(CallbackInfo info) {
         Entity entity = ((Entity) (Object)this);
-        if (!entity.level().isClientSide) {
+        if (!entity.level().isClientSide()) {
             if (DespawnTimerData.getDespawnTicks(entity) > 0) {
                 int timer = DespawnTimerData.addDespawnTicks((IEntityDataSaver) entity, 1);
                 if (!(entity instanceof Player) && timer >= ConfigConstructor.chungus_tonic_ticks_until_chungified) {

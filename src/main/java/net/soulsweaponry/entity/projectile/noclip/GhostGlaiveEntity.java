@@ -33,7 +33,7 @@ public class GhostGlaiveEntity extends DamagingNoClipEntity implements GeoEntity
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             for (int i = 0; i < this.getAreaParticleCount(); ++i) {
                 this.level().addParticle(this.getAreaParticle(), this.getRandomX(0.5), this.getRandomY(), this.getRandomZ(0.5), 0.0D, 0.0D, 0.0D);
             }

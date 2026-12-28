@@ -30,7 +30,7 @@ public class ChungusTonic extends MobEffect {
             return;
         }
         List<EntityType<?>> whitelist = WeaponUtil.getEntityListOffArray(ChungusTonicWhitelist.chungus_tonic_whitelist);
-        if (!(entity instanceof Player) && DespawnTimerData.getDespawnTicks(entity) == 0 && !entity.level().isClientSide) {
+        if (!(entity instanceof Player) && DespawnTimerData.getDespawnTicks(entity) == 0 && !entity.level().isClientSide()) {
             EntityType<?> type = whitelist.get(entity.getRandom().nextInt(whitelist.size()));
             Entity randomEntity = type.create(entity.level());
             if (randomEntity != null) {

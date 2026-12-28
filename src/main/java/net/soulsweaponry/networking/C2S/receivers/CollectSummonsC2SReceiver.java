@@ -52,7 +52,7 @@ public class CollectSummonsC2SReceiver {
                         }
                         ability.get().addAmount(player.getItemInHand(hand), collectedSouls);
                         if (msg != null) {
-                            player.displayClientMessage(msg, true);
+                            player.sendOverlayMessage(msg);
                         }
                     }
                 }

@@ -252,7 +252,7 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
         }
         for (Entity nearbyEntity : nearbyEntities) {
             if (nearbyEntity instanceof Monster closestTarget) {
-                closestTarget.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
+                closestTarget.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 1));
                 closestTarget.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 1));
                 closestTarget.hurt(this.level().damageSources().magic(), (float) damage);
             }
@@ -278,7 +278,7 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
     }
 
     public boolean hasSummonsAlive() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             for (int id : summonIds) {
                 if (level().getEntity(id) != null) {
                     return true;
@@ -372,7 +372,7 @@ public class Soulmass extends Remnant implements GeoEntity, IAnimatedDeath {
                         int[][] cords = {{4,4}, {-4,4}, {4,-4}, {-4,-4}};
                         for (int[] cord : cords) {
                             Vec3 pos = new Vec3(this.entity.getX() + cord[0], this.entity.getY(), this.entity.getZ() + cord[1]);
-                            if (!this.entity.level().isClientSide) {
+                            if (!this.entity.level().isClientSide()) {
                                 ParticleHandler.particleOutburstMap(this.entity.level(), 50, pos.x(), pos.y(), pos.z(), ParticleEvents.CONJURE_ENTITY_MAP, 1f);
                             }
 

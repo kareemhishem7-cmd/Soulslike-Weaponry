@@ -13,7 +13,7 @@ public interface IConfigDisable {
     default void notifyDisabled(LivingEntity user) {
         if (ConfigConstructor.inform_player_about_disabled_use) {
             if (user instanceof Player player) {
-                player.displayClientMessage(Component.translatableWithFallback("soulsweapons.weapon.useDisabled","This item is disabled"), true);
+                player.sendOverlayMessage(Component.translatableWithFallback("soulsweapons.weapon.useDisabled","This item is disabled"));
             } else {
                 user.sendSystemMessage(Component.translatableWithFallback("soulsweapons.weapon.useDisabled","This item is disabled"));
             }
@@ -23,7 +23,7 @@ public interface IConfigDisable {
     default void notifyDisabledBossRespawning(LivingEntity user) {
         if (ConfigConstructor.inform_player_about_disabled_boss_respawning) {
             if (user instanceof Player player) {
-                player.displayClientMessage(Component.translatableWithFallback("soulsweapons.weapon.bossRespawnDisabled","This boss respawn mechanic has been disabled!"), true);
+                player.sendOverlayMessage(Component.translatableWithFallback("soulsweapons.weapon.bossRespawnDisabled","This boss respawn mechanic has been disabled!"));
             } else {
                 user.sendSystemMessage(Component.translatableWithFallback("soulsweapons.weapon.bossRespawnDisabled","This boss respawn mechanic has been disabled!"));
             }

@@ -26,7 +26,7 @@ public class BossCompass extends Item {
     @Override
     public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, world, entity, slot, selected);
-        if (!world.isClientSide && entity.tickCount % 40 == 0) {
+        if (!world.isClientSide() && entity.tickCount % 40 == 0) {
             this.updatePos((ServerLevel)world, entity.blockPosition(), stack);
         }
     }
@@ -34,9 +34,9 @@ public class BossCompass extends Item {
     public void updatePos(ServerLevel world, BlockPos center, ItemStack stack) {
         Optional<HolderSet.Named<Structure>> optional;
         if (world.dimension() == Level.NETHER) {
-            optional = world.registryAccess().registryOrThrow(Registries.STRUCTURE).getTag(ModTags.Structures.DECAYING_KINGDOM);
+            optional = world.registryAccess().lookupOrThrow(Registries.STRUCTURE).getTag(ModTags.Structures.DECAYING_KINGDOM);
         } else if (world.dimension() == Level.OVERWORLD) {
-            optional = world.registryAccess().registryOrThrow(Registries.STRUCTURE).getTag(ModTags.Structures.CHAMPIONS_GRAVES);
+            optional = world.registryAccess().lookupOrThrow(Registries.STRUCTURE).getTag(ModTags.Structures.CHAMPIONS_GRAVES);
         } else {
             optional = Optional.empty();
         }

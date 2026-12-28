@@ -73,7 +73,7 @@ public class NightSkull extends ModPersistentProjectile implements GeoEntity {
     }
 
     private void detonate() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.level().explode(this, this.getX(), this.getY(), this.getZ(), 2.0f, false, Level.ExplosionInteraction.MOB);
             List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0, 2.0, 4.0));
             AreaEffectSphere areaEffectCloudEntity = new AreaEffectSphere(this.level(), this.getX(), this.getY(), this.getZ());

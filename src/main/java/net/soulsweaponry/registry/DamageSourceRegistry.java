@@ -26,15 +26,15 @@ public class DamageSourceRegistry {
     public static ResourceKey<DamageType> SILVER_BULLET_BYPASS_COOLDOWN = createType("silver_bullet_bypass_cooldown");
 
     public static DamageSource create(Level world, ResourceKey<DamageType> key) {
-        return new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolder(key).get());
+        return new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getHolder(key).get());
     }
 
     public static DamageSource create(Level world, ResourceKey<DamageType> key, Entity attacker) {
-        return new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolder(key).get(), attacker);
+        return new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getHolder(key).get(), attacker);
     }
 
     public static DamageSource create(Level world, ResourceKey<DamageType> key, Entity source, Entity attacker) {
-        return new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolder(key).get(), source, attacker);
+        return new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getHolder(key).get(), source, attacker);
     }
 
     public static ResourceKey<DamageType> createType(String name) {

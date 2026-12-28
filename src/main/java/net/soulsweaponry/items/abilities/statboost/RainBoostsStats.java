@@ -14,7 +14,7 @@ public record RainBoostsStats(float bonusAttackDamage, float bonusAttackSpeed) i
 
     @Override
     public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             return;
         }
         float damage = WeaponUtil.getBaseAttackDamage(stack);

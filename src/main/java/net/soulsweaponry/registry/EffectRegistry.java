@@ -89,7 +89,7 @@ public class EffectRegistry {
     public static final Holder<Potion> CHUNGUS_TONIC_POTION = registerPotion(
             new Potion(
                         new MobEffectInstance(EffectRegistry.CHUNGUS_TONIC_EFFECT, 1000, 0),
-                        new MobEffectInstance(MobEffects.DIG_SPEED, 1000, 2),
+                        new MobEffectInstance(MobEffects.HASTE, 1000, 2),
                         new MobEffectInstance(MobEffects.SATURATION, 400, 1)
                 ),
             "chungus_tonic"
@@ -113,7 +113,7 @@ public class EffectRegistry {
             if (contents == null || !contents.is(EffectRegistry.CHUNGUS_TONIC_POTION)) {
                 return InteractionResult.PASS;
             }
-            if (!world.isClientSide) {
+            if (!world.isClientSide()) {
                 ItemStack updated = stack.copy();
                 updated.set(
                         DataComponents.POTION_CONTENTS,

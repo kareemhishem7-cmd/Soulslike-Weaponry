@@ -15,7 +15,7 @@ public record AffinityPotency(float damagePerAmp) implements IAbility {
 
     @Override
     public float getBonusAttackDamage(Entity target, float baseAttackDamage, DamageSource damageSource) {
-        if (damageSource.getEntity() instanceof Player player && !player.level().isClientSide && player.hasEffect(EffectRegistry.POTENCY)) {
+        if (damageSource.getEntity() instanceof Player player && !player.level().isClientSide() && player.hasEffect(EffectRegistry.POTENCY)) {
             return this.damagePerAmp * (player.getEffect(EffectRegistry.POTENCY).getAmplifier() + 1);
         }
         return 0;

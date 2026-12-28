@@ -26,7 +26,7 @@ public record Unbreakable(
             this.applyItemCooldown(stack.getItem(), player, this.getScaledCooldownShield(stack));
             stack.hurtAndBreak(3, player, WeaponUtil.getActiveHandSlot(player));
             player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, this.effectsDuration, this.absorptionAmp));
-            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, this.effectsDuration, this.resistanceAmp));
+            player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, this.effectsDuration, this.resistanceAmp));
             world.playSound(null, player.blockPosition(), SoundRegistry.NIGHTFALL_SHIELD_EVENT, SoundSource.PLAYERS, 1f, 1f);
         }
     }

@@ -30,7 +30,7 @@ public class EntityPosture {
      * </p>
      */
     public static int getMaxPostureLoss(LivingEntity entity) {
-        if (entity instanceof Player player && entity.level().isClientSide) {
+        if (entity instanceof Player player && entity.level().isClientSide()) {
             return PostureData.getMaxPosture(player);
         }
         Optional<EntityStats> op = EntityStatsUtil.getStats(entity);

@@ -30,7 +30,7 @@ public record BloodlustAbility(float selfDamage, int selfBleed, int bloodthirsty
         BleedData.addBleed(player, this.selfBleed);
         stack.hurtAndBreak(1, player, WeaponUtil.getActiveHandSlot(player));
         player.addEffect(new MobEffectInstance(EffectRegistry.BLOODTHIRSTY, this.bloodthirstyDuration, this.bloodthirstyAmp));
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, this.strengthDuration, this.strengthAmp));
+        player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, this.strengthDuration, this.strengthAmp));
         world.playSound(null, player.blockPosition(), SoundEvents.PLAYER_HURT_SWEET_BERRY_BUSH, SoundSource.PLAYERS, .75f, 1f);
     }
 

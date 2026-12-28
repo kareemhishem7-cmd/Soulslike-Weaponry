@@ -32,8 +32,8 @@ public class LightBringer extends EffectImmunity {
         int duration = (int) (this.positiveEffectsDuration + this.effectsBonusDurationPerLvl * lvl);
         int amp = (int) (this.positiveEffectsAmp + this.effectsBonusAmpPerLvl * lvl);
         entity.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, duration, amp));
-        entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, duration, amp));
-        entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, duration, amp));
+        entity.addEffect(new MobEffectInstance(MobEffects.SPEED, duration, amp));
+        entity.addEffect(new MobEffectInstance(MobEffects.STRENGTH, duration, amp));
     }
 
     @Override

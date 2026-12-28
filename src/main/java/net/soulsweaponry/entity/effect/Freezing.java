@@ -32,7 +32,7 @@ public class Freezing extends MobEffect {
         FrostData.addFrost(entity, (int) (ConfigConstructor.permafrost_effect_base_frost_buildup + ConfigConstructor.permafrost_effect_buildup_per_amp * (amplifier + 1)));
         entity.setIsInPowderSnow(true);
         entity.setTicksFrozen(Math.min(entity.getTicksRequiredToFreeze(), ticks + amplifier));
-        if (!entity.level().isClientSide) {
+        if (!entity.level().isClientSide()) {
             ParticleHandler.singleParticle(entity.level(), ParticleTypes.SNOWFLAKE, entity.getRandomX(0.5D), entity.getRandomY(), entity.getRandomZ(0.5D), 0, 0, 0);
         }
         if (entity.isDeadOrDying()) {

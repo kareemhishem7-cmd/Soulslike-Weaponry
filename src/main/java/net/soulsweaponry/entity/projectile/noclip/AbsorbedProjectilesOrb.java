@@ -38,7 +38,7 @@ public class AbsorbedProjectilesOrb extends NoClipEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             if (this.tickCount % 5 == 0) {
                 List<Vec3> list = ParticleHandler.getSphereParticleCords(50, 1f);
                 for (Vec3 vec : list) {
@@ -87,7 +87,7 @@ public class AbsorbedProjectilesOrb extends NoClipEntity {
 
     @Nullable
     public Entity getTarget() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             return ((ServerLevel)this.level()).getEntity(this.targetUuid);
         }
         return null;

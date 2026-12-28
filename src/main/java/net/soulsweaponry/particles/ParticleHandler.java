@@ -90,7 +90,7 @@ public class ParticleHandler {
      * @param to end point
      */
     public static void chainLightning(Level world, Vector3f from, Vector3f to) {
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             ChainLightningHandler.spawnChainLightning(world, from, to);
         } else {
             ChainLightningS2C pkt = new ChainLightningS2C(from, to);
@@ -111,7 +111,7 @@ public class ParticleHandler {
      * Alternative: serverWorld.spawnParticles(...);
      */
     public static void singleParticle(Level world, ParticleOptions particle, double x, double y, double z, double velX, double velY, double velZ) {
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             world.addParticle(particle, x, y, z, velX, velY, velZ);
         } else {
             SingleParticleS2C pkt = new SingleParticleS2C(particle, x, y, z, velX, velY, velZ);
@@ -125,7 +125,7 @@ public class ParticleHandler {
         // Get particle velocities from cache or generate if not available
         Vec3[] particleVelocities = PARTICLE_OUTBURST_CACHE.computeIfAbsent(cacheKey, key ->
                 getParticleOutburstCordsArray(amount, velDivider, sizeMod));
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             for (Vec3 vec : particleVelocities) {
                 world.addParticle(particle, x, y, z, vec.x, vec.y, vec.z);
             }
@@ -137,7 +137,7 @@ public class ParticleHandler {
     }
 
     public static void particleSphere(Level world, int amount, double x, double y, double z, ParticleOptions particle, float sizeMod) {
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             List<Vec3> list = getSphereParticleCords(amount, sizeMod);
             for (Vec3 vec : list) {
                 world.addParticle(particle, x, y, z, vec.x(), vec.y(), vec.z());
@@ -149,7 +149,7 @@ public class ParticleHandler {
     }
 
     public static void flashParticle(Level world, double x, double y, double z, int color, float expansion) {
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             float red = ((color >> 16) & 0xFF) / 255f;
             float green = ((color >> 8) & 0xFF) / 255f;
             float blue = ( color & 0xFF) / 255f;

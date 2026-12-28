@@ -20,7 +20,7 @@ public record MoonveilHorizontal(int maxAge, float baseDamage, float bonusDamage
 
     @Override
     public void onStoppedUsing(ItemStack stack, Level world, LivingEntity user, int ticksUsed) {
-        if (user instanceof Player player && !player.getCooldowns().isOnCooldown(stack.getItem()) && !world.isClientSide) {
+        if (user instanceof Player player && !player.getCooldowns().isOnCooldown(stack.getItem()) && !world.isClientSide()) {
             if (ticksUsed >= 10) {
                 int lvl = WeaponUtil.getUpgradeLevel(stack);
                 MoonveilWave entity = new MoonveilWave(world, user, this.maxAge);

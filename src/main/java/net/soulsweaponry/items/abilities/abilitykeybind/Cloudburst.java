@@ -72,7 +72,7 @@ public record Cloudburst(
         stack.hurtAndBreak(1, player, WeaponUtil.getActiveHandSlot(player));
         world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F / (world.getRandom().nextFloat() * 0.4F + 1.2F) + 0.5F);
         player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
-        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, (int) (this.speedDuration + this.speedDurationPerLvl * lvl), (int) (this.speedAmp + this.speedAmpPerLvl * lvl)));
+        player.addEffect(new MobEffectInstance(MobEffects.SPEED, (int) (this.speedDuration + this.speedDurationPerLvl * lvl), (int) (this.speedAmp + this.speedAmpPerLvl * lvl)));
     }
 
     @Override

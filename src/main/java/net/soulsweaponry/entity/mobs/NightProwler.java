@@ -286,7 +286,7 @@ public class NightProwler extends BossEntity implements GeoEntity {
     }
 
     public boolean isEmpowered() {
-        return (!this.level().isClientSide && this.level().isNight()) || this.isPhaseTwo();
+        return (!this.level().isClientSide() && this.level().isNight()) || this.isPhaseTwo();
     }
 
     @Override
@@ -366,7 +366,7 @@ public class NightProwler extends BossEntity implements GeoEntity {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             LivingEntity partner = this.getPartner((ServerLevel) this.level());
             if (!this.isPhaseTwo() && (partner == null || partner.isDeadOrDying())) {
                 this.removeAllEffects();
@@ -375,7 +375,7 @@ public class NightProwler extends BossEntity implements GeoEntity {
             }
         }
         if (this.isInitiatingPhaseTwo()) {
-            this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 30));
+            this.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 30));
             this.phaseTwoTicks++;
             this.setFlying(false);
             int maxHealTicks = this.phaseTwoMaxTransitionTicks - 40;
@@ -386,7 +386,7 @@ public class NightProwler extends BossEntity implements GeoEntity {
             }
             if (this.phaseTwoTicks == 81) {
                 this.level().playSound(null, this.blockPosition(), SoundRegistry.DAWNBREAKER_EVENT, SoundSource.HOSTILE, 1f, 1f);
-                if (!level().isClientSide) {
+                if (!level().isClientSide()) {
                     ParticleHandler.particleSphereList(this.level(), 1000, this.getX(), this.getY(), this.getZ(), 1f, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.LARGE_SMOKE);
                 }
                 NightProwlerGoal placeHolder = new NightProwlerGoal(this, 1D, true);
@@ -582,7 +582,7 @@ public class NightProwler extends BossEntity implements GeoEntity {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             if (this.getHealth() < this.getMaxHealth() * BossConfig.night_prowler_projectile_heal_below_percent_health) {
                 for (int i = 0; i < 2; i++) {
                     this.level().addParticle(ParticleRegistry.DAZZLING_PARTICLE, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0.0D, 0.0D, 0.0D);

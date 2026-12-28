@@ -56,7 +56,7 @@ public class DragonStaffProjectile extends DragonFireball {
     }
 
     private void detonate() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0, 2.0, 4.0));
             AreaEffectSphere areaEffectCloudEntity = new AreaEffectSphere(this.level(), this.getX(), this.getY(), this.getZ());
             Entity entity = this.getOwner();

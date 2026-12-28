@@ -176,7 +176,7 @@ public class DayStalkerGoal extends MeleeAttackGoal {
             return;
         }
         if (this.boss.isInitiatingPhaseTwo()) {
-            this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 255));
+            this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 255));
             return;
         }
         this.attackCooldown = Math.max(this.attackCooldown - 1, 0);
@@ -285,7 +285,7 @@ public class DayStalkerGoal extends MeleeAttackGoal {
     private void tickPartnerSwitch() {
         int timer = Math.max(0, this.boss.flightTimer--);
         NightProwler partner;
-        if (!this.boss.level().isClientSide && (partner = this.boss.getPartner((ServerLevel) this.boss.level())) != null) {
+        if (!this.boss.level().isClientSide() && (partner = this.boss.getPartner((ServerLevel) this.boss.level())) != null) {
             if (timer == 0) {
                 partner.setFlying(!partner.isFlying());
                 this.boss.setFlying(!this.boss.isFlying());
@@ -369,7 +369,7 @@ public class DayStalkerGoal extends MeleeAttackGoal {
             this.boss.setTargetPos(new BlockPos(target.getBlockX(), target.getBlockY(), target.getBlockZ()));
         }
         this.boss.setChaseTarget(false);
-        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 255));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 255));
         this.boss.getLookControl().setLookAt(this.boss.getTargetPos().getCenter());
         if (this.attackStatus == 25) {
             Vec3 pos = Vec3.atCenterOf(this.boss.getTargetPos());
@@ -383,7 +383,7 @@ public class DayStalkerGoal extends MeleeAttackGoal {
 
     private void decimate(LivingEntity target) {
         this.attackStatus++;
-        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 255));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 255));
         this.boss.getLookControl().setLookAt(target);
         if (this.attackStatus == 17) {
             this.playSound(this.boss.blockPosition(), SoundRegistry.DAY_STALKER_DECIMATE, 1f, 1f);
@@ -419,7 +419,7 @@ public class DayStalkerGoal extends MeleeAttackGoal {
 
     private void chaosStorm() {
         this.attackStatus++;
-        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 255));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 255));
         this.mob.getNavigation().stop();
         boolean phase2 = this.boss.isPhaseTwo();
         if (this.attackStatus == 18) {
@@ -455,7 +455,7 @@ public class DayStalkerGoal extends MeleeAttackGoal {
             this.playSound(null, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1f);
             if (this.isInMeleeRange(target)) {
                 this.damageTarget(target, 10f + (float)this.attackStatus/2f);
-                if (!this.boss.level().isClientSide) {
+                if (!this.boss.level().isClientSide()) {
                     ParticleHandler.singleParticle(this.boss.level(), ParticleTypes.SWEEP_ATTACK, target.getX(), target.getEyeY(), target.getZ(), 0, 0, 0);
                 }
             }
@@ -467,7 +467,7 @@ public class DayStalkerGoal extends MeleeAttackGoal {
             this.playSound(null, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.75f);
             if (this.isInMeleeRange(target)) {
                 this.damageTarget(target, 25f);
-                if (!this.boss.level().isClientSide) {
+                if (!this.boss.level().isClientSide()) {
                     ParticleHandler.singleParticle(this.boss.level(), ParticleTypes.SWEEP_ATTACK, target.getX(), target.getEyeY(), target.getZ(), 0, 0, 0);
                 }
             }
@@ -824,7 +824,7 @@ public class DayStalkerGoal extends MeleeAttackGoal {
                 WeaponUtil.doConsumerOnCircle(this.boss.level(), this.boss.getYRot(), this.boss.position(), 10, 10, new Vec2(1.5f, 1.75f), ((vec3d, warmup, yaw) -> this.spawnFlamePillar(vec3d, warmup - 6, yaw)));
                 this.boss.level().playSound(null, this.boss.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1f, 1f);
                 float pDistance = this.fallDistance >= 10 ? this.fallDistance/10 : 1;
-                if (!this.boss.level().isClientSide) {
+                if (!this.boss.level().isClientSide()) {
                     ParticleHandler.particleOutburstMap(this.boss.level(), Mth.floor(200 * pDistance), this.boss.getX(), this.boss.getY(), this.boss.getZ(), ParticleEvents.DEFAULT_GRAND_SKYFALL_MAP, pDistance);
                 }
                 this.hasExploded = true;
@@ -868,7 +868,7 @@ public class DayStalkerGoal extends MeleeAttackGoal {
             Vec3 vec3d = this.boss.getViewVector(1.0f);
             Vec3 pos = new Vec3(this.boss.getBlockX() + vec3d.x * 3, this.boss.getBlockY(), this.boss.getBlockZ() + vec3d.z * 3);
             BlockPos blockPos = BlockPos.containing(pos);
-            if (!this.boss.level().isClientSide) {
+            if (!this.boss.level().isClientSide()) {
                 ParticleHandler.particleOutburstMap(this.boss.level(), 150, pos.x(), pos.y(), pos.z(), ParticleEvents.DARKIN_BLADE_SLAM_MAP, 1f);
             }
             this.playSound(blockPos, SoundEvents.GENERIC_EXPLODE.value(), 1f, 1f);

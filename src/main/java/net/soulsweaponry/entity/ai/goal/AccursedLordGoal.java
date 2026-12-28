@@ -194,7 +194,7 @@ public class AccursedLordGoal extends Goal {
         this.attackStatus++;
         if (this.attackStatus == 13 || this.attackStatus == 18 || this.attackStatus == 24) {
             this.summonLava(lavaRadius);
-            if (!this.boss.level().isClientSide) {
+            if (!this.boss.level().isClientSide()) {
                 ParticleHandler.particleOutburstMap(this.boss.level(), 200, this.boss.getX(), this.boss.getY(), this.boss.getZ(), ParticleEvents.DARKIN_BLADE_SLAM_MAP, 1f);
             }
             this.boss.level().playSound(null, this.boss.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1f, 1f);
@@ -260,7 +260,7 @@ public class AccursedLordGoal extends Goal {
                     this.damageTarget(closestTarget, this.boss.level().damageSources().mobAttack(this.boss), 50f);
                 }
             }
-            if (!this.boss.level().isClientSide) {
+            if (!this.boss.level().isClientSide()) {
                 ParticleHandler.particleSphere(this.boss.level(), 1000, this.boss.getX(), this.boss.getY() + .4f, this.boss.getZ(), ParticleTypes.FLAME, 1f);
                 ParticleHandler.particleOutburstMap(this.boss.level(), 200, this.boss.getX(), this.boss.getY() + .1f, this.boss.getZ(), ParticleEvents.DAWNBREAKER_MAP, 1f);
             }
@@ -291,12 +291,12 @@ public class AccursedLordGoal extends Goal {
         this.attackStatus++;
         this.boss.getLookControl().setLookAt(this.attackPos.getX(), this.attackPos.getY(), this.attackPos.getZ());
         this.boss.getNavigation().moveTo(this.attackPos.getX(), this.attackPos.getY(), this.attackPos.getZ(), 0.0D);
-        this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 20));
+        this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 20));
         
         AABB aoe = new AABB(this.attackPos).inflate(3);
         List<Entity> entities = this.boss.level().getEntities(this.boss, aoe);
         if (this.attackStatus == 17) {
-            if (!this.boss.level().isClientSide) {
+            if (!this.boss.level().isClientSide()) {
                 ParticleHandler.particleOutburstMap(this.boss.level(), 200, this.attackPos.getX(), this.attackPos.getY(), this.attackPos.getZ(), ParticleEvents.DARKIN_BLADE_SLAM_MAP, 1f);
             }
             for (Entity entity : entities) {

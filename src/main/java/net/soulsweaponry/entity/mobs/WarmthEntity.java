@@ -131,7 +131,7 @@ public class WarmthEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     public void aiStep() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.level().addParticle(ParticleTypes.FLAME, this.getRandomX(0.5), this.getRandomY(), this.getRandomZ(0.5), 0.0, 0.0, 0.0);
         }
         super.aiStep();
@@ -150,7 +150,7 @@ public class WarmthEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void recreateFromPacket(ClientboundAddEntityPacket packet) {
         super.recreateFromPacket(packet);
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.particleExplosion();
         }
     }
@@ -166,7 +166,7 @@ public class WarmthEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void die(DamageSource damageSource) {
         super.die(damageSource);
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.particleExplosion();
         }
         this.discard();
@@ -296,8 +296,8 @@ public class WarmthEntity extends TamableAnimal implements GeoEntity {
         private void addEffects(LivingEntity living) {
             living.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0));
             living.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
-            living.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200, 0));
-            living.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 200, 0));
+            living.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 200, 0));
+            living.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 200, 0));
         }
     }
 }

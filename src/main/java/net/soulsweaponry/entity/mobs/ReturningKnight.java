@@ -247,8 +247,8 @@ public class ReturningKnight extends BossEntity implements GeoEntity {
 
         //Unbreakable particles
         if (this.getHealth() <= this.getMaxHealth() / 2.0F && !this.getDeath()) {
-            this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 10, 0));
-            this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 10, this.getAttackingPlayers().size() >= 3 ? 3 : 2));
+            this.addEffect(new MobEffectInstance(MobEffects.SPEED, 10, 0));
+            this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 10, this.getAttackingPlayers().size() >= 3 ? 3 : 2));
 
             double d = this.random.nextGaussian() * 0.05D;
             double e = this.random.nextGaussian() * 0.05D;

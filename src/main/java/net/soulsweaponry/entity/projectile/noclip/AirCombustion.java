@@ -37,7 +37,7 @@ public class AirCombustion extends DamagingWarmupEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             ParticleHandler.particleOutburst(this.level(), 20, this.getX(), this.getY(0.5f), this.getZ(), ParticleTypes.FLAME, new Vec3(15 ,15 ,15), 1f);
         }
     }

@@ -21,8 +21,8 @@ public record UltraHeavy(int postureLossPostHit, int hasteDuration, int hasteAmp
     @Override
     public void postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         PostureData.addPostureLoss(target, this.postureLossPostHit);
-        if (ConfigConstructor.ultra_heavy_haste_when_strength && attacker.hasEffect(MobEffects.DAMAGE_BOOST)) {
-            attacker.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, this.hasteDuration, this.hasteAmp));
+        if (ConfigConstructor.ultra_heavy_haste_when_strength && attacker.hasEffect(MobEffects.STRENGTH)) {
+            attacker.addEffect(new MobEffectInstance(MobEffects.HASTE, this.hasteDuration, this.hasteAmp));
         }
     }
 

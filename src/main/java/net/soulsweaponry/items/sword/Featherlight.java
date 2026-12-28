@@ -21,7 +21,7 @@ public class Featherlight extends UltraHeavyWeapon {
 
     private static final MobEffectInstance[] CALCULATED_FALL_EFFECTS = new MobEffectInstance[] {
             new MobEffectInstance(EffectRegistry.BLIGHT, 200, 4),
-            new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2)
+            new MobEffectInstance(MobEffects.SLOWNESS, 80, 2)
     };
     private static final DetonateGroundAttributes ATTRIBUTES = new DetonateGroundAttributes(
             ConfigConstructor.featherlight_calculated_fall_base_radius,

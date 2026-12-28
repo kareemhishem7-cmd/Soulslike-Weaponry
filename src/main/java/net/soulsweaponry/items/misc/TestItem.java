@@ -73,7 +73,7 @@ public class TestItem extends Item {
     private static final int DENSITY = 8; // particles per block
 
     private void spawnChainLightning(ServerLevel world, Vec3 start, Vec3 end) {
-        RandomSource rand = world.random;
+        RandomSource rand = world.getRandom();
         List<Vec3> points = new ArrayList<>();
         points.add(start);
 
@@ -188,7 +188,7 @@ public class TestItem extends Item {
             double h = 1.25 * (double)(i + 1);
             this.conjureFangs(world, user, user.getX() + (double)MathHelper.cos(f) * h, user.getZ() + (double)MathHelper.sin(f) * h, d, e, f, i);
         }*/
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
 
             // This will make an X shape of two half circles where the user is facing (only rotates Y axis)
             /*

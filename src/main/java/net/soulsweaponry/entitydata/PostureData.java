@@ -15,7 +15,7 @@ public class PostureData {
     public static final String MAX_POSTURE_ID = "max_posture";
 
     public static void addPostureLoss(LivingEntity entity, int amount) {
-        if (!EntityPosture.isPostureDisabled(entity) && !entity.isDeadOrDying() && !entity.level().isClientSide) {
+        if (!EntityPosture.isPostureDisabled(entity) && !entity.isDeadOrDying() && !entity.level().isClientSide()) {
             if (amount > 0) {
                 amount = EntityPosture.getPostureLoss(entity, amount);
             }

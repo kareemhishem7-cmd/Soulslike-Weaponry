@@ -28,8 +28,8 @@ public class StatusEffectTagProvider extends FabricTagsProvider<MobEffect> {
                 .add(EffectRegistry.DECAY.value())
                 .add(EffectRegistry.BLIGHT.value())
                 .add(MobEffects.WITHER.value())
-                .add(MobEffects.MOVEMENT_SLOWDOWN.value())
-                .add(MobEffects.DIG_SLOWDOWN.value())
+                .add(MobEffects.SLOWNESS.value())
+                .add(MobEffects.MINING_FATIGUE.value())
                 .add(MobEffects.WEAKNESS.value())
                 .add(MobEffects.POISON.value());
     }

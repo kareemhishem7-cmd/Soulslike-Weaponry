@@ -135,7 +135,7 @@ public class NightShadeGoal extends Goal {
             this.boss.getMoveControl().setWantedPosition(pos.getX() + 2.5f, pos.getY() + 2f, pos.getZ() + .5f, 3.0D);
             if (this.attackStatus == 9 || this.attackStatus == 16) {
                 this.boss.level().playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1f, 1f);
-                if (!this.boss.level().isClientSide) {
+                if (!this.boss.level().isClientSide()) {
                     for (int i = 0; i < 3; i++) {
                         for (int j = -10; j <= 10; j++) {
                             ParticleHandler.singleParticle(this.boss.level(), ParticleTypes.GLOW, pos.getX(), pos.getY() + 0.3f + (float) i / 1.5f, pos.getZ() + (float) j / 10f, 0, 0, 0);
@@ -145,7 +145,7 @@ public class NightShadeGoal extends Goal {
                 for (Entity entity : this.boss.level().getEntities(this.boss, new AABB(pos).inflate(2D))) {
                     if (entity instanceof LivingEntity living) {
                         this.damageTarget(living, 20f);
-                        living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3));
+                        living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 3));
                     }
                 }
             }
@@ -187,7 +187,7 @@ public class NightShadeGoal extends Goal {
             if (attackStatus > 10) {
                 this.boss.getMoveControl().setWantedPosition(pos.getX(), pos.getY(), pos.getZ(), 4.0D);
                 if (attackStatus == 16) {
-                    if (!this.boss.level().isClientSide) {
+                    if (!this.boss.level().isClientSide()) {
                         HashMap<ParticleOptions, Vec3> map = new HashMap<>();
                         map.put(ParticleTypes.LARGE_SMOKE, new Vec3(1, 1, 1));
                         map.put(ParticleTypes.SOUL_FIRE_FLAME, new Vec3(1, 1, 1));

@@ -72,9 +72,9 @@ public class FlipEffects implements IAbility {
     }
 
     static {
-        FLIPPABLE_EFFECTS.put(MobEffects.MOVEMENT_SLOWDOWN, MobEffects.MOVEMENT_SPEED);
-        FLIPPABLE_EFFECTS.put(MobEffects.DIG_SLOWDOWN, MobEffects.DIG_SPEED);
-        FLIPPABLE_EFFECTS.put(MobEffects.WEAKNESS, MobEffects.DAMAGE_BOOST);
+        FLIPPABLE_EFFECTS.put(MobEffects.SLOWNESS, MobEffects.SPEED);
+        FLIPPABLE_EFFECTS.put(MobEffects.MINING_FATIGUE, MobEffects.HASTE);
+        FLIPPABLE_EFFECTS.put(MobEffects.WEAKNESS, MobEffects.STRENGTH);
         FLIPPABLE_EFFECTS.put(MobEffects.BLINDNESS, MobEffects.NIGHT_VISION);
         FLIPPABLE_EFFECTS.put(MobEffects.HUNGER, MobEffects.SATURATION);
         FLIPPABLE_EFFECTS.put(MobEffects.LEVITATION, MobEffects.SLOW_FALLING);

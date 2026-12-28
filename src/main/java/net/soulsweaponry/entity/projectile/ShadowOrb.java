@@ -70,7 +70,7 @@ public class ShadowOrb extends Fireball implements GeoEntity {
     @Override
     protected void onHit(HitResult hitResult) {
         super.onHit(hitResult);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             ParticleHandler.particleSphereList(this.level(), 10, this.getX(), this.getY(), this.getZ(), ParticleEvents.DARK_EXPLOSION_LIST, 0.2f);
             this.discard();
         }

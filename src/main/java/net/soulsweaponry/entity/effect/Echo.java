@@ -29,7 +29,7 @@ public class Echo extends MobEffect {
         entity.level().playSound(null, entity.blockPosition(), SoundEvents.SCULK_SHRIEKER_BREAK, SoundSource.HOSTILE, 5f, 2f);
         entity.level().playSound(null, entity.blockPosition(), SoundEvents.SCULK_SHRIEKER_BREAK, SoundSource.HOSTILE, 5f, 1f);
         entity.level().playSound(null, entity.blockPosition(), SoundEvents.GHAST_DEATH, SoundSource.HOSTILE, 1f, 2f);
-        if (!entity.level().isClientSide) {
+        if (!entity.level().isClientSide()) {
             ParticleHandler.particleOutburst(entity.level(), 20, entity.getRandomX(0.5f), entity.getY(0.5f), entity.getRandomZ(0.5f), ParticleRegistry.ECHO_SMOKE, new Vec3(1, 1, 1), 0.5f);
             ParticleHandler.singleParticle(entity.level(), ParticleRegistry.ECHO_SWEEP_ATTACK, entity.getRandomX(0.5f), entity.getY(0.5f), entity.getRandomZ(0.5f), 0, 0, 0);
             ParticleHandler.singleParticle(entity.level(), ParticleRegistry.ECHO_SWEEP_ATTACK, entity.getRandomX(0.5f), entity.getY(0.5f), entity.getRandomZ(0.5f), 0, 0, 0);

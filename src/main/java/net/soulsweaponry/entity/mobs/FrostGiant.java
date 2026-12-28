@@ -123,7 +123,7 @@ public class FrostGiant extends Remnant implements GeoEntity, IAnimatedDeath {
         this.deathTicks++;
         if (this.deathTicks >= this.getTicksUntilDeath() && !this.level().isClientSide()) {
             this.level().broadcastEntityEvent(this, EntityEvent.POOF);
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 ParticleHandler.particleSphere(this.level(), 600, this.getX(), this.getY() + .5f, this.getZ(), ParticleEvents.ICE_PARTICLE, 1f);
             }
             this.level().playSound(null, this.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1f, 1f);
@@ -262,14 +262,14 @@ public class FrostGiant extends Remnant implements GeoEntity, IAnimatedDeath {
                 }
                 if (this.mob.isSmashing()) {
                     this.attackStatus++;
-                    this.mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 2, 20));
+                    this.mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 2, 20));
                     if (this.attackStatus == 32) {
                         for (Entity entity : this.mob.level().getEntities(this.mob, this.mob.getBoundingBox().inflate(3.5D))) {
                             if (entity instanceof LivingEntity living && !this.isOwner(living)) {
                                 if (this.mob.doHurtTarget(living)) living.addEffect(new MobEffectInstance(EffectRegistry.FREEZING, 60, 0));
                             }
                         }
-                        if (!this.mob.level().isClientSide) {
+                        if (!this.mob.level().isClientSide()) {
                             ParticleHandler.particleOutburstMap(mob.level(), 150, mob.getX(), mob.getY(), mob.getZ(), ParticleEvents.ICE_SMASH_MAP, 1f);
                         }
                         this.mob.level().playSound(null, this.mob.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1f, 1f);

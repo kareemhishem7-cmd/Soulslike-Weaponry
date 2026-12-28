@@ -28,7 +28,7 @@ public class Kirkhammmer extends TrickWeapon {
             Map.of(ParticleRegistry.BLACK_FLAME, new Vec3(1, 6, 1)),
             (target, user, fallDistance) -> {
                 int posture = (int) (ConfigConstructor.kirkhammer_calculated_fall_base_posture_loss + ConfigConstructor.kirkhammer_calculated_fall_height_increase_posture_loss_modifier * fallDistance);
-                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 1));
+                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 1));
                 PostureData.addPostureLoss(target, posture);
             },
             (user, fallDistance, stack) -> {}

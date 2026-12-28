@@ -88,7 +88,7 @@ public class NightsEdge extends PathfinderMob implements TraceableEntity, GeoEnt
     @Override
     public void tick() {
         super.tick();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.setWarmup(this.getWarmup() - 1);
             if (this.getWarmup() < 0) {
                 this.setEmerge(true);

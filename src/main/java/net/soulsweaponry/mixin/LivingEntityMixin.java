@@ -191,7 +191,7 @@ public class LivingEntityMixin {
     @Inject(method = "onDismounted", at = @At("HEAD"))
     public void interceptDismount(Entity entity, CallbackInfo info) {
         LivingEntity thisEntity = ((LivingEntity)(Object)this);
-        if (!thisEntity.level().isClientSide && entity instanceof LivingEntity target && thisEntity instanceof Player player) {
+        if (!thisEntity.level().isClientSide() && entity instanceof LivingEntity target && thisEntity instanceof Player player) {
             if (UmbralTrespassData.shouldDamageRiding(player)) {
                 float damage = UmbralTrespassData.getAbilityDamage(player);
                 float healMod = UmbralTrespassData.getHealModifier(player);
@@ -205,7 +205,7 @@ public class LivingEntityMixin {
                 player.removeEffect(EffectRegistry.GHOSTLY);
                 target.hurt(player.level().damageSources().mobAttack(player), damage);
                 UmbralTrespassData.setShouldDamageRiding(player, false);
-                if (!player.level().isClientSide && player.blockPosition() != null) {
+                if (!player.level().isClientSide() && player.blockPosition() != null) {
                     player.level().playSound(null, player.blockPosition(), SoundRegistry.SLICE_TARGET_EVENT, SoundSource.PLAYERS, 0.8f, 1f);
                     ParticleHandler.particleOutburstMap(player.level(), 150, player.getX(), player.getEyeY(), player.getZ(), ParticleEvents.SOUL_FLAME_SMALL_OUTBURST_MAP, 1f);
                 }

@@ -71,7 +71,7 @@ public class CrimsonObsidian extends BaseEntityBlock {
 
     @Override
     public void stepOn(Level world, BlockPos pos, BlockState state, Entity entity) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             CrimsonObsidianBlockEntity blockEntity = (CrimsonObsidianBlockEntity) world.getBlockEntity(pos);
             if (blockEntity != null && !entity.getType().is(ModTags.Entities.SKELETONS) && entity.hurt(world.damageSources().hotFloor(), 1.0F)) {
                 blockEntity.increaseBloodCount();
@@ -81,7 +81,7 @@ public class CrimsonObsidian extends BaseEntityBlock {
 
     @Override
     public void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             BlockPos blockPos = getCauldronPos(world, pos, FluidRegistry.PURIFIED_BLOOD_CAULDRON);
             if (blockPos != null) {
                 CrimsonObsidianBlockEntity blockEntity = (CrimsonObsidianBlockEntity) world.getBlockEntity(pos);
@@ -112,7 +112,7 @@ public class CrimsonObsidian extends BaseEntityBlock {
                 double d = direction.getStepX() == 0 ? random.nextDouble() : 0.5D + (double)direction.getStepX() * 0.6D;
                 double e = direction.getStepY() == 0 ? random.nextDouble() : 0.5D + (double)direction.getStepY() * 0.6D;
                 double f = direction.getStepZ() == 0 ? random.nextDouble() : 0.5D + (double)direction.getStepZ() * 0.6D;
-                if (world.isClientSide) {
+                if (world.isClientSide()) {
                     world.addParticle(ParticleTypes.FALLING_LAVA, (double)pos.getX() + d, (double)pos.getY() + e, (double)pos.getZ() + f, 0.0D, 0.0D, 0.0D);
                 } else {
                     ParticleHandler.singleParticle(world, ParticleTypes.FALLING_LAVA, (double)pos.getX() + d, (double)pos.getY() + e, (double)pos.getZ() + f, 0.0D, 0.0D, 0.0D);

@@ -64,7 +64,7 @@ public abstract class BossEntity extends Monster implements IAnimatedDeath {
     }
     //TODO stop music if players are far enough away & stop minecraft music if playing
     public void tryToPlayBossMusic() {
-        if (this.hasBossMusic() && !this.level().isClientSide && !playingMusic) {
+        if (this.hasBossMusic() && !this.level().isClientSide() && !playingMusic) {
             this.level().playSound(null, this.blockPosition(), this.getBossMusic(), SoundSource.MUSIC, 1f, 1f);
             this.playingMusic = true;
         }

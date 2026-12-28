@@ -63,7 +63,7 @@ public class GrowingFireball extends UntargetableFireball implements GeoEntity {
     public void tick() {
         super.tick();
         float radius = this.getRadius();
-        if (level().isClientSide && this.random.nextBoolean()) {
+        if (level().isClientSide() && this.random.nextBoolean()) {
             int points = Mth.floor(this.getRadius() * 4f);
             AreaEffectSphere.randomParticleBox(this.level(), this.getX(), this.getY() + this.getRadius()/2, this.getZ(), points, this.getRadius() * 0.5f, ParticleTypes.FLAME, this.random);
         }
@@ -76,7 +76,7 @@ public class GrowingFireball extends UntargetableFireball implements GeoEntity {
             this.setRadius(radius);
         }
         Entity target;
-        if (!this.level().isClientSide && this.tickCount >= this.getMaxAge() && !this.hasChangedCourse && (target = this.getSavedTarget((ServerLevel) this.level())) != null) {
+        if (!this.level().isClientSide() && this.tickCount >= this.getMaxAge() && !this.hasChangedCourse && (target = this.getSavedTarget((ServerLevel) this.level())) != null) {
             double f = target.getX() - this.getX();
             double g = target.getY(0.5) - (this.getY(0.5D));
             double h = target.getZ() - this.getZ();
@@ -86,7 +86,7 @@ public class GrowingFireball extends UntargetableFireball implements GeoEntity {
         if (this.tickCount >= this.getMaxAge() * 3) {
             this.detonate();
         }
-        if (!(this.getOwner() instanceof DayStalker) && !this.level().isClientSide) {
+        if (!(this.getOwner() instanceof DayStalker) && !this.level().isClientSide()) {
             for (Entity entity : this.level().getEntities(this, this.getBoundingBox())) {
                 if (!this.ownedBy(entity) && entity instanceof LivingEntity) {
                     this.detonate();
@@ -110,7 +110,7 @@ public class GrowingFireball extends UntargetableFireball implements GeoEntity {
         if (type == HitResult.Type.ENTITY) {
             if (((EntityHitResult) hitResult).getEntity() instanceof Player player) {
                 if (ParryData.successfulParry(player, false, this.damageSources().explosion(this, this.getOwner()))) {
-                    if (!this.level().isClientSide) {
+                    if (!this.level().isClientSide()) {
                         Vec3 vec3d = player.getLookAngle();
                         this.setDeltaMovement(vec3d);
                         this.assignDirectionalMovement(vec3d, 0.1);
@@ -131,7 +131,7 @@ public class GrowingFireball extends UntargetableFireball implements GeoEntity {
     }
 
     private void detonate() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             boolean bl = this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
             this.level().explode(this, this.getX(), this.getY(), this.getZ(), this.getExplosionPower(), bl, Level.ExplosionInteraction.MOB);
             this.discard();
@@ -146,7 +146,7 @@ public class GrowingFireball extends UntargetableFireball implements GeoEntity {
     }
 
     public void setRadius(float radius) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.getEntityData().set(RADIUS, Mth.clamp(radius, 0.0F, 32.0F));
         }
     }

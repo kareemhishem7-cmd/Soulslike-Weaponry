@@ -61,7 +61,7 @@ public class WitheredFlower extends WitherRoseBlock implements Withered {
 
     @Override
     public void entityInside(BlockState state, Level world, BlockPos pos, Entity entity) {
-        if (world.isClientSide || world.getDifficulty() == Difficulty.PEACEFUL) {
+        if (world.isClientSide() || world.getDifficulty() == Difficulty.PEACEFUL) {
             return;
         }
         if (entity instanceof LivingEntity) {

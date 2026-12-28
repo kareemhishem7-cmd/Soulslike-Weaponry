@@ -111,7 +111,7 @@ public class ChaosMonarchGoal extends Goal {
                     case TELEPORT -> {
                         this.attackStatus++;
                         if (this.attackStatus % 2 == 0 && this.attackStatus < 10) {
-                            if (!this.boss.level().isClientSide){
+                            if (!this.boss.level().isClientSide()){
                                 ParticleHandler.particleSphere(this.boss.level(), 1000, this.boss.getX(), this.boss.getY(), this.boss.getZ(), ParticleTypes.PORTAL, 6f);
                             }
                         }
@@ -121,7 +121,7 @@ public class ChaosMonarchGoal extends Goal {
                             if (!bl) {
                                 this.explode();
                             } else {
-                                if (!this.boss.level().isClientSide) {
+                                if (!this.boss.level().isClientSide()) {
                                     ParticleHandler.particleSphereList(this.boss.level(), 1000, this.boss.getX(), this.boss.getY(), this.boss.getZ(), 1f, ParticleTypes.DRAGON_BREATH, ParticleTypes.DRAGON_BREATH);
                                 }
                             }
@@ -195,7 +195,7 @@ public class ChaosMonarchGoal extends Goal {
             case BONK -> {
                 this.generateHitbox(blockPos, 2, 30f);
                 this.boss.level().playSound(null, blockPos, SoundEvents.WITHER_BREAK_BLOCK, SoundSource.HOSTILE, 1f, 1f);
-                if (!this.boss.level().isClientSide) {
+                if (!this.boss.level().isClientSide()) {
                     ParticleHandler.particleSphereList(this.boss.level(), 100, blockPos.getX(), blockPos.getY(), blockPos.getZ(), ParticleEvents.DARK_EXPLOSION_LIST, 0.3f);
                 }
             }
@@ -370,7 +370,7 @@ public class ChaosMonarchGoal extends Goal {
             }
         }
 
-        if (!this.boss.level().isClientSide) {
+        if (!this.boss.level().isClientSide()) {
             ParticleHandler.particleSphereList(this.boss.level(), 1000, this.boss.getX(), this.boss.getY(), this.boss.getZ(), 1f, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.LARGE_SMOKE);
         }
     }

@@ -20,7 +20,7 @@ public class ChainLightningHandler {
     private static final int DENSITY = 8; // particles per block
 
     public static void spawnChainLightning(Level world, Vector3f start0, Vector3f end0) {
-        RandomSource rand = world.random;
+        RandomSource rand = world.getRandom();
         // work on copies only
         Vector3f start = new Vector3f(start0);
         Vector3f end   = new Vector3f(end0);

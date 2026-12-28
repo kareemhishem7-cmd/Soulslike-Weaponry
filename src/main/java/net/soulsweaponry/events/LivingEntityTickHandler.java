@@ -36,7 +36,7 @@ public class LivingEntityTickHandler implements LivingEntityTickCallback {
         if (!EntityFrost.isFrostBuildupDisabled(entity) && frost >= EntityFrost.getMaxFrostBuildup(entity) && !frostCoolingDown) {
             EntityFrost.triggerFrost(entity);
         }
-        if (!entity.level().isClientSide) {
+        if (!entity.level().isClientSide()) {
             if (entity.tickCount % ((int) ConfigConstructor.posture_loss_reduction_interval) == 0 && posture > 0) {
                 PostureData.reducePosture(entity, (int) ConfigConstructor.posture_loss_reduction_amount);
             }

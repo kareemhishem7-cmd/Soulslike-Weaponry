@@ -54,7 +54,7 @@ public class HeapOfRawIron extends UltraHeavyWeapon {
                                 + ConfigConstructor.heap_of_raw_iron_rage_bloodthristy_bonus_duration_per_lvl * lvl),
                         (int) (ConfigConstructor.heap_of_raw_iron_rage_bloodthristy_amp
                                 + ConfigConstructor.heap_of_raw_iron_rage_bloodthristy_bonus_amp_per_lvl * lvl)));
-                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST,
+                player.addEffect(new MobEffectInstance(MobEffects.STRENGTH,
                         (int) (ConfigConstructor.heap_of_raw_iron_rage_strenth_duration
                                 + ConfigConstructor.heap_of_raw_iron_rage_strenth_bonus_duration_per_lvl * lvl),
                         (int) (ConfigConstructor.heap_of_raw_iron_rage_strenth_amp

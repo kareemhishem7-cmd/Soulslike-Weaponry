@@ -32,9 +32,9 @@ public class ItemRegistry {
 
     public static final FoodProperties DEMON_HEART_EDIBLE = new FoodProperties.Builder()
             .nutrition(4).saturationModifier(6f).alwaysEdible()
-            .effect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 150, 0), 1)
+            .effect(new MobEffectInstance(MobEffects.STRENGTH, 150, 0), 1)
             .effect(new MobEffectInstance(EffectRegistry.BLOODTHIRSTY, 150, 0), 10)
-            .effect(new MobEffectInstance(MobEffects.CONFUSION, 400, 0), 1).build();
+            .effect(new MobEffectInstance(MobEffects.NAUSEA, 400, 0), 1).build();
 
     public static final LoreItem LORD_SOUL_RED = new LoreItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant(), 4);
     public static final LoreItem LORD_SOUL_DARK = new LoreItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant(), 3);

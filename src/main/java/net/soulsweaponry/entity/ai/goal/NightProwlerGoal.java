@@ -163,7 +163,7 @@ public class NightProwlerGoal extends MeleeAttackGoal {
             return;
         }
         if (this.boss.isInitiatingPhaseTwo()) {
-            this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 255));
+            this.boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 255));
             return;
         }
         this.attackCooldown = Math.max(this.attackCooldown - 1, 0);
@@ -308,7 +308,7 @@ public class NightProwlerGoal extends MeleeAttackGoal {
     }
 
     private float getModifiedDamage(float damage) {
-        return (damage + this.bonusDmg) * BossConfig.night_prowler_damage_modifier * (this.boss.isEmpowered() ? 1.25f : 1) * (this.boss.hasEffect(MobEffects.DAMAGE_BOOST) ? 1.25f : 1);
+        return (damage + this.bonusDmg) * BossConfig.night_prowler_damage_modifier * (this.boss.isEmpowered() ? 1.25f : 1) * (this.boss.hasEffect(MobEffects.STRENGTH) ? 1.25f : 1);
     }
 
     private boolean damageTarget(LivingEntity target, float damage) {
@@ -317,7 +317,7 @@ public class NightProwlerGoal extends MeleeAttackGoal {
         }
         if (target.hurt(this.boss.level().damageSources().mobAttack(this.boss), this.getModifiedDamage(damage))) {
             if (this.boss.isEmpowered()) {
-                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
+                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 0));
                 if (target.isDeadOrDying()) {
                     this.boss.heal(target.getMaxHealth());
                 }
@@ -373,7 +373,7 @@ public class NightProwlerGoal extends MeleeAttackGoal {
             }
         }
         DayStalker partner;
-        if (this.boss.isFlying() && this.attackStatus == stopFlying && !this.boss.level().isClientSide && (partner = this.boss.getPartner((ServerLevel) this.boss.level())) != null) {
+        if (this.boss.isFlying() && this.attackStatus == stopFlying && !this.boss.level().isClientSide() && (partner = this.boss.getPartner((ServerLevel) this.boss.level())) != null) {
             this.boss.setFlying(false);
             partner.setFlying(true);
             partner.flightTimer = (int) BossConfig.duo_fight_time_before_switch;
@@ -461,7 +461,7 @@ public class NightProwlerGoal extends MeleeAttackGoal {
         if (bl1 && this.attackStatus % 3 == 0) {
             this.boss.playSound(SoundRegistry.SCYTHE_SWIPE, 1f, (float)this.boss.getRandom().nextIntBetweenInclusive(6, 10)/10f);
         }
-        if (!this.boss.level().isClientSide && this.attackStatus == trigger) {
+        if (!this.boss.level().isClientSide() && this.attackStatus == trigger) {
             DayStalker partner = phase2 ? null : this.boss.getPartner((ServerLevel) this.boss.level());
             BlockPos start = partner == null || partner.isFlying() ? this.boss.blockPosition() : partner.blockPosition();
             int amount = phase2 ? 4 : 8;
@@ -719,8 +719,8 @@ public class NightProwlerGoal extends MeleeAttackGoal {
         this.boss.getNavigation().stop();
         if (this.attackStatus == 24) {
             this.boss.playSound(SoundRegistry.DARKNESS_RISE, 1f, 1f);// TODO this sounds sucks
-            this.boss.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 300, 0));
-            this.boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 300, 1));
+            this.boss.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 300, 0));
+            this.boss.addEffect(new MobEffectInstance(MobEffects.SPEED, 300, 1));
             float yawRad = (float) Mth.atan2(
                     target.getZ() - this.boss.getZ(),
                     target.getX() - this.boss.getX()
@@ -955,7 +955,7 @@ public class NightProwlerGoal extends MeleeAttackGoal {
         public void tick() {
             super.tick();
             this.setPos(this.position());
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 for (int i = 0; i < 4; i++) {
                     logic.tick(this.level(), this.position());
                 }

@@ -55,7 +55,7 @@ public interface IDetonateGround {
         this.getDetonationAttributes().onTrigger().accept(user, fallDistance, stack);
         world.playSound(null, user.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1f, 1f);
         float pDistance = fallDistance >= 25 ? fallDistance/25 : 1;
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             ParticleHandler.particleOutburstMap(world, Mth.floor(200 * pDistance), user.getX(), user.getY(), user.getZ(), ParticleEvents.BASE_GRAND_SKYFALL_MAP, pDistance);
             for (ParticleOptions particle : this.getDetonationAttributes().particles().keySet()) {
                 ParticleHandler.particleOutburst(world, Mth.floor(200 * pDistance), user.getX(), user.getY(), user.getZ(), particle, this.getDetonationAttributes().particles().get(particle), pDistance);
