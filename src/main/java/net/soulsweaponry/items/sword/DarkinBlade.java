@@ -3,7 +3,7 @@ package net.soulsweaponry.items.sword;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.client.renderer.item.DarkinBladeRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
@@ -58,7 +58,7 @@ public class DarkinBlade extends UltraHeavyWeapon implements GeoItem {
             (int) ConfigConstructor.darkin_blade_omnivamp_reduced_cooldown_per_level
     );
 
-    public DarkinBlade(Tier toolMaterial, Properties settings) {
+    public DarkinBlade(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.darkin_blade_damage, ConfigConstructor.darkin_blade_attack_speed, settings, (int) ConfigConstructor.darkin_blade_posture_loss, ATTRIBUTES);
         this.addAbility(SWORD_LEAP, OMNIVAMP);
     }

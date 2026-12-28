@@ -2,7 +2,7 @@ package net.soulsweaponry.items.sword;
 
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.client.renderer.item.EmpoweredDawnbreakerRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
@@ -63,7 +63,7 @@ public class EmpoweredDawnbreaker extends ModdedSword implements GeoItem {
             (int) ConfigConstructor.empowered_dawnbreaker_chaos_storm_reduced_cooldown_per_level
     );
 
-    public EmpoweredDawnbreaker(Tier toolMaterial, Properties settings) {
+    public EmpoweredDawnbreaker(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.empowered_dawnbreaker_damage, ConfigConstructor.empowered_dawnbreaker_attack_speed, settings);
         this.addAbility(BLAZING_BLADE, VEIL_OF_FIRE_ABILITY, CHAOS_STORM);
     }

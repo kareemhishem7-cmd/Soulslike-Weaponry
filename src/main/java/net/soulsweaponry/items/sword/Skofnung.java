@@ -4,7 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.posthit.BasicPostHitAbility;
@@ -42,7 +42,7 @@ public class Skofnung extends ModdedSword {
             (int) ConfigConstructor.skofnung_sharpened_max_empowered_strikes
     );
 
-    public Skofnung(Tier toolMaterial, Properties settings) {
+    public Skofnung(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.skofnung_damage, ConfigConstructor.skofnung_attack_speed, settings);
         this.addAbility(DISABLE_HEAL, SHARPENED);
     }

@@ -3,7 +3,7 @@ package net.soulsweaponry.items.scythe;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.client.renderer.item.SoulReaperRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.SoulHarvestingItem;
@@ -42,7 +42,7 @@ public class SoulReaper extends SoulHarvestingItem implements GeoItem {
         THRESHOLDS.put(30, EntityRegistry.SOULMASS);
     }
 
-    public SoulReaper(Tier toolMaterial, Properties settings) {
+    public SoulReaper(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.soul_reaper_damage, ConfigConstructor.soul_reaper_attack_speed, settings);
         this.addAbility(SOUL_RELEASE);
     }

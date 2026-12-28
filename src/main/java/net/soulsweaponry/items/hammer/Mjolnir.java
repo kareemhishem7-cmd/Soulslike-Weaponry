@@ -2,7 +2,7 @@ package net.soulsweaponry.items.hammer;
 
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.client.renderer.item.MjolnirItemRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
@@ -47,7 +47,7 @@ public class Mjolnir extends ModdedSword implements GeoItem {
             (int) ConfigConstructor.mjolnir_lightning_smash_reduced_cooldown_per_level
     );
 
-    public Mjolnir(Tier toolMaterial, Properties settings) {
+    public Mjolnir(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.mjolnir_damage, ConfigConstructor.mjolnir_attack_speed, settings);
         this.addAbility(RAIN_BOOSTS_STATS, RIPTIDE, THROW_MJOLNIR, LIGHTNING_CALL);
     }

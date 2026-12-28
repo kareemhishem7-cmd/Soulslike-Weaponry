@@ -2,7 +2,7 @@ package net.soulsweaponry.items.spear;
 
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.client.renderer.item.DraupnirSpearItemRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
@@ -54,7 +54,7 @@ public class DraupnirSpear extends ModdedSword implements GeoItem {
             (int) ConfigConstructor.draupnir_spear_explode_spears_reduced_cooldown_per_level
     );
 
-    public DraupnirSpear(Tier toolMaterial, Properties settings) {
+    public DraupnirSpear(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.draupnir_spear_damage, ConfigConstructor.draupnir_spear_attack_speed, settings);
         this.addAbility(THROW_DRAUPNIR_SPEAR, SUMMON_DRAUPNIR_SPEARS, EXPLODE_SAVED_ENTITIES);
     }

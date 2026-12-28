@@ -1,7 +1,6 @@
 package net.soulsweaponry.client.registry;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mrcrayfish.controllable.client.binding.ButtonBindings;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -122,9 +121,6 @@ public class KeyBindRegistry {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             boolean melee = client.options.keyAttack.isDown() && client.mouseHandler.isMouseGrabbed();
             boolean controller = false;
-            if (WeaponUtil.isModLoaded("controllable")) {
-                controller = ButtonBindings.ATTACK.isButtonDown();
-            }
             if (client.player == null) {
                 return;
             }

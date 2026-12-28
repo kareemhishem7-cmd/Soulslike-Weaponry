@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.UltraHeavyWeapon;
@@ -45,7 +45,7 @@ public class Featherlight extends UltraHeavyWeapon {
             Component.translatable("tooltip.soulsweapons.featherlight.1").withStyle(ChatFormatting.GRAY)
     ));
 
-    public Featherlight(Tier toolMaterial, Properties settings) {
+    public Featherlight(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.featherlight_damage, ConfigConstructor.disable_use_featherlight ?
                 1f : ConfigConstructor.featherlight_attack_speed, settings, (int) ConfigConstructor.featherlight_posture_loss, ATTRIBUTES);
         this.addAbility(LIGHT_WEAPON);

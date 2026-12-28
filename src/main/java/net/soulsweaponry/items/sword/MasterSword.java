@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.sword;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.bonusdamage.UndeadBonus;
@@ -20,7 +20,7 @@ public class MasterSword extends ModdedSword {
             ConfigConstructor.master_sword_projectile_bonus_damage_per_level
     );
 
-    public MasterSword(Tier toolMaterial, Properties settings) {
+    public MasterSword(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.master_sword_damage, ConfigConstructor.master_sword_attack_speed, settings);
         this.addAbility(UNDEAD_BONUS, FULL_HEALTH_NEEDED, SKYWARD_STRIKES);
     }

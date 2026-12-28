@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.sword;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.stoppedusing.ShootMoonlight;
@@ -16,7 +16,7 @@ public class PureMoonlightGreatsword extends ModdedSword {
             ConfigConstructor.pure_moonlight_greatsword_projectile_bonus_damage_per_level
     );
 
-    public PureMoonlightGreatsword(Tier toolMaterial, Properties settings) {
+    public PureMoonlightGreatsword(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.pure_moonlight_greatsword_damage, ConfigConstructor.pure_moonlight_greatsword_attack_speed, settings);
         this.addAbility(SHOOT_MOONLIGHT);
     }

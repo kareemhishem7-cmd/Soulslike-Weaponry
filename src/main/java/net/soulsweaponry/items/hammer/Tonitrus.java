@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.Level;
 import net.soulsweaponry.client.renderer.item.TonitrusRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
@@ -40,7 +40,7 @@ public class Tonitrus extends ModdedSword implements GeoItem {
             (int) ConfigConstructor.tonitrus_stormveil_effect_duration
     );
 
-    public Tonitrus(Tier toolMaterial, Properties settings) {
+    public Tonitrus(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.tonitrus_damage, ConfigConstructor.tonitrus_attack_speed, settings);
         SingletonGeoAnimatable.registerSyncedAnimatable(this);
         this.addAbility(STORMVEIL, STORMVEIL_SURGE, ElectricCherry.EFFECT_INSTANCE);

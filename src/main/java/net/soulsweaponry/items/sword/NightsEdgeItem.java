@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.sword;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.abilitykeybind.NightsEdgeAbility;
@@ -39,7 +39,7 @@ public class NightsEdgeItem extends ModdedSword {
             (int) ConfigConstructor.nights_edge_ability_reduced_cooldown_per_level
     );
 
-    public NightsEdgeItem(Tier toolMaterial, Properties settings) {
+    public NightsEdgeItem(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.nights_edge_weapon_damage, ConfigConstructor.nights_edge_weapon_attack_speed, settings);
         this.addAbility(BLIGHT, EDGE_OF_NIGHT);
     }

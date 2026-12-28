@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.axe;
 
 import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.items.abilities.IAbility;
 import net.soulsweaponry.items.abilities.IHasAbilities;
 
@@ -12,7 +12,7 @@ public abstract class ModdedAxe extends AxeItem implements IHasAbilities {
 
     protected final List<IAbility> abilities = new ArrayList<>();
 
-    public ModdedAxe(Tier toolMaterial, int attackDamage, float ingameAttackSpeed, Properties settings) {
+    public ModdedAxe(ToolMaterial toolMaterial, int attackDamage, float ingameAttackSpeed, Properties settings) {
         super(toolMaterial, settings.attributes(AxeItem.createAttributes(toolMaterial, attackDamage, - (4f - ingameAttackSpeed))));
     }
 

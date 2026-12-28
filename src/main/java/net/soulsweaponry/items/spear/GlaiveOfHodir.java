@@ -3,7 +3,7 @@ package net.soulsweaponry.items.spear;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.posthit.BladeDance;
@@ -40,7 +40,7 @@ public class GlaiveOfHodir extends ModdedSword {
             (int) ConfigConstructor.glaive_of_hodir_projectile_reduced_cooldown_per_level
     );
 
-    public GlaiveOfHodir(Tier toolMaterial, Properties settings) {
+    public GlaiveOfHodir(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.glaive_of_hodir_damage, ConfigConstructor.glaive_of_hodir_attack_speed, settings);
         this.addAbility(BLADE_DANCE, THROW_GHOST_GLAIVE);
     }

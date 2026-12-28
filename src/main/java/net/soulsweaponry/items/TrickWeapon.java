@@ -1,14 +1,14 @@
 package net.soulsweaponry.items;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.items.abilities.bonusdamage.UndeadBonus;
 
 public class TrickWeapon extends ModdedSword {
 
     private final boolean isDisabled;
 
-    public TrickWeapon(Tier toolMaterial, int damage, float attackSpeed, Properties settings, boolean isDisabled, float baseUndeadBonus, float undeadBonusPerLvl) {
+    public TrickWeapon(ToolMaterial toolMaterial, int damage, float attackSpeed, Properties settings, boolean isDisabled, float baseUndeadBonus, float undeadBonusPerLvl) {
         super(toolMaterial, damage, attackSpeed, settings);
         this.isDisabled = isDisabled;
         if (baseUndeadBonus > 0f) {
@@ -17,7 +17,7 @@ public class TrickWeapon extends ModdedSword {
         }
     }
 
-    public TrickWeapon(Tier toolMaterial, int damage, float attackSpeed, Properties settings, boolean isDisabled) {
+    public TrickWeapon(ToolMaterial toolMaterial, int damage, float attackSpeed, Properties settings, boolean isDisabled) {
         this(toolMaterial, damage, attackSpeed, settings, isDisabled, 0, 0);
     }
 

@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.abilitykeybind.BasicKeybindAbility;
@@ -50,7 +50,7 @@ public class DarkMoonGreatsword extends ModdedSword {
     );
     private static final FrostMoonNeeded FROST_MOON_NEEDED = new FrostMoonNeeded((int) ConfigConstructor.dark_moon_greatsword_item_upgrade_needed_to_remove_frost_moon_requirement);
 
-    public DarkMoonGreatsword(Tier toolMaterial, Properties settings) {
+    public DarkMoonGreatsword(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.dark_moon_greatsword_damage, ConfigConstructor.dark_moon_greatsword_attack_speed, settings);
         this.addAbility(PERMAFROST, GIVE_FROST_MOON, FROST_MOON_NEEDED, FROST_MOONLIGHT);
     }

@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.sword;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.bonusdamage.AffinityPotency;
@@ -66,7 +66,7 @@ public class NightlordsSword extends ModdedSword {
      *  - Attacking targets with either of these effects deals bonus damage
      *  - Switching to this weapon makes it deal bonus damage a few seconds
      */
-    public NightlordsSword(Tier toolMaterial, Properties settings) {
+    public NightlordsSword(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.sword_of_the_nightlord_damage, ConfigConstructor.sword_of_the_nightlord_attack_speed, settings);
         this.addAbility(AFFINITY_POTENCY, SWITCH_POST_HIT);
     }

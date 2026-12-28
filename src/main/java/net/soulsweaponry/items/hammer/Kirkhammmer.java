@@ -2,7 +2,7 @@ package net.soulsweaponry.items.hammer;
 
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.entitydata.PostureData;
@@ -36,7 +36,7 @@ public class Kirkhammmer extends TrickWeapon {
     private static final DetonateGroundAbility DETONATE_GROUND_ABILITY = new DetonateGroundAbility(ATTRIBUTES);
     private static final UltraHeavy HEAVY_WEAPON = new UltraHeavy((int) ConfigConstructor.kirkhammer_posture_loss, 200, 1);
 
-    public Kirkhammmer(Tier toolMaterial, Properties settings) {
+    public Kirkhammmer(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.kirkhammer_damage, ConfigConstructor.kirkhammer_attack_speed, settings, ConfigConstructor.disable_use_kirkhammer);
         this.addAbility(DETONATE_GROUND_ABILITY, HEAVY_WEAPON);
     }

@@ -7,7 +7,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.UltraHeavyWeapon;
@@ -70,7 +70,7 @@ public class HeapOfRawIron extends UltraHeavyWeapon {
             (int) ConfigConstructor.heap_of_raw_iron_rage_reduced_cooldown_per_level
     );
 
-    public HeapOfRawIron(Tier toolMaterial, Properties settings) {
+    public HeapOfRawIron(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.heap_of_raw_iron_damage, ConfigConstructor.heap_of_raw_iron_attack_speed, settings, (int) ConfigConstructor.heap_of_raw_iron_posture_loss, ATTRIBUTES);
         this.addAbility(DRAGON_BONUS, RAGE);
     }

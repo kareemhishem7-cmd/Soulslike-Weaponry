@@ -7,7 +7,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.Level;
 import net.soulsweaponry.client.renderer.item.BloodlustRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
@@ -42,7 +42,7 @@ public class Bloodlust extends ModdedSword implements GeoItem {
             new MobEffectInstance(MobEffects.DAMAGE_BOOST, (int) ConfigConstructor.bloodlust_bloodloss_in_vicinity_gives_strength_duration, (int) ConfigConstructor.bloodlust_bloodloss_in_vicinity_gives_strength_amp)
     );
 
-    public Bloodlust(Tier toolMaterial, Properties settings) {
+    public Bloodlust(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.bloodlust_damage, ConfigConstructor.bloodlust_attack_speed, settings);
         SingletonGeoAnimatable.registerSyncedAnimatable(this);
         this.addAbility(BLOODLUST_ABILITY, BLEED, BLOODLOSS_IN_VICINITY);

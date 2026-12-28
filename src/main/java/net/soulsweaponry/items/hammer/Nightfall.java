@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.client.renderer.item.NightfallRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
@@ -62,7 +62,7 @@ public class Nightfall extends UltraHeavyWeapon implements GeoItem {
             (int) ConfigConstructor.nightfall_summoned_allies_cap, "NightfallSummons"
     );
 
-    public Nightfall(Tier toolMaterial, Properties settings) {
+    public Nightfall(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.nightfall_damage, ConfigConstructor.nightfall_attack_speed, settings, (int) ConfigConstructor.nightfall_posture_loss, ATTRIBUTES);
         this.addAbility(OBLITERATE, UNBREAKABLE, SUMMON_REMNANT);
     }

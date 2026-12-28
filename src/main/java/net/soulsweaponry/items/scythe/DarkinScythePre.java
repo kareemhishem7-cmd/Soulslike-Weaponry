@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.scythe;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.targetdeath.SoulHarvestTransform;
@@ -16,7 +16,7 @@ public class DarkinScythePre extends ModdedSword {
             ConfigConstructor.darkin_scythe_bonus_damage
     );
 
-    public DarkinScythePre(Tier toolMaterial, Properties settings) {
+    public DarkinScythePre(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.darkin_scythe_damage, ConfigConstructor.darkin_scythe_attack_speed, settings);
         this.addAbility(SOUL_HARVEST_TRANSFORM);
     }

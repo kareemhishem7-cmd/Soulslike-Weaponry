@@ -54,6 +54,14 @@ public class ModTags {
         public static final TagKey<Item> TRICK_WEAPONS = createTag("trick_weapons");
         public static final TagKey<Item> GUNS = createTag("guns");
         public static final TagKey<Item> LOST_SOUL_REPAIR = createTag("lost_soul_items_repair_ingredients");
+        public static final TagKey<Item> IRON_BLOCK_REPAIR = createTag("iron_block_repair_ingredients");
+        public static final TagKey<Item> MOONSTONE_OR_VERGLAS_REPAIR = createTag("moonstone_or_verglas_repair_ingredients");
+        public static final TagKey<Item> CRIMSON_INGOT_REPAIR = createTag("crimson_ingot_repair_ingredients");
+        public static final TagKey<Item> ECHO_SHARD_REPAIR = createTag("echo_shard_repair_ingredients");
+        public static final TagKey<Item> CHAOS_ARMOR_REPAIR = createTag("chaos_armor_repair_ingredients");
+        public static final TagKey<Item> WITHERED_ARMOR_REPAIR = createTag("withered_armor_repair_ingredients");
+        public static final TagKey<Item> MOONSTONE_REPAIR = createTag("moonstone_repair_ingredients");
+        public static final TagKey<Item> SOUL_INGOT_REPAIR = createTag("soul_ingot_repair_ingredients");
         public static final TagKey<Item> DRAGONBANE_MATERIAL = createTag("dragonbane_material");
         public static final TagKey<Item> GUN_ENCHANTABLE = createTag("enchantable/gun");
         public static final TagKey<Item> HEAVY_WEAPONS = createTag("heavy_weapons");

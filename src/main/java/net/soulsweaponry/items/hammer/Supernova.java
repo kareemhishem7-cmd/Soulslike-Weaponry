@@ -5,7 +5,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.config.ConfigConstructor;
@@ -61,7 +61,7 @@ public class Supernova extends UltraHeavyWeapon {
             }
     );
 
-    public Supernova(Tier toolMaterial, Properties settings) {
+    public Supernova(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.supernova_damage, ConfigConstructor.supernova_attack_speed, settings, (int) ConfigConstructor.supernova_posture_loss, ATTRIBUTES);
         this.addAbility(FIRETHORNS, MOLTEN_EDGE, ARMOR_BREAKER, FLAMEBURST);
     }

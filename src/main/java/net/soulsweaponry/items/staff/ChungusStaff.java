@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.abilitykeybind.BasicKeybindAbility;
@@ -50,7 +50,7 @@ public class ChungusStaff extends ModdedSword {
             (int) ConfigConstructor.chungus_staff_chungsplosion_cooldown
     );
 
-    public ChungusStaff(Tier toolMaterial, Properties settings) {
+    public ChungusStaff(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.chungus_staff_damage, ConfigConstructor.chungus_staff_attack_speed, settings);
         this.addAbility(CHUNGUS_TONIC_EFFECT, BUFF_USER, TAME_CHUNGUS, SHOOT_CHUNGUS_HEADS);
     }

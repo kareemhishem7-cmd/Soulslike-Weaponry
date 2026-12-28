@@ -2,7 +2,7 @@ package net.soulsweaponry.items.scythe;
 
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.client.renderer.item.ForlornScytheRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.SoulHarvestingItem;
@@ -23,7 +23,7 @@ public class ForlornScythe extends SoulHarvestingItem implements GeoItem {
             ConfigConstructor.forlorn_scythe_empowered_wither_skull_explosion_power
     );
 
-    public ForlornScythe(Tier toolMaterial, Properties settings) {
+    public ForlornScythe(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.forlorn_scythe_damage, ConfigConstructor.forlorn_scythe_attack_speed, settings);
         this.addAbility(WITHER_SOUL_RELEASE);
     }

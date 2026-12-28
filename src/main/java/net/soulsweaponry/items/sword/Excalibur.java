@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.sword;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.immunity.LightBringer;
@@ -45,7 +45,7 @@ public class Excalibur extends ModdedSword {
             ConfigConstructor.excalibur_lightbringer_effects_amplifier_per_level
     );
 
-    public Excalibur(Tier toolMaterial, Properties settings) {
+    public Excalibur(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.excalibur_damage, ConfigConstructor.excalibur_attack_speed, settings);
         this.addAbility(LIFE_GUARD, SONIC_BOOM, LIGHTBRINGER);
     }

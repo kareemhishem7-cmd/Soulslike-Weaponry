@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.katana;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.posthit.Bleed;
@@ -20,7 +20,7 @@ public class Moonveil extends ModdedSword {
             (int) ConfigConstructor.moonveil_vertical_min_cooldown, (int) ConfigConstructor.moonveil_vertical_cooldown, (int) ConfigConstructor.moonveil_vertical_reduced_cooldown_per_level
     );
 
-    public Moonveil(Tier toolMaterial, Properties settings) {
+    public Moonveil(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.moonveil_damage, ConfigConstructor.moonveil_attack_speed, settings);
         this.addAbility(BLEED, MOONVEIL_HORIZONTAL, MOONVEIL_VERTICAL);
     }

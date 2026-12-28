@@ -2,7 +2,7 @@ package net.soulsweaponry.items.sword;
 
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.client.renderer.item.FreyrSwordItemRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
@@ -20,7 +20,7 @@ public class FreyrSword extends ModdedSword implements GeoItem {
     private final AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
     private static final SummonFreyrSword SUMMON_FREYR_SWORD = new SummonFreyrSword();
 
-    public FreyrSword(Tier toolMaterial, Properties settings) {
+    public FreyrSword(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.sword_of_freyr_damage, ConfigConstructor.sword_of_freyr_attack_speed, settings);
         this.addAbility(SUMMON_FREYR_SWORD);
     }

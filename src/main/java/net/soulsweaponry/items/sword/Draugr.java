@@ -3,7 +3,7 @@ package net.soulsweaponry.items.sword;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.statboost.BasicStatBoost;
@@ -24,7 +24,7 @@ public class Draugr extends ModdedSword {
             )
     );
 
-    public Draugr(Tier toolMaterial, Properties settings) {
+    public Draugr(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.draugr_normal_damage, ConfigConstructor.draugr_attack_speed, settings);
         this.addAbility(NIGHT_BONUS);
     }

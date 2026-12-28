@@ -2,7 +2,7 @@ package net.soulsweaponry.items.sword;
 
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.soulsweaponry.client.renderer.item.BloodthirsterRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import net.soulsweaponry.items.ModdedSword;
@@ -36,7 +36,7 @@ public class Bloodthirster extends ModdedSword implements GeoItem {
             (int) ConfigConstructor.bloodthirster_overheal_reduced_cooldown_per_level
     );
 
-    public Bloodthirster(Tier toolMaterial, Properties settings) {
+    public Bloodthirster(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.bloodthirster_damage, ConfigConstructor.bloodthirster_attack_speed, settings);
         this.addAbility(LIFE_STEAL, OVERHEAL);
     }

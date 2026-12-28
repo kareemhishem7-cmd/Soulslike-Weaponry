@@ -3,7 +3,7 @@ package net.soulsweaponry.items.spear;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.phys.Vec3;
 import net.soulsweaponry.client.renderer.item.CometSpearItemRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
@@ -57,7 +57,7 @@ public class CometSpear extends ModdedSword implements GeoItem {
             Riptide.ALWAYS_COOLDOWN
     );
 
-    public CometSpear(Tier toolMaterial, Properties settings) {
+    public CometSpear(ToolMaterial toolMaterial, Properties settings) {
         super(toolMaterial, (int) ConfigConstructor.comet_spear_damage, ConfigConstructor.comet_spear_attack_speed, settings);
         this.addAbility(THROW_COMET_SPEAR, RIPTIDE, METEOR_STRIKE);
     }
