@@ -1,30 +1,38 @@
 package net.soulsweaponry.client.renderer.entity.projectile;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.RenderPassInfo;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.soulsweaponry.client.model.entity.projectile.GrowingFireballModel;
 import net.soulsweaponry.entity.projectile.GrowingFireball;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
 public class GrowingFireballRenderer extends GeoEntityRenderer<GrowingFireball, EntityRenderState> {
+
+    private static final DataTicket<Float> SCALE = DataTicket.create("soulsweapons_growing_fireball_scale", Float.class);
 
     public GrowingFireballRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new GrowingFireballModel());
     }
 
     @Override
-    public RenderType getRenderType(GrowingFireball animatable, Identifier texture, MultiBufferSource bufferSource, float partialTick) {
-        return RenderType.entityTranslucent(this.getTextureLocation(animatable));
+    public void addRenderData(GrowingFireball animatable, Void relatedObject, EntityRenderState renderState, float partialTick) {
+        super.addRenderData(animatable, relatedObject, renderState, partialTick);
+        renderState.addGeckolibData(SCALE, animatable.getRadius());
     }
 
     @Override
-    public void scaleModelForRender(float widthScale, float heightScale, PoseStack poseStack, GrowingFireball animatable, BakedGeoModel model, boolean isReRender, float partialTick, int packedLight, int packedOverlay) {
-        poseStack.scale(animatable.getRadius(), animatable.getRadius(), animatable.getRadius());
-        super.scaleModelForRender(widthScale, heightScale, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
+    public RenderType getRenderType(EntityRenderState renderState, Identifier texture) {
+        return RenderTypes.entityTranslucent(texture);
     }
-}
+
+    @Override
+    public void scaleModelForRender(RenderPassInfo<EntityRenderState> renderPassInfo, float widthScale, float heightScale) {
+        float size = renderPassInfo.getOrDefaultGeckolibData(SCALE, 1f);
+        renderPassInfo.poseStack().scale(size, size, size);
+        super.scaleModelForRender(renderPassInfo, widthScale, heightScale);
+    }}

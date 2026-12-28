@@ -1,39 +1,43 @@
 package net.soulsweaponry.client.renderer.entity.projectile;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.RenderPassInfo;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.soulsweaponry.client.model.entity.projectile.HolyMoonlightPillarModel;
 import net.soulsweaponry.entity.projectile.noclip.HolyMoonlightPillar;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
 public class HolyMoonlightPillarRenderer extends GeoEntityRenderer<HolyMoonlightPillar, EntityRenderState> {
 
-    public HolyMoonlightPillarRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new HolyMoonlightPillarModel());
+    private static final DataTicket<Float> SCALE = DataTicket.create("soulsweapons_holy_pillar_scale", Float.class);
+
+    public HolyMoonlightPillarRenderer(EntityRendererProvider.Context ctx) {
+        super(ctx, new HolyMoonlightPillarModel());
     }
 
     @Override
-    public RenderType getRenderType(HolyMoonlightPillar animatable, Identifier texture, MultiBufferSource bufferSource, float partialTick) {
-        return RenderType.entityTranslucent(texture);
+    public void addRenderData(HolyMoonlightPillar animatable, Void relatedObject, EntityRenderState renderState, float partialTick) {
+        super.addRenderData(animatable, relatedObject, renderState, partialTick);
+        renderState.addGeckolibData(SCALE, animatable.getRadius() / 1.85f);
     }
 
     @Override
-    protected int getBlockLight(HolyMoonlightPillar entity, BlockPos pos) {
+    public RenderType getRenderType(EntityRenderState renderState, Identifier texture) {
+        return RenderTypes.entityTranslucent(texture);
+    }
+
+    @Override
+    public void scaleModelForRender(RenderPassInfo<EntityRenderState> renderPassInfo, float widthScale, float heightScale) {
+        float size = renderPassInfo.getOrDefaultGeckolibData(SCALE, 1f);
+        renderPassInfo.poseStack().scale(size, size, size);
+        super.scaleModelForRender(renderPassInfo, widthScale, heightScale);
+    }
+    @Override
+    protected int getBlockLightLevel(HolyMoonlightPillar entity, net.minecraft.core.BlockPos pos) {
         return 15;
-    }
-
-    @Override
-    public void scaleModelForRender(float widthScale, float heightScale, PoseStack poseStack, HolyMoonlightPillar animatable, BakedGeoModel model, boolean isReRender, float partialTick, int packedLight, int packedOverlay) {
-        if (animatable != null) {
-            float size = animatable.getRadius() / 1.85f;
-            poseStack.scale(size, size, size);
-        }
-        super.scaleModelForRender(widthScale, heightScale, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
     }
 }

@@ -1,29 +1,39 @@
 package net.soulsweaponry.client.renderer.entity.projectile;
 
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.RenderPassInfo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.soulsweaponry.client.model.entity.projectile.NightsEdgeModel;
 import net.soulsweaponry.entity.projectile.noclip.NightsEdge;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
 public class NightsEdgeRenderer extends GeoEntityRenderer<NightsEdge, EntityRenderState> {
+
+    private static final DataTicket<Float> ENTITY_YROT = DataTicket.create("soulsweapons_nights_edge_yrot", Float.class);
 
     public NightsEdgeRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new NightsEdgeModel());
     }
 
     @Override
-    public void scaleModelForRender(float widthScale, float heightScale, PoseStack poseStack, NightsEdge animatable, BakedGeoModel model, boolean isReRender, float partialTick, int packedLight, int packedOverlay) {
-        poseStack.scale(3f, 3f, 3f);
-        super.scaleModelForRender(widthScale, heightScale, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
+    public void addRenderData(NightsEdge animatable, Void relatedObject, EntityRenderState renderState, float partialTick) {
+        super.addRenderData(animatable, relatedObject, renderState, partialTick);
+        renderState.addGeckolibData(ENTITY_YROT, animatable.getYRot());
     }
 
     @Override
-    protected void applyRotations(NightsEdge animatable, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick, float nativeScale) {
-        super.applyRotations(animatable, poseStack, ageInTicks, rotationYaw, partialTick, nativeScale);
-        poseStack.mulPose(Axis.YP.rotationDegrees(90.0f - animatable.getYRot()));
+    public void scaleModelForRender(RenderPassInfo<EntityRenderState> renderPassInfo, float widthScale, float heightScale) {
+        renderPassInfo.poseStack().scale(3f, 3f, 3f);
+        super.scaleModelForRender(renderPassInfo, widthScale, heightScale);
+    }
+
+    @Override
+    protected void applyRotations(RenderPassInfo<EntityRenderState> renderPassInfo, PoseStack poseStack, float nativeScale) {
+        super.applyRotations(renderPassInfo, poseStack, nativeScale);
+        float yRot = renderPassInfo.getOrDefaultGeckolibData(ENTITY_YROT, 0f);
+        poseStack.mulPose(Axis.YP.rotationDegrees(90.0f - yRot));
     }
 }
