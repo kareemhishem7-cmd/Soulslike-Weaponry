@@ -2,26 +2,31 @@ package net.soulsweaponry.client.model.entity.mobs;
 
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
-import net.soulsweaponry.entity.mobs.DarkSorcerer;
 
-public class DarkSorcererModel <T extends DarkSorcerer> extends HumanoidModel<T> {
+public class DarkSorcererModel<S extends DarkSorcererModel.State> extends HumanoidModel<S> {
+
+    public static class State extends HumanoidRenderState {
+        public boolean beaming;
+    }
 
     public DarkSorcererModel(ModelPart root) {
         super(root);
     }
 
-    public void setAngles(T entity, float f, float g, float h, float i, float j) {
-        super.setupAnim(entity, f, g, h, i, j);
-        if (entity.getBeaming()) {
-            this.head.yRot = i * 0.017453292F;
-            this.head.xRot = j * 0.017453292F;
+    @Override
+    public void setupAnim(S state) {
+        super.setupAnim(state);
+        if (state.beaming) {
+            this.head.yRot = state.yRot * 0.017453292F;
+            this.head.xRot = state.xRot * 0.017453292F;
             this.rightArm.z = 0.0F;
             this.rightArm.x = -5.0F;
             this.leftArm.z = 0.0F;
             this.leftArm.x = 5.0F;
-            this.rightArm.xRot = Mth.cos(h * 0.6662F) * 0.25F;
-            this.leftArm.xRot = Mth.cos(h * 0.6662F) * 0.25F;
+            this.rightArm.xRot = Mth.cos(state.ageInTicks * 0.6662F) * 0.25F;
+            this.leftArm.xRot = Mth.cos(state.ageInTicks * 0.6662F) * 0.25F;
             this.rightArm.zRot = 2.3561945F;
             this.leftArm.zRot = -2.3561945F;
             this.rightArm.yRot = 0.0F;
