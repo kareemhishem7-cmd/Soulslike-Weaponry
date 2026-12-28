@@ -3,7 +3,6 @@ package net.soulsweaponry.blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -85,7 +84,6 @@ public class WitheredBlock extends Block {
             this.turnBack(world, pos);
         }
         //super.neighborUpdate(state, world, pos, sourceBlock, sourcePos, notify);
-        DebugPackets.sendNeighborsUpdatePacket(world, pos);
     }
 
     protected boolean canTurn(BlockGetter world, BlockPos pos, int maxNeighbors) {

@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffect;
@@ -80,6 +79,5 @@ public class WitheredFlower extends WitherRoseBlock implements Withered {
         if (this.canTurn(world, pos, 0)) {
             this.turnBack(world, pos);
         }
-        DebugPackets.sendNeighborsUpdatePacket(world, pos);
     }
 }

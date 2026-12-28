@@ -55,7 +55,7 @@ public class WitherSoulRelease implements ISoulHarvest {
                 }
                 this.applyItemCooldown(stack.getItem(), user, 10);
                 stack.hurtAndBreak(1, user, LivingEntity.getSlotForHand(hand));
-                return InteractionResultHolder.sidedSuccess(stack, world.isClientSide());
+                return InteractionResult.SUCCESS;
             }
         }
         return InteractionResult.FAIL;

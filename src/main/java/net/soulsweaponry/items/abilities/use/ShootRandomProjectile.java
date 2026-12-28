@@ -70,7 +70,7 @@ public record ShootRandomProjectile(
                 luckChosenEntity.setLuckFactor(10);
             }
         }
-        return InteractionResultHolder.sidedSuccess(stack, world.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     private EntityType<?> calculateProjectile(LivingEntity user) {

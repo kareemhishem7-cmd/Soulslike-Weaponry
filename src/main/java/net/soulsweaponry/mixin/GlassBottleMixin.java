@@ -45,7 +45,7 @@ public class GlassBottleMixin {
             world.playSound(user, user.getX(), user.getY(), user.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
             world.gameEvent(user, GameEvent.FLUID_PICKUP, blockPos);
             world.setBlockAndUpdate(blockPos, Blocks.AIR.defaultBlockState());
-            info.setReturnValue(InteractionResultHolder.sidedSuccess(this.fill(itemStack, user, PotionContents.createItemStack(Items.POTION, Potions.HEALING)), world.isClientSide()));
+            info.setReturnValue(InteractionResult.SUCCESS.heldItemTransformedTo(this.fill(itemStack, user, PotionContents.createItemStack(Items.POTION, Potions.HEALING))));
             info.cancel();
         }
     }

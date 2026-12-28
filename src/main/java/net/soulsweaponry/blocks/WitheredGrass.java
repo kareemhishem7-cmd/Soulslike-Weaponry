@@ -2,7 +2,6 @@ package net.soulsweaponry.blocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -40,6 +39,5 @@ public class WitheredGrass extends TallGrassBlock implements Withered {
         if (this.canTurn(world, pos, 0)) {
             this.turnBack(world, pos);
         }
-        DebugPackets.sendNeighborsUpdatePacket(world, pos);
     }
 }

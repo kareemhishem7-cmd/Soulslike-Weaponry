@@ -81,8 +81,6 @@ public final class HasAbilitiesHooks {
 
         boolean sawSuccess = false;
         boolean sawConsume = false;
-        boolean sawConsumePartial = false;
-        boolean sawSuccessNoItemUsed = false;
         boolean sawFail = false;
 
         for (var a : abilities) {
@@ -94,28 +92,23 @@ public final class HasAbilitiesHooks {
             } else {
                 r = a.use(world, user, hand, out);
             }
-            out = r.getObject();
-            switch (r.getResult()) {
-                case SUCCESS -> sawSuccess = true;
-                case CONSUME -> sawConsume = true;
-                case CONSUME_PARTIAL -> sawConsumePartial = true;
-                case SUCCESS_NO_ITEM_USED -> sawSuccessNoItemUsed = true;
-                case FAIL -> sawFail = true;
-                case PASS -> {}
+            if (r instanceof InteractionResult.Success s) {
+                sawSuccess = true;
+                if (s.heldItemTransformedTo() != null) {
+                    out = s.heldItemTransformedTo();
+                }
+            } else if (r == InteractionResult.CONSUME) {
+                sawConsume = true;
+            } else if (r == InteractionResult.FAIL) {
+                sawFail = true;
             }
         }
 
         if (sawSuccess) {
-            return InteractionResultHolder.sidedSuccess(out, world.isClientSide());
+            return out != itemStack ? InteractionResult.SUCCESS.heldItemTransformedTo(out) : InteractionResult.SUCCESS;
         }
         if (sawConsume) {
             return InteractionResult.CONSUME;
-        }
-        if (sawSuccessNoItemUsed) {
-            return new InteractionResultHolder<>(InteractionResult.SUCCESS_NO_ITEM_USED, out);
-        }
-        if (sawConsumePartial) {
-            return new InteractionResultHolder<>(InteractionResult.CONSUME_PARTIAL, out);
         }
         if (sawFail) {
             return InteractionResult.FAIL;
