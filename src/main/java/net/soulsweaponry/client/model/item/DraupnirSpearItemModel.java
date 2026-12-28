@@ -4,6 +4,7 @@ import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.spear.DraupnirSpear;
 import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
 
 public class DraupnirSpearItemModel extends GeoModel<DraupnirSpear> {
 
@@ -13,13 +14,13 @@ public class DraupnirSpearItemModel extends GeoModel<DraupnirSpear> {
     }
 
     @Override
-    public Identifier getModelResource(DraupnirSpear object) {
+    public Identifier getModelResource(GeoRenderState renderState) {
         return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/draupnir_spear.geo.json");
 
     }
 
     @Override
-    public Identifier getTextureResource(DraupnirSpear object) {
+    public Identifier getTextureResource(GeoRenderState renderState) {
         return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/draupnir_spear.png");
     }
 }

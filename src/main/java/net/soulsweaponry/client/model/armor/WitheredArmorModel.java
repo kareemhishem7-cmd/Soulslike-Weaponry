@@ -5,6 +5,7 @@ import net.minecraft.world.item.Item;
 import net.soulsweaponry.SoulsWeaponry;
 import com.geckolib.animatable.GeoItem;
 import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
 
 public class WitheredArmorModel<T extends Item & GeoItem> extends GeoModel<T> {
 
@@ -14,12 +15,12 @@ public class WitheredArmorModel<T extends Item & GeoItem> extends GeoModel<T> {
     }
 
     @Override
-    public Identifier getModelResource(T object) {
+    public Identifier getModelResource(GeoRenderState renderState) {
         return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/withered_armor.geo.json");
     }
 
     @Override
-    public Identifier getTextureResource(T object) {
+    public Identifier getTextureResource(GeoRenderState renderState) {
         return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/armor/withered_armor.png");
     }
 }

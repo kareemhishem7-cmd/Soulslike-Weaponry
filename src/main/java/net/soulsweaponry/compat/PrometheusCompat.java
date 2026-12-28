@@ -10,7 +10,11 @@ public class PrometheusCompat {
         return 0;
     }
 
-    public static void igniteSoulFire(LivingEntity target, int seconds) {
+    public static void igniteNormalFire(LivingEntity target, float seconds) {
+        target.igniteForSeconds(seconds);
+    }
+
+    public static void igniteSoulFire(LivingEntity target, float seconds) {
         target.igniteForSeconds(seconds);
     }
 }

@@ -4,6 +4,7 @@ import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.entity.projectile.noclip.BlackflameExplosionEntity;
 import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
 
 public class BlackflameExplosionEntityModel extends GeoModel<BlackflameExplosionEntity> {
 
@@ -13,12 +14,12 @@ public class BlackflameExplosionEntityModel extends GeoModel<BlackflameExplosion
     }
 
     @Override
-    public Identifier getModelResource(BlackflameExplosionEntity object) {
+    public Identifier getModelResource(GeoRenderState renderState) {
         return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/entity/holy_moonlight_pillar.geo.json");
     }
 
     @Override
-    public Identifier getTextureResource(BlackflameExplosionEntity object) {
+    public Identifier getTextureResource(GeoRenderState renderState) {
         return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/blackflame_explosion_entity.png");
     }
 }

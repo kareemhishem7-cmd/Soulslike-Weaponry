@@ -4,6 +4,7 @@ import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.axe.LeviathanAxe;
 import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
 
 public class LeviathanAxeModel extends GeoModel<LeviathanAxe> {
 
@@ -13,12 +14,12 @@ public class LeviathanAxeModel extends GeoModel<LeviathanAxe> {
     }
 
     @Override
-    public Identifier getModelResource(LeviathanAxe object) {
+    public Identifier getModelResource(GeoRenderState renderState) {
         return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/leviathan_axe.geo.json");
     }
 
     @Override
-    public Identifier getTextureResource(LeviathanAxe object) {
+    public Identifier getTextureResource(GeoRenderState renderState) {
         return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/item/leviathan_axe.png");
     }
     

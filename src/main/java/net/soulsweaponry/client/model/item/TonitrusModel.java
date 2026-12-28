@@ -7,6 +7,7 @@ import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.hammer.Tonitrus;
 import net.soulsweaponry.registry.EffectRegistry;
 import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
 
 public class TonitrusModel extends GeoModel<Tonitrus> {
 
@@ -19,12 +20,12 @@ public class TonitrusModel extends GeoModel<Tonitrus> {
     }
 
     @Override
-    public Identifier getModelResource(Tonitrus object) {
+    public Identifier getModelResource(GeoRenderState renderState) {
         return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/tonitrus.geo.json");
     }
 
     @Override
-    public Identifier getTextureResource(Tonitrus object) {
+    public Identifier getTextureResource(GeoRenderState renderState) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && player.hasEffect(EffectRegistry.STORMVEIL)) {
             return GLOW;

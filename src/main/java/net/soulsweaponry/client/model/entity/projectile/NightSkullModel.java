@@ -4,6 +4,7 @@ import net.minecraft.resources.Identifier;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.entity.projectile.NightSkull;
 import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
 
 public class NightSkullModel extends GeoModel<NightSkull> {
 
@@ -13,13 +14,13 @@ public class NightSkullModel extends GeoModel<NightSkull> {
     }
 
     @Override
-    public Identifier getModelResource(NightSkull object) {
+    public Identifier getModelResource(GeoRenderState renderState) {
         return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "geo/entity/night_skull.geo.json");
 
     }
 
     @Override
-    public Identifier getTextureResource(NightSkull object) {
+    public Identifier getTextureResource(GeoRenderState renderState) {
         return Identifier.fromNamespaceAndPath(SoulsWeaponry.ModId, "textures/entity/night_skull.png");
     }
 }
