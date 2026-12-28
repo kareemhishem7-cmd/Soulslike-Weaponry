@@ -3,12 +3,13 @@ package net.soulsweaponry.client.renderer.entity.projectile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.entity.ArrowRenderer;
+import net.minecraft.client.renderer.entity.state.ArrowRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.resources.Identifier;
 import net.soulsweaponry.entity.projectile.arrow.ChargedArrow;
 
 @Environment(EnvType.CLIENT)
-public class ChargedArrowRenderer extends ArrowRenderer<ChargedArrow> {
+public class ChargedArrowRenderer extends ArrowRenderer<ChargedArrow, ArrowRenderState> {
 
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("soulsweapons", "textures/entity/charged_arrow.png");
 
@@ -16,7 +17,13 @@ public class ChargedArrowRenderer extends ArrowRenderer<ChargedArrow> {
         super(context);
     }
 
-    public Identifier getTexture(ChargedArrow entity) {
+    @Override
+    public ArrowRenderState createRenderState() {
+        return new ArrowRenderState();
+    }
+
+    @Override
+    protected Identifier getTextureLocation(ArrowRenderState state) {
         return TEXTURE;
     }
    

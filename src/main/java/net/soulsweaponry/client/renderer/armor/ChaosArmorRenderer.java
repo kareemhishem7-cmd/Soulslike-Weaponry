@@ -4,8 +4,9 @@ import net.minecraft.world.item.Item;
 import net.soulsweaponry.client.model.armor.ChaosArmorModel;
 import com.geckolib.animatable.GeoItem;
 import com.geckolib.renderer.GeoArmorRenderer;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 
-public class ChaosArmorRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T> {
+public class ChaosArmorRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T, HumanoidRenderState> {
 
     public ChaosArmorRenderer() {
         super(new ChaosArmorModel<>());

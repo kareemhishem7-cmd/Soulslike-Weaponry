@@ -8,8 +8,9 @@ import net.soulsweaponry.client.model.armor.WitheredArmorModel;
 import org.jetbrains.annotations.Nullable;
 import com.geckolib.animatable.GeoItem;
 import com.geckolib.renderer.GeoArmorRenderer;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 
-public class WitheredArmorRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T> {
+public class WitheredArmorRenderer<T extends Item & GeoItem> extends GeoArmorRenderer<T, HumanoidRenderState> {
 
     public WitheredArmorRenderer() {
         super(new WitheredArmorModel<>());
