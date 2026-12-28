@@ -5,9 +5,9 @@ import com.mojang.math.Axis;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class GeoProjectileRenderer<T extends AbstractArrow & GeoEntity> extends GeoEntityRenderer<T> {
 

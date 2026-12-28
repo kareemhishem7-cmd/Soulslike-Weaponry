@@ -7,8 +7,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.client.model.entity.projectile.GrowingFireballModel;
 import net.soulsweaponry.entity.projectile.GrowingFireball;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class GrowingFireballRenderer extends GeoEntityRenderer<GrowingFireball> {
 

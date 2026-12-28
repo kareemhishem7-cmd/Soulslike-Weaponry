@@ -1,6 +1,5 @@
 package net.soulsweaponry.entity.projectile.noclip;
 
-import net.minecraft.entity.*;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -8,10 +7,13 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.level.Level;
 import net.soulsweaponry.registry.EntityRegistry;
 import net.soulsweaponry.registry.SoundRegistry;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.*;
+import com.geckolib.animation.object.*;
+import com.geckolib.animation.state.*;
+import com.geckolib.animatable.manager.*;
+import com.geckolib.util.GeckoLibUtil;
 
 public class FlamePillar extends DamagingWarmupEntity implements GeoEntity {
 

@@ -12,7 +12,7 @@ import net.soulsweaponry.entity.ai.goal.NightProwlerGoal;
 import net.soulsweaponry.entity.mobs.NightProwler;
 import net.soulsweaponry.util.CustomDeathHandler;
 import org.joml.Matrix4f;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class NightProwlerRenderer extends GeoEntityRenderer<NightProwler> {
 

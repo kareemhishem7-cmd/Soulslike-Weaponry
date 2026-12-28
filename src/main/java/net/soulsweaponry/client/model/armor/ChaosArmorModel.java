@@ -3,8 +3,8 @@ package net.soulsweaponry.client.model.armor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.soulsweaponry.SoulsWeaponry;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.model.GeoModel;
 
 public class ChaosArmorModel<T extends Item & GeoItem> extends GeoModel<T> {
 

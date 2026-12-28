@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.client.model.entity.mobs.RimeSpectreModel;
 import net.soulsweaponry.entity.mobs.RimeSpectre;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class RimeSpectreRenderer extends GeoEntityRenderer<RimeSpectre> {
 

@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.soulsweaponry.client.model.entity.mobs.SoulmassModel;
 import net.soulsweaponry.entity.mobs.Soulmass;
 import net.soulsweaponry.util.CustomDeathHandler;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class SoulmassRenderer extends GeoEntityRenderer<Soulmass> {
 

@@ -5,8 +5,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.entity.projectile.SilverBulletEntity;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.util.Color;
+import com.geckolib.model.GeoModel;
+import com.geckolib.util.Color;
 
 public abstract class BulletRenderer<T extends SilverBulletEntity> extends GeoProjectileRenderer<T> {
 

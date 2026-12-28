@@ -9,11 +9,14 @@ import net.soulsweaponry.items.ModdedSword;
 import net.soulsweaponry.items.abilities.abilitykeybind.ExplodeSavedEntities;
 import net.soulsweaponry.items.abilities.abilitykeybind.sneaking.SummonDraupnirSpears;
 import net.soulsweaponry.items.abilities.stoppedusing.ThrowDraupnirSpear;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.client.GeoRenderProvider;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.client.GeoRenderProvider;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.*;
+import com.geckolib.animation.object.*;
+import com.geckolib.animation.state.*;
+import com.geckolib.animatable.manager.*;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.function.Consumer;
 

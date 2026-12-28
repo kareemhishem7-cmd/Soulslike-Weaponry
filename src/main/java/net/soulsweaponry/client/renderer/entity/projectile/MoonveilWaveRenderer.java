@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.client.model.entity.projectile.MoonveilWaveModel;
 import net.soulsweaponry.entity.projectile.noclip.MoonveilWave;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
+import com.geckolib.cache.model.BakedGeoModel;
 
 public class MoonveilWaveRenderer extends GeoProjectileRenderer<MoonveilWave> {
 

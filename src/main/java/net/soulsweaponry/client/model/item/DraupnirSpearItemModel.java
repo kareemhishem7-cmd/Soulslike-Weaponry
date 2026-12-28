@@ -3,7 +3,7 @@ package net.soulsweaponry.client.model.item;
 import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.spear.DraupnirSpear;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.model.GeoModel;
 
 public class DraupnirSpearItemModel extends GeoModel<DraupnirSpear> {
 

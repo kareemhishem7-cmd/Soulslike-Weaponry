@@ -1,7 +1,7 @@
 package net.soulsweaponry.items.bow;
 
-import net.fabric_extras.ranged_weapon.api.CustomBow;
-import net.fabric_extras.ranged_weapon.api.RangedConfig;
+import net.rpg_foundation.ranged_weapon.api.CustomBow;
+import net.rpg_foundation.ranged_weapon.api.RangedConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;

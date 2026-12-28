@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.client.model.entity.mobs.WarmthEntityModel;
 import net.soulsweaponry.entity.mobs.WarmthEntity;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class WarmthEntityRenderer extends GeoEntityRenderer<WarmthEntity> {
 

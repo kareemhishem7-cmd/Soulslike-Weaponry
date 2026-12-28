@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.client.model.entity.mobs.FrostGiantModel;
 import net.soulsweaponry.entity.mobs.FrostGiant;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class FrostGiantRenderer extends GeoEntityRenderer<FrostGiant> {
 

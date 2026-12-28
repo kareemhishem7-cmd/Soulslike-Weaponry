@@ -6,7 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.hammer.Tonitrus;
 import net.soulsweaponry.registry.EffectRegistry;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.model.GeoModel;
 
 public class TonitrusModel extends GeoModel<Tonitrus> {
 

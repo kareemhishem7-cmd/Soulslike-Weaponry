@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.soulsweaponry.client.model.entity.mobs.AccursedLordBossModel;
 import net.soulsweaponry.entity.mobs.AccursedLordBoss;
 import net.soulsweaponry.util.CustomDeathHandler;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class AccursedLordBossRenderer extends GeoEntityRenderer<AccursedLordBoss> {
 

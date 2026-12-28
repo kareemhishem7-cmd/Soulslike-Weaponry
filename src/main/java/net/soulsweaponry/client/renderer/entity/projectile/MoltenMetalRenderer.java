@@ -7,8 +7,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.client.model.entity.projectile.MoltenMetalModel;
 import net.soulsweaponry.entity.projectile.noclip.MoltenMetal;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class MoltenMetalRenderer extends GeoEntityRenderer<MoltenMetal> {
 

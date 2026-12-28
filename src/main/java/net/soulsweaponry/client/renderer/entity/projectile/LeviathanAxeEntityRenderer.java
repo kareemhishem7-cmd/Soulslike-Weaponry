@@ -5,7 +5,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.soulsweaponry.client.model.entity.projectile.LeviathanAxeEntityModel;
 import net.soulsweaponry.entity.projectile.LeviathanAxeEntity;
-import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
+import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 
 public class LeviathanAxeEntityRenderer extends GeoProjectileRenderer<LeviathanAxeEntity> {
 

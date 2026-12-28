@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.soulsweaponry.client.model.entity.mobs.ChaosMonarchModel;
 import net.soulsweaponry.entity.mobs.ChaosMonarch;
 import net.soulsweaponry.util.CustomDeathHandler;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class ChaosMonarchRenderer extends GeoEntityRenderer<ChaosMonarch> {
 

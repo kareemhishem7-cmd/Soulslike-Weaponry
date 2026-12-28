@@ -8,8 +8,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.client.model.entity.projectile.BlackflameExplosionEntityModel;
 import net.soulsweaponry.entity.projectile.noclip.BlackflameExplosionEntity;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class BlackflameExplosionEntityRenderer extends GeoEntityRenderer<BlackflameExplosionEntity> {
 

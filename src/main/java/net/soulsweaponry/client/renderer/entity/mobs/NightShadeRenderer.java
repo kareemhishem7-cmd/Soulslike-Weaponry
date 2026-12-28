@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.client.model.entity.mobs.NightShadeModel;
 import net.soulsweaponry.entity.mobs.NightShade;
 import net.soulsweaponry.util.CustomDeathHandler;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class NightShadeRenderer extends GeoEntityRenderer<NightShade> {
 

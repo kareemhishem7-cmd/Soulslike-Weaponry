@@ -3,7 +3,7 @@ package net.soulsweaponry.client.renderer.entity.mobs;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.soulsweaponry.client.model.entity.mobs.DraugrBossModel;
 import net.soulsweaponry.entity.mobs.DraugrBoss;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class DraugrBossRenderer extends GeoEntityRenderer<DraugrBoss> {
 

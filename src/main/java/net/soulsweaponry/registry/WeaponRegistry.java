@@ -1,6 +1,5 @@
 package net.soulsweaponry.registry;
 
-import net.minecraft.item.*;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;

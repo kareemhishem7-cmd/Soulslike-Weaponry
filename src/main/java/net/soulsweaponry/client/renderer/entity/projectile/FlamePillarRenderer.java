@@ -8,8 +8,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.client.model.entity.projectile.FlamePillarModel;
 import net.soulsweaponry.entity.projectile.noclip.FlamePillar;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class FlamePillarRenderer extends GeoEntityRenderer<FlamePillar> {
 

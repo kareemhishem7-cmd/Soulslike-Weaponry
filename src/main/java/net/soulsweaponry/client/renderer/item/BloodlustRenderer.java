@@ -4,7 +4,7 @@ import net.soulsweaponry.client.model.item.BloodlustModel;
 import net.soulsweaponry.client.model.item.TonitrusModel;
 import net.soulsweaponry.items.hammer.Tonitrus;
 import net.soulsweaponry.items.katana.Bloodlust;
-import software.bernie.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
 
 public class BloodlustRenderer extends GeoItemRenderer<Bloodlust> {
 

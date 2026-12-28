@@ -8,8 +8,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.client.model.entity.projectile.HolyMoonlightPillarModel;
 import net.soulsweaponry.entity.projectile.noclip.HolyMoonlightPillar;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class HolyMoonlightPillarRenderer extends GeoEntityRenderer<HolyMoonlightPillar> {
 

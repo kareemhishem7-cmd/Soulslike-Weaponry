@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.soulsweaponry.client.model.entity.mobs.ReturningKnightModel;
 import net.soulsweaponry.entity.mobs.ReturningKnight;
 import net.soulsweaponry.util.CustomDeathHandler;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class ReturningKnightRenderer extends GeoEntityRenderer<ReturningKnight> {
 

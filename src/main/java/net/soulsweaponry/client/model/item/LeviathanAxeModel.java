@@ -3,7 +3,7 @@ package net.soulsweaponry.client.model.item;
 import net.minecraft.resources.ResourceLocation;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.items.axe.LeviathanAxe;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.model.GeoModel;
 
 public class LeviathanAxeModel extends GeoModel<LeviathanAxe> {
 

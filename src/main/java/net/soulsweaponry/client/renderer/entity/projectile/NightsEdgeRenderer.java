@@ -5,8 +5,8 @@ import com.mojang.math.Axis;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.soulsweaponry.client.model.entity.projectile.NightsEdgeModel;
 import net.soulsweaponry.entity.projectile.noclip.NightsEdge;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class NightsEdgeRenderer extends GeoEntityRenderer<NightsEdge> {
 

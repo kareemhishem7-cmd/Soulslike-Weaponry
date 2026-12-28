@@ -11,8 +11,8 @@ import net.minecraft.world.item.ItemStack;
 import net.soulsweaponry.client.renderer.armor.ChaosArmorRenderer;
 import net.soulsweaponry.config.ConfigConstructor;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.client.GeoRenderProvider;
-import software.bernie.geckolib.renderer.GeoArmorRenderer;
+import com.geckolib.animatable.client.GeoRenderProvider;
+import com.geckolib.renderer.GeoArmorRenderer;
 
 import java.util.List;
 import java.util.function.Consumer;
