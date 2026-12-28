@@ -10,8 +10,9 @@ import net.soulsweaponry.client.model.entity.projectile.HolyMoonlightPillarModel
 import net.soulsweaponry.entity.projectile.noclip.HolyMoonlightPillar;
 import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class HolyMoonlightPillarRenderer extends GeoEntityRenderer<HolyMoonlightPillar> {
+public class HolyMoonlightPillarRenderer extends GeoEntityRenderer<HolyMoonlightPillar, EntityRenderState> {
 
     public HolyMoonlightPillarRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager, new HolyMoonlightPillarModel());

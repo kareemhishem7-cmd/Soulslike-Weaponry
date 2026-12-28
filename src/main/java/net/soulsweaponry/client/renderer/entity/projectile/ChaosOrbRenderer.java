@@ -10,13 +10,14 @@ import net.soulsweaponry.client.model.entity.projectile.ChaosOrbModel;
 import net.soulsweaponry.entity.projectile.ChaosOrbEntity;
 import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.layer.GeoRenderLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Random;
 
-public class ChaosOrbRenderer extends GeoEntityRenderer<ChaosOrbEntity> {
+public class ChaosOrbRenderer extends GeoEntityRenderer<ChaosOrbEntity, EntityRenderState> {
 
     public ChaosOrbRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new ChaosOrbModel());

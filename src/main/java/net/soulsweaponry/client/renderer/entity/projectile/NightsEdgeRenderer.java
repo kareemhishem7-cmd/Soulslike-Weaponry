@@ -7,8 +7,9 @@ import net.soulsweaponry.client.model.entity.projectile.NightsEdgeModel;
 import net.soulsweaponry.entity.projectile.noclip.NightsEdge;
 import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class NightsEdgeRenderer extends GeoEntityRenderer<NightsEdge> {
+public class NightsEdgeRenderer extends GeoEntityRenderer<NightsEdge, EntityRenderState> {
 
     public NightsEdgeRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new NightsEdgeModel());

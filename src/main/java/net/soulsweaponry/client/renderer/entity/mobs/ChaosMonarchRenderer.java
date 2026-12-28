@@ -7,8 +7,10 @@ import net.soulsweaponry.client.model.entity.mobs.ChaosMonarchModel;
 import net.soulsweaponry.entity.mobs.ChaosMonarch;
 import net.soulsweaponry.util.CustomDeathHandler;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class ChaosMonarchRenderer extends GeoEntityRenderer<ChaosMonarch> {
+public class ChaosMonarchRenderer extends GeoEntityRenderer<ChaosMonarch, EntityRenderState> {
 
     int[] rgbColorOne = {255, 22, 206};
     int[] rgbColorTwo = {160, 14, 131};
@@ -22,7 +24,7 @@ public class ChaosMonarchRenderer extends GeoEntityRenderer<ChaosMonarch> {
     }
     
     @Override
-    protected float getDeathMaxRotation(ChaosMonarch entityLivingBaseIn) {
+    protected float getDeathMaxRotation(GeoRenderState renderState) {
         return 0f;
     }
 

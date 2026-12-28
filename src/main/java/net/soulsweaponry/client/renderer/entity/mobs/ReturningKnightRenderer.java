@@ -7,8 +7,10 @@ import net.soulsweaponry.client.model.entity.mobs.ReturningKnightModel;
 import net.soulsweaponry.entity.mobs.ReturningKnight;
 import net.soulsweaponry.util.CustomDeathHandler;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class ReturningKnightRenderer extends GeoEntityRenderer<ReturningKnight> {
+public class ReturningKnightRenderer extends GeoEntityRenderer<ReturningKnight, EntityRenderState> {
 
     int[] rgbColorOne = {254, 200, 203};
     int[] rgbColorTwo = {254, 254, 218};
@@ -22,7 +24,7 @@ public class ReturningKnightRenderer extends GeoEntityRenderer<ReturningKnight> 
     }
 
     @Override
-    protected float getDeathMaxRotation(ReturningKnight entityLivingBaseIn) {
+    protected float getDeathMaxRotation(GeoRenderState renderState) {
         return 0f;
     }
 

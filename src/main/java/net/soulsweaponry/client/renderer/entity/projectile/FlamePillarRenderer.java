@@ -10,8 +10,9 @@ import net.soulsweaponry.client.model.entity.projectile.FlamePillarModel;
 import net.soulsweaponry.entity.projectile.noclip.FlamePillar;
 import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class FlamePillarRenderer extends GeoEntityRenderer<FlamePillar> {
+public class FlamePillarRenderer extends GeoEntityRenderer<FlamePillar, EntityRenderState> {
 
     public FlamePillarRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager, new FlamePillarModel());

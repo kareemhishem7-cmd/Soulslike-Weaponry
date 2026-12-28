@@ -21,8 +21,10 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class MoonknightRenderer extends GeoEntityRenderer<Moonknight> {
+public class MoonknightRenderer extends GeoEntityRenderer<Moonknight, EntityRenderState> {
 
     int[] rgbColorOne = {254, 200, 203};
     int[] rgbColorTwo = {254, 254, 218};
@@ -40,7 +42,7 @@ public class MoonknightRenderer extends GeoEntityRenderer<Moonknight> {
     }
 
     @Override
-    protected float getDeathMaxRotation(Moonknight entityLivingBaseIn) {
+    protected float getDeathMaxRotation(GeoRenderState renderState) {
         return 0f;
     }
 

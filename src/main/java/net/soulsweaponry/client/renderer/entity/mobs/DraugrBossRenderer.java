@@ -4,8 +4,10 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.soulsweaponry.client.model.entity.mobs.DraugrBossModel;
 import net.soulsweaponry.entity.mobs.DraugrBoss;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class DraugrBossRenderer extends GeoEntityRenderer<DraugrBoss> {
+public class DraugrBossRenderer extends GeoEntityRenderer<DraugrBoss, EntityRenderState> {
 
     public DraugrBossRenderer(Context ctx) {
         super(ctx, new DraugrBossModel());
@@ -13,7 +15,7 @@ public class DraugrBossRenderer extends GeoEntityRenderer<DraugrBoss> {
     }
     
     @Override
-    protected float getDeathMaxRotation(DraugrBoss entityLivingBaseIn) {
+    protected float getDeathMaxRotation(GeoRenderState renderState) {
         return 0f;
     }
 }

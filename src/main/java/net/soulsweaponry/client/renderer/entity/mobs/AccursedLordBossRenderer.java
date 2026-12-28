@@ -7,8 +7,10 @@ import net.soulsweaponry.client.model.entity.mobs.AccursedLordBossModel;
 import net.soulsweaponry.entity.mobs.AccursedLordBoss;
 import net.soulsweaponry.util.CustomDeathHandler;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class AccursedLordBossRenderer extends GeoEntityRenderer<AccursedLordBoss> {
+public class AccursedLordBossRenderer extends GeoEntityRenderer<AccursedLordBoss, EntityRenderState> {
 
     int[] rgbColorOne = {247, 94, 94};
     int[] rgbColorTwo = {140, 1, 1};
@@ -22,7 +24,7 @@ public class AccursedLordBossRenderer extends GeoEntityRenderer<AccursedLordBoss
     }
     
     @Override
-    protected float getDeathMaxRotation(AccursedLordBoss entityLivingBaseIn) {
+    protected float getDeathMaxRotation(GeoRenderState renderState) {
         return 0f;
     }
 

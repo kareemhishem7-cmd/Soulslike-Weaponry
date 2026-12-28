@@ -13,8 +13,10 @@ import net.soulsweaponry.entity.mobs.NightProwler;
 import net.soulsweaponry.util.CustomDeathHandler;
 import org.joml.Matrix4f;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class NightProwlerRenderer extends GeoEntityRenderer<NightProwler> {
+public class NightProwlerRenderer extends GeoEntityRenderer<NightProwler, EntityRenderState> {
 
     int[] rgbColorOne = {54, 122, 156};
     int[] rgbColorTwo = {147, 188, 210};
@@ -28,7 +30,7 @@ public class NightProwlerRenderer extends GeoEntityRenderer<NightProwler> {
     }
     
     @Override
-    protected float getDeathMaxRotation(NightProwler entityLivingBaseIn) {
+    protected float getDeathMaxRotation(GeoRenderState renderState) {
         return 0f;
     }
 

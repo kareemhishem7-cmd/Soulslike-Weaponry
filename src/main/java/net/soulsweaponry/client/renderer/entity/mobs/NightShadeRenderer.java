@@ -9,8 +9,10 @@ import net.soulsweaponry.client.model.entity.mobs.NightShadeModel;
 import net.soulsweaponry.entity.mobs.NightShade;
 import net.soulsweaponry.util.CustomDeathHandler;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class NightShadeRenderer extends GeoEntityRenderer<NightShade> {
+public class NightShadeRenderer extends GeoEntityRenderer<NightShade, EntityRenderState> {
 
     int[] rgbColorOne = {13, 2, 125};
     int[] rgbColorTwo = {20, 0, 237};
@@ -24,7 +26,7 @@ public class NightShadeRenderer extends GeoEntityRenderer<NightShade> {
     }
 
     @Override
-    protected float getDeathMaxRotation(NightShade entityLivingBaseIn) {
+    protected float getDeathMaxRotation(GeoRenderState renderState) {
         return 0f;
     }
 

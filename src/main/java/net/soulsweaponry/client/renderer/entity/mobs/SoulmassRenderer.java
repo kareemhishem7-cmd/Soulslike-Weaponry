@@ -7,8 +7,10 @@ import net.soulsweaponry.client.model.entity.mobs.SoulmassModel;
 import net.soulsweaponry.entity.mobs.Soulmass;
 import net.soulsweaponry.util.CustomDeathHandler;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class SoulmassRenderer extends GeoEntityRenderer<Soulmass> {
+public class SoulmassRenderer extends GeoEntityRenderer<Soulmass, EntityRenderState> {
 
     int[] rgbColorOne = {13, 2, 125};
     int[] rgbColorTwo = {20, 0, 237};
@@ -22,7 +24,7 @@ public class SoulmassRenderer extends GeoEntityRenderer<Soulmass> {
     }
     
     @Override
-    protected float getDeathMaxRotation(Soulmass entityLivingBaseIn) {
+    protected float getDeathMaxRotation(GeoRenderState renderState) {
         return 0f;
     }
 

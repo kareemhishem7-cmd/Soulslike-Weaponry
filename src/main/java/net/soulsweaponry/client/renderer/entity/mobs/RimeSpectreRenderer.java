@@ -7,8 +7,10 @@ import net.minecraft.resources.Identifier;
 import net.soulsweaponry.client.model.entity.mobs.RimeSpectreModel;
 import net.soulsweaponry.entity.mobs.RimeSpectre;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class RimeSpectreRenderer extends GeoEntityRenderer<RimeSpectre> {
+public class RimeSpectreRenderer extends GeoEntityRenderer<RimeSpectre, EntityRenderState> {
 
     public RimeSpectreRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new RimeSpectreModel());
@@ -16,7 +18,7 @@ public class RimeSpectreRenderer extends GeoEntityRenderer<RimeSpectre> {
     }
     
     @Override
-    protected float getDeathMaxRotation(RimeSpectre entityLivingBaseIn) {
+    protected float getDeathMaxRotation(GeoRenderState renderState) {
         return 0f;
     }
 

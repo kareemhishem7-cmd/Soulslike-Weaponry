@@ -1,38 +1,40 @@
 package net.soulsweaponry.client.renderer.entity.projectile;
 
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.Identifier;
-import net.soulsweaponry.entity.projectile.SilverBulletEntity;
 import com.geckolib.model.GeoModel;
-import com.geckolib.util.Color;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.soulsweaponry.entity.projectile.SilverBulletEntity;
 
 public abstract class BulletRenderer<T extends SilverBulletEntity> extends GeoProjectileRenderer<T> {
 
-    public static final Color TRANSLUCENT_CYAN = Color.ofRGBA(0f, 1f, 1f, 0.5f);
-    public static final Color TRANSLUCENT_WHITE = Color.ofRGBA(1f, 1f, 1f, 0.5f);
+    public static final int TRANSLUCENT_CYAN = ARGB.color(128, 0, 255, 255);
+    public static final int CYAN = ARGB.color(255, 0, 255, 255);
+    public static final int TRANSLUCENT_WHITE = ARGB.color(128, 255, 255, 255);
 
     public BulletRenderer(EntityRendererProvider.Context renderManager, GeoModel<T> model) {
         super(renderManager, model);
     }
 
     @Override
-    public RenderType getRenderType(T animatable, Identifier texture, MultiBufferSource bufferSource, float partialTick) {
-        return RenderType.entityTranslucent(texture);
+    public RenderType getRenderType(EntityRenderState renderState, Identifier texture) {
+        return RenderTypes.entityTranslucent(texture);
     }
 
     @Override
-    public Color getRenderColor(T animatable, float partialTick, int packedLight) {
+    public int getRenderColor(T animatable, Void relatedObject, float partialTick) {
         if (animatable.isEchoCopy() && animatable.isNoPhysics()) {
             return TRANSLUCENT_CYAN;
         }
         if (animatable.isEchoCopy()) {
-            return Color.CYAN;
+            return CYAN;
         }
         if (animatable.isNoPhysics()) {
             return TRANSLUCENT_WHITE;
         }
-        return super.getRenderColor(animatable, partialTick, packedLight);
+        return super.getRenderColor(animatable, relatedObject, partialTick);
     }
 }

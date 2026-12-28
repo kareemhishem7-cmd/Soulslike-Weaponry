@@ -9,8 +9,9 @@ import net.soulsweaponry.client.model.entity.projectile.GrowingFireballModel;
 import net.soulsweaponry.entity.projectile.GrowingFireball;
 import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class GrowingFireballRenderer extends GeoEntityRenderer<GrowingFireball> {
+public class GrowingFireballRenderer extends GeoEntityRenderer<GrowingFireball, EntityRenderState> {
 
     public GrowingFireballRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new GrowingFireballModel());

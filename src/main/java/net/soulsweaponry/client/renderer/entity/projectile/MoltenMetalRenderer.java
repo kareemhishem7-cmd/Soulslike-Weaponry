@@ -9,8 +9,9 @@ import net.soulsweaponry.client.model.entity.projectile.MoltenMetalModel;
 import net.soulsweaponry.entity.projectile.noclip.MoltenMetal;
 import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class MoltenMetalRenderer extends GeoEntityRenderer<MoltenMetal> {
+public class MoltenMetalRenderer extends GeoEntityRenderer<MoltenMetal, EntityRenderState> {
 
     public MoltenMetalRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new MoltenMetalModel());

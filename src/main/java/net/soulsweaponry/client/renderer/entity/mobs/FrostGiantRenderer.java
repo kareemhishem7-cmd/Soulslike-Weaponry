@@ -7,8 +7,10 @@ import net.minecraft.resources.Identifier;
 import net.soulsweaponry.client.model.entity.mobs.FrostGiantModel;
 import net.soulsweaponry.entity.mobs.FrostGiant;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class FrostGiantRenderer extends GeoEntityRenderer<FrostGiant> {
+public class FrostGiantRenderer extends GeoEntityRenderer<FrostGiant, EntityRenderState> {
 
     public FrostGiantRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new FrostGiantModel());
@@ -16,7 +18,7 @@ public class FrostGiantRenderer extends GeoEntityRenderer<FrostGiant> {
     }
     
     @Override
-    protected float getDeathMaxRotation(FrostGiant entityLivingBaseIn) {
+    protected float getDeathMaxRotation(GeoRenderState renderState) {
         return 0f;
     }
 

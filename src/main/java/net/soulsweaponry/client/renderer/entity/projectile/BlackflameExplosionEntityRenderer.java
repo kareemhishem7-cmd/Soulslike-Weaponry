@@ -10,8 +10,9 @@ import net.soulsweaponry.client.model.entity.projectile.BlackflameExplosionEntit
 import net.soulsweaponry.entity.projectile.noclip.BlackflameExplosionEntity;
 import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class BlackflameExplosionEntityRenderer extends GeoEntityRenderer<BlackflameExplosionEntity> {
+public class BlackflameExplosionEntityRenderer extends GeoEntityRenderer<BlackflameExplosionEntity, EntityRenderState> {
 
     public BlackflameExplosionEntityRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager, new BlackflameExplosionEntityModel());

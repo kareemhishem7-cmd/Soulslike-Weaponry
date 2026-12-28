@@ -12,8 +12,10 @@ import net.soulsweaponry.util.CustomDeathHandler;
 import org.jetbrains.annotations.Nullable;
 import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class DayStalkerRenderer extends GeoEntityRenderer<DayStalker> {
+public class DayStalkerRenderer extends GeoEntityRenderer<DayStalker, EntityRenderState> {
 
     int[] rgbColorOne = {252, 34, 34};
     int[] rgbColorTwo = {250, 186, 132};
@@ -32,7 +34,7 @@ public class DayStalkerRenderer extends GeoEntityRenderer<DayStalker> {
     }
 
     @Override
-    protected float getDeathMaxRotation(DayStalker entityLivingBaseIn) {
+    protected float getDeathMaxRotation(GeoRenderState renderState) {
         return 0f;
     }
 

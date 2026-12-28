@@ -7,8 +7,9 @@ import net.minecraft.resources.Identifier;
 import net.soulsweaponry.client.model.entity.mobs.WarmthEntityModel;
 import net.soulsweaponry.entity.mobs.WarmthEntity;
 import com.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
-public class WarmthEntityRenderer extends GeoEntityRenderer<WarmthEntity> {
+public class WarmthEntityRenderer extends GeoEntityRenderer<WarmthEntity, EntityRenderState> {
 
     public WarmthEntityRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new WarmthEntityModel());
